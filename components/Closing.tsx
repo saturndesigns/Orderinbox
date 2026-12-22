@@ -2,6 +2,7 @@ import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/Closing";
 import LangSwitch from "@/components/LangSwitch";
 import Lines from "@/components/Lines";
+import { Mark } from "@/components/Mark";
 
 /** Closing call to action and footer. */
 export default function Closing({ lang }: { lang: Lang }) {
@@ -124,8 +125,15 @@ export default function Closing({ lang }: { lang: Lang }) {
           <div style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: "8px" }}>
             <span
               translate="no"
-              style={{ fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif", fontSize: "24px" }}
+              style={{
+                fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
+                fontSize: "24px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "9px",
+              }}
             >
+              <Mark size={22} />
               Order Inbox
             </span>
             <span style={{ fontSize: "14px", color: "#C9C5B9" }}>

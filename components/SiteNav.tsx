@@ -5,6 +5,7 @@ import type { MouseEvent } from "react";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/SiteNav";
 import LangSwitch from "@/components/LangSwitch";
+import { Mark } from "@/components/Mark";
 
 // Before the first paint in the browser; a plain effect on the server, where there is nothing to paint.
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -52,6 +53,7 @@ export default function SiteNav({ lang }: { lang: Lang }) {
     <nav className="sitenav" aria-label={t("Main")}>
       <div className="sitenav-in">
         <a className="brand" href="#" onClick={toTop} translate="no">
+          <Mark size={22} />
           Order Inbox
         </a>
         <div className="links d-only">
