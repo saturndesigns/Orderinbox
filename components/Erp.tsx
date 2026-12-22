@@ -1,7 +1,10 @@
 /** ERP band on the harbour painting. Replace the two name tiles with the official logos. */
 export default function Erp() {
   return (
-    <section style={{ position: "relative", overflow: "hidden", background: "#2C4A52", color: "#fff" }}>
+    <section
+      id="erp"
+      style={{ position: "relative", overflow: "hidden", background: "#2C4A52", color: "#fff" }}
+    >
       <img
         src="/img/harbour.jpg"
         alt=""
@@ -61,7 +64,7 @@ export default function Erp() {
             units and prices are read from the ERP, so nothing is kept twice.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            <a className="btn w" href="#">
+            <a className="btn w" href="#start">
               Book a demo{" "}
               <svg
                 aria-hidden="true"

@@ -2,6 +2,7 @@
 export default function HowItWorks() {
   return (
     <section
+      id="how"
       style={{
         margin: "0 auto",
         padding: "0 32px",
@@ -53,6 +54,7 @@ export default function HowItWorks() {
       </div>
       <div>
         <ul
+          className="tabs"
           style={{
             listStyle: "none",
             margin: "0",
@@ -247,6 +249,7 @@ export default function HowItWorks() {
           </li>
         </ul>
         <div
+          className="panels"
           style={{
             position: "relative",
             overflow: "hidden",
@@ -286,7 +289,7 @@ export default function HowItWorks() {
               style={{ position: "absolute", display: "block", left: "0", top: "12%", width: "30%" }}
             />
             <div
-              className="hide-sm"
+              className="tcap"
               style={{
                 position: "absolute",
                 left: "0",
@@ -315,7 +318,7 @@ export default function HowItWorks() {
               </div>
             </div>
             <div
-              className="float"
+              className="float win"
               style={{
                 position: "absolute",
                 right: "clamp(12px, 3.5%, 44px)",
@@ -1274,7 +1277,7 @@ export default function HowItWorks() {
               style={{ position: "absolute", display: "block", left: "3%", top: "5%", width: "24%" }}
             />
             <div
-              className="hide-sm"
+              className="tcap"
               style={{
                 position: "absolute",
                 left: "0",
@@ -1303,7 +1306,7 @@ export default function HowItWorks() {
               </div>
             </div>
             <div
-              className="float"
+              className="float win"
               style={{
                 position: "absolute",
                 right: "clamp(12px, 3.5%, 44px)",
@@ -2038,7 +2041,7 @@ export default function HowItWorks() {
               style={{ position: "absolute", display: "block", left: "7%", top: "8%", width: "17%" }}
             />
             <div
-              className="hide-sm"
+              className="tcap"
               style={{
                 position: "absolute",
                 left: "0",
@@ -2067,7 +2070,7 @@ export default function HowItWorks() {
               </div>
             </div>
             <div
-              className="float"
+              className="float win"
               style={{
                 position: "absolute",
                 right: "clamp(12px, 3.5%, 44px)",
@@ -3050,7 +3053,7 @@ export default function HowItWorks() {
               style={{ position: "absolute", display: "block", left: "4%", top: "5%", width: "21%" }}
             />
             <div
-              className="hide-sm"
+              className="tcap"
               style={{
                 position: "absolute",
                 left: "0",
@@ -3079,7 +3082,7 @@ export default function HowItWorks() {
               </div>
             </div>
             <div
-              className="float"
+              className="float win"
               style={{
                 position: "absolute",
                 right: "clamp(12px, 3.5%, 44px)",

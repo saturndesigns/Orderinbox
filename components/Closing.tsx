@@ -1,7 +1,7 @@
 /** Closing call to action and footer. */
 export default function Closing() {
   return (
-    <section style={{ background: "#16150F", color: "#F5F3EE" }}>
+    <section id="start" style={{ background: "#16150F", color: "#F5F3EE" }}>
       <div
         style={{
           maxWidth: "1200px",
@@ -99,7 +99,7 @@ export default function Closing() {
               </a>
               <a
                 className="btn"
-                href="#"
+                href="#how"
                 style={{ color: "#F5F3EE", boxShadow: "inset 0 0 0 1px #F5F3EE99" }}
               >
                 See a sample order
@@ -132,10 +132,10 @@ export default function Closing() {
             <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
               Product
             </div>
-            <a href="#">Overview</a>
-            <a href="#">Order queue</a>
-            <a href="#">Product matching</a>
-            <a href="#">SoftOne connection</a>
+            <a href="#product">Overview</a>
+            <a href="#product">Order queue</a>
+            <a href="#how">Product matching</a>
+            <a href="#erp">SoftOne connection</a>
           </nav>
           <nav aria-label="Company" style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
@@ -143,7 +143,7 @@ export default function Closing() {
             </div>
             <a href="#">About</a>
             <a href="#">Contact</a>
-            <a href="#">Pricing</a>
+            <a href="#start">Pricing</a>
           </nav>
           <nav aria-label="Legal" style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>

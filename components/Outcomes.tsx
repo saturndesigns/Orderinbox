@@ -2,6 +2,7 @@
 export default function Outcomes() {
   return (
     <section
+      id="wholesalers"
       style={{
         maxWidth: "1200px",
         margin: "0 auto",

@@ -436,3 +436,58 @@ a:hover {
     animation: none;
   }
 }
+
+/* Phones and small tablets */
+.tcap {
+}
+@media (max-width: 900px) {
+  .navl {
+    display: none !important;
+  }
+  .stage {
+    min-height: 560px !important;
+  }
+  .herm {
+    right: -22% !important;
+    width: 108% !important;
+    max-width: 470px !important;
+  }
+  .ui-a {
+    left: 16px !important;
+    top: 8px !important;
+    width: 60% !important;
+    max-width: 250px !important;
+  }
+  .ui-b {
+    left: 16px !important;
+    bottom: 20px !important;
+    width: 70% !important;
+    max-width: 270px !important;
+  }
+  .tabs {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+  }
+  .tabs li {
+    border-bottom: 1px solid #dbd7cc;
+  }
+  .panels {
+    min-height: 0 !important;
+    height: 620px;
+  }
+  .tcap {
+    width: 100% !important;
+    top: 0;
+    bottom: auto !important;
+    padding: 18px 20px 48px !important;
+    background: linear-gradient(180deg, #14130fe6, #14130f00) !important;
+  }
+  .win {
+    left: 12px !important;
+    right: auto !important;
+    width: 560px !important;
+    min-width: 0 !important;
+    top: 128px !important;
+    border-radius: 16px 0 0 0 !important;
+  }
+}

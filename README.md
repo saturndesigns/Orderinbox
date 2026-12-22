@@ -28,5 +28,5 @@ Noto Serif Display for headlines, Inter for body text and the product screens, J
 - The SoftOne and Pylon tiles show the names in plain type. Swap in the official logo files in `components/Erp.tsx`.
 - The page says Pylon is supported. Remove it if that is not true yet.
 - Customer names, order numbers and product codes in the screens are made-up samples.
-- Buttons and navigation links do not go anywhere yet.
+- Navigation links scroll to their sections and "Book a demo" scrolls to the closing section. "Log in", the closing "Book a demo", About, Contact, Privacy and Terms still need real destinations.
 - The section markup was converted from the design, so layout is written as inline styles. It is faithful to the design but verbose.

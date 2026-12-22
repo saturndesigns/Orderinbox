@@ -2,6 +2,7 @@
 export default function Problem() {
   return (
     <section
+      id="problem"
       style={{
         maxWidth: "1200px",
         margin: "0 auto",

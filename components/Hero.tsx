@@ -63,16 +63,16 @@ export default function Hero() {
           aria-label="Main"
           style={{ display: "flex", flexWrap: "wrap", gap: "4px 32px" }}
         >
-          <a href="#">Product</a>
-          <a href="#">How it works</a>
-          <a href="#">For wholesalers</a>
-          <a href="#">Pricing</a>
+          <a href="#product">Product</a>
+          <a href="#how">How it works</a>
+          <a href="#wholesalers">For wholesalers</a>
+          <a href="#start">Pricing</a>
         </nav>
         <div style={{ display: "flex", gap: "8px" }}>
           <a className="btn" style={{ color: "#fff", boxShadow: "inset 0 0 0 1px #ffffffb3" }} href="#">
             Log in
           </a>
-          <a className="btn w" href="#">
+          <a className="btn w" href="#start">
             Book a demo
           </a>
         </div>
@@ -123,7 +123,7 @@ export default function Hero() {
             team approves. Order Inbox does the typing.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            <a className="btn w" href="#">
+            <a className="btn w" href="#start">
               Book a demo{" "}
               <svg
                 aria-hidden="true"
@@ -140,7 +140,7 @@ export default function Hero() {
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </a>
-            <a className="btn" href="#" style={{ color: "#fff", boxShadow: "inset 0 0 0 1px #ffffffb3" }}>
+            <a className="btn" href="#how" style={{ color: "#fff", boxShadow: "inset 0 0 0 1px #ffffffb3" }}>
               See a sample order
             </a>
           </div>
@@ -214,6 +214,7 @@ export default function Hero() {
           style={{ position: "relative", flex: "1 1 460px", minWidth: "0", minHeight: "640px" }}
         >
           <img
+            className="herm"
             src="/img/hermes.webp"
             alt="Marble statue of Hermes in a winged helmet, reading a phone and carrying a crate of fruit"
             style={{

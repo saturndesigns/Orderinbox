@@ -15,6 +15,7 @@ export default function BeforeAfter() {
 
   return (
     <section
+      id="product"
       style={{
         margin: "0 auto",
         padding: "0 32px",
