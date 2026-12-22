@@ -80,7 +80,7 @@ export default function Closing() {
               [YOUR PRICE] per month · [TRIAL OR PILOT TERMS]
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-              <a className="btn w" href="#">
+              <a id="cta-close" className="btn w" href="#">
                 Book a demo{" "}
                 <svg
                   aria-hidden="true"

@@ -1,9 +1,12 @@
 import type { CSSProperties } from "react";
 
-/** Full-bleed painted hero: navigation, headline, Hermes and the floating order UI. */
+/** Full-bleed painted hero: headline, Hermes and the floating order UI. The menu sits over it (SiteNav). */
 export default function Hero() {
   return (
-    <section style={{ position: "relative", overflow: "hidden", background: "#2B3F63", color: "#fff" }}>
+    <section
+      className="hero"
+      style={{ position: "relative", overflow: "hidden", background: "#2B3F63", color: "#fff" }}
+    >
       <img
         src="/img/sky.jpg"
         alt=""
@@ -26,57 +29,6 @@ export default function Hero() {
             "linear-gradient(180deg, #0b122099 0%, #0b122000 22%), linear-gradient(90deg, #0b1220b3 0%, #0b122066 38%, #0b122000 62%)",
         }}
       ></div>
-      <header
-        style={{
-          zIndex: "2",
-          maxWidth: "1200px",
-          margin: "0 auto",
-          padding: "0 32px",
-          boxSizing: "border-box",
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "8px 24px",
-          paddingTop: "20px",
-          paddingBottom: "20px",
-          position: "relative",
-        }}
-      >
-        <a
-          href="#"
-          style={{
-            color: "#fff",
-            textDecoration: "none",
-            fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-            fontSize: "24px",
-            letterSpacing: "-0.01em",
-            minHeight: "44px",
-            display: "inline-flex",
-            alignItems: "center",
-          }}
-        >
-          Order Inbox
-        </a>
-        <nav
-          className="nav navl"
-          aria-label="Main"
-          style={{ display: "flex", flexWrap: "wrap", gap: "4px 32px" }}
-        >
-          <a href="#product">Product</a>
-          <a href="#how">How it works</a>
-          <a href="#wholesalers">For wholesalers</a>
-          <a href="#start">Pricing</a>
-        </nav>
-        <div style={{ display: "flex", gap: "8px" }}>
-          <a className="btn" style={{ color: "#fff", boxShadow: "inset 0 0 0 1px #ffffffb3" }} href="#">
-            Log in
-          </a>
-          <a className="btn w" href="#start">
-            Book a demo
-          </a>
-        </div>
-      </header>
       <div
         style={{
           position: "relative",
@@ -123,7 +75,7 @@ export default function Hero() {
             team approves. Order Inbox does the typing.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            <a className="btn w" href="#start">
+            <a id="cta-hero" className="btn w" href="#start">
               Book a demo{" "}
               <svg
                 aria-hidden="true"

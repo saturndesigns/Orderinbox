@@ -64,7 +64,7 @@ export default function Erp() {
             units and prices are read from the ERP, so nothing is kept twice.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            <a className="btn w" href="#start">
+            <a id="cta-erp" className="btn w" href="#start">
               Book a demo{" "}
               <svg
                 aria-hidden="true"

@@ -491,3 +491,211 @@ a:hover {
     border-radius: 16px 0 0 0 !important;
   }
 }
+
+/* Menu: over the hero at the top of the page; a floating white bar once scrolled (desktop); a slim bar on phones. */
+.d-only {
+}
+.m-only {
+}
+@media (max-width: 899px) {
+  .d-only {
+    display: none !important;
+  }
+}
+@media (min-width: 900px) {
+  .m-only {
+    display: none !important;
+  }
+}
+.hero {
+  padding-top: 76px;
+}
+section[id] {
+  scroll-margin-top: 24px;
+}
+.sitenav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding: 14px 24px;
+  color: #fff;
+  box-sizing: border-box;
+}
+.sitenav-in {
+  max-width: 1136px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.sitenav .brand {
+  color: inherit;
+  text-decoration: none;
+  font-family: "Noto Serif Display", "EB Garamond", Georgia, serif;
+  font-size: 24px;
+  letter-spacing: -0.01em;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.sitenav .links {
+  display: flex;
+  gap: 28px;
+  margin-left: 22px;
+}
+.sitenav .links a {
+  color: inherit;
+  opacity: 0.86;
+  text-decoration: none;
+  font-size: 14px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.sitenav .links a:hover {
+  opacity: 1;
+}
+.sitenav .sp {
+  flex: 1;
+}
+.sitenav .btn {
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+}
+.sitenav .btn.login {
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #ffffffb3;
+}
+.sitenav .btn.demo {
+  background: #f5f3ee;
+  color: #16150f;
+  margin-left: -12px;
+}
+.sitenav .btn.demo:hover {
+  background: #fff;
+  color: #1e4fa3;
+}
+@media (min-width: 900px) {
+  .sitenav {
+    transition: padding 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sitenav-in {
+    border-radius: 999px;
+    padding: 8px 8px 8px 24px;
+    background: #ffffff00;
+    box-shadow:
+      0 0 0 1px #16150f00,
+      0 6px 20px #16150f00;
+    transition:
+      background-color 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      color 0.3s;
+  }
+  .sitenav[data-scrolled] {
+    pointer-events: none;
+    color: #16150f;
+  }
+  .sitenav[data-scrolled] .sitenav-in {
+    pointer-events: auto;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px #16150f14,
+      0 6px 20px #16150f1f;
+  }
+  .sitenav[data-scrolled] .links {
+    gap: 24px;
+  }
+  .sitenav[data-scrolled] .btn.login {
+    color: #16150f;
+    box-shadow: inset 0 0 0 1px #16150f;
+  }
+  .sitenav[data-scrolled] .btn.demo {
+    background: #16150f;
+    color: #f5f3ee;
+  }
+  .sitenav[data-scrolled] .btn.demo:hover {
+    background: #1e4fa3;
+    color: #fff;
+  }
+}
+@media (min-width: 900px) and (max-width: 1039px) {
+  .sitenav .links a[href="#wholesalers"] {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .hero {
+    padding-top: 64px;
+  }
+  .sitenav {
+    padding: 10px 20px;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .sitenav-in {
+    gap: 12px;
+  }
+  .sitenav[data-scrolled] {
+    background: #f5f3eeee;
+    color: #16150f;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 1px 0 #16150f14;
+  }
+  .sitenav[data-scrolled] .btn.login {
+    color: #16150f;
+    box-shadow: inset 0 0 0 1px #16150f;
+  }
+  .stickycta {
+    display: block;
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 30;
+    background: transparent;
+    transform: translateY(140%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.25s;
+  }
+  .stickycta .btn {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    box-shadow: 0 12px 30px #16150f40;
+  }
+  .stickycta[data-show] {
+    transform: none;
+    opacity: 1;
+  }
+  .stickycta[data-show] .btn {
+    pointer-events: auto;
+  }
+}
+.sitenav[data-settling],
+.sitenav[data-settling] .sitenav-in,
+.sitenav[data-settling] .btn {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sitenav,
+  .sitenav-in,
+  .sitenav .btn {
+    transition: none !important;
+  }
+  .stickycta {
+    transition: opacity 0.2s;
+    transform: none;
+  }
+}

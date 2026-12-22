@@ -14,6 +14,7 @@ npm run build    # production build
 
 - `app/page.tsx` lists the sections in order. Reorder or remove one there.
 - `components/` has one file per section: Hero, Problem, BeforeAfter, HowItWorks, Outcomes, Numbers, Quote, Erp, Questions, Closing.
+- `components/SiteNav.tsx` is the menu and `components/StickyCta.tsx` is the phone-only "Book a demo" button pinned to the foot of the screen. Both follow the way the Hellocard site does it.
 - `app/globals.css` holds the shared classes and all the motion (tabs, the before/after sweep, the flying channel icons). Motion is switched off for visitors who ask for reduced motion.
 - `app/layout.tsx` loads the fonts and sets the page title and description.
 - `public/img/` holds the statue cut-outs and the paintings.

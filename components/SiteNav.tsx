@@ -1,0 +1,62 @@
+"use client";
+
+import { useEffect, useLayoutEffect } from "react";
+import type { MouseEvent } from "react";
+
+// Before the first paint in the browser; a plain effect on the server, where there is nothing to paint.
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * The menu, built the way Hellocard's is.
+ * Desktop: it sits over the hero painting, and once the page has scrolled it becomes a floating white bar.
+ * Phones: logo and "Log in" only; the section links are hidden and "Book a demo" moves to the pinned
+ * button at the foot of the screen (StickyCta).
+ */
+export default function SiteNav() {
+  useBeforePaint(() => {
+    const nav = document.querySelector<HTMLElement>(".sitenav");
+    if (!nav) return;
+    const update = () => nav.toggleAttribute("data-scrolled", window.scrollY > 24);
+    // Arriving part-way down the page should show the floating bar at once, without animating into place.
+    nav.setAttribute("data-settling", "");
+    update();
+    const settled = window.setTimeout(() => nav.removeAttribute("data-settling"), 400);
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      window.clearTimeout(settled);
+      window.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  // The logo takes you back to the top.
+  function toTop(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    if (window.location.hash) history.replaceState(history.state, "", window.location.pathname);
+  }
+
+  return (
+    <nav className="sitenav" aria-label="Main">
+      <div className="sitenav-in">
+        <a className="brand" href="#" onClick={toTop}>
+          Order Inbox
+        </a>
+        <div className="links d-only">
+          <a href="#product">Product</a>
+          <a href="#how">How it works</a>
+          <a href="#wholesalers">For wholesalers</a>
+          <a href="#start">Pricing</a>
+        </div>
+        <span className="sp" />
+        <a className="btn login" href="#">
+          Log in
+        </a>
+        <a className="btn demo d-only" href="#start">
+          Book a demo
+        </a>
+      </div>
+    </nav>
+  );
+}

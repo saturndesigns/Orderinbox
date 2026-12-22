@@ -1,3 +1,5 @@
+import SiteNav from "@/components/SiteNav";
+import StickyCta from "@/components/StickyCta";
 import Hero from "@/components/Hero";
 import Problem from "@/components/Problem";
 import BeforeAfter from "@/components/BeforeAfter";
@@ -9,19 +11,25 @@ import Erp from "@/components/Erp";
 import Questions from "@/components/Questions";
 import Closing from "@/components/Closing";
 
+const STICKY_WATCH = ["cta-hero", "cta-erp", "cta-close"];
+
 export default function Page() {
   return (
-    <main>
-      <Hero />
-      <Problem />
-      <BeforeAfter />
-      <HowItWorks />
-      <Outcomes />
-      <Numbers />
-      <Quote />
-      <Erp />
-      <Questions />
-      <Closing />
-    </main>
+    <>
+      <SiteNav />
+      <main>
+        <Hero />
+        <Problem />
+        <BeforeAfter />
+        <HowItWorks />
+        <Outcomes />
+        <Numbers />
+        <Quote />
+        <Erp />
+        <Questions />
+        <Closing />
+      </main>
+      <StickyCta href="#start" watch={STICKY_WATCH} />
+    </>
   );
 }
