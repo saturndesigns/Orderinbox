@@ -1,5 +1,6 @@
 import ChannelMark from "@/components/ChannelMark";
-/** Four tabs that play by themselves, each with a product screen: understands, matches, checks, posts. */
+/** Four tabs that play by themselves, each with a product screen: understands, matches, checks, posts.
+ * In each, a statue stands in the painting beside the screen (hidden on phones). */
 export default function HowItWorks() {
   return (
     <section
@@ -287,18 +288,27 @@ export default function HowItWorks() {
               className="hide-sm"
               src="/img/hand.webp"
               alt=""
-              style={{ position: "absolute", display: "block", left: "0", top: "12%", width: "30%" }}
+              style={{
+                position: "absolute",
+                display: "block",
+                left: "0",
+                top: "19%",
+                width: "calc(45.6% + 60px)",
+                zIndex: 2,
+                filter: "brightness(.95) saturate(.92) drop-shadow(0 16px 22px #00000059)",
+              }}
             />
             <div
               className="tcap"
               style={{
                 position: "absolute",
                 left: "0",
-                bottom: "0",
+                top: "0",
+                zIndex: 3,
                 width: "calc(100% - min(66%, 860px) - clamp(12px, 3.5%, 44px))",
                 boxSizing: "border-box",
-                padding: "110px 28px 26px 28px",
-                background: "linear-gradient(180deg, #14130f00, #14130fd9)",
+                padding: "26px 28px 90px 28px",
+                background: "linear-gradient(180deg, #14130fd9, #14130f00)",
                 color: "#fff",
                 display: "flex",
                 flexDirection: "column",
@@ -1275,18 +1285,38 @@ export default function HowItWorks() {
               className="hide-sm"
               src="/img/demeter.webp"
               alt=""
-              style={{ position: "absolute", display: "block", left: "3%", top: "5%", width: "24%" }}
+              style={{
+                position: "absolute",
+                display: "block",
+                left: "5.5%",
+                bottom: "-52px",
+                width: "clamp(300px, 29.5%, 385px)",
+                filter: "brightness(.95) saturate(.92) drop-shadow(0 16px 22px #00000059)",
+              }}
             />
+            <div
+              aria-hidden="true"
+              className="hide-sm"
+              style={{
+                position: "absolute",
+                left: "0",
+                right: "0",
+                bottom: "0",
+                height: "150px",
+                background: "linear-gradient(180deg, #14130f00, #14130f99)",
+              }}
+            ></div>
             <div
               className="tcap"
               style={{
                 position: "absolute",
                 left: "0",
-                bottom: "0",
+                top: "0",
+                zIndex: 3,
                 width: "calc(100% - min(66%, 860px) - clamp(12px, 3.5%, 44px))",
                 boxSizing: "border-box",
-                padding: "110px 28px 26px 28px",
-                background: "linear-gradient(180deg, #14130f00, #14130fd9)",
+                padding: "26px 28px 90px 28px",
+                background: "linear-gradient(180deg, #14130fd9, #14130f00)",
                 color: "#fff",
                 display: "flex",
                 flexDirection: "column",
@@ -2039,18 +2069,38 @@ export default function HowItWorks() {
               className="hide-sm"
               src="/img/owl.webp"
               alt=""
-              style={{ position: "absolute", display: "block", left: "7%", top: "8%", width: "17%" }}
+              style={{
+                position: "absolute",
+                display: "block",
+                left: "-3.5%",
+                bottom: "-62px",
+                width: "clamp(380px, 37%, 488px)",
+                filter: "brightness(.95) saturate(.92) drop-shadow(0 16px 22px #00000059)",
+              }}
             />
+            <div
+              aria-hidden="true"
+              className="hide-sm"
+              style={{
+                position: "absolute",
+                left: "0",
+                right: "0",
+                bottom: "0",
+                height: "150px",
+                background: "linear-gradient(180deg, #14130f00, #14130f99)",
+              }}
+            ></div>
             <div
               className="tcap"
               style={{
                 position: "absolute",
                 left: "0",
-                bottom: "0",
+                top: "0",
+                zIndex: 3,
                 width: "calc(100% - min(66%, 860px) - clamp(12px, 3.5%, 44px))",
                 boxSizing: "border-box",
-                padding: "110px 28px 26px 28px",
-                background: "linear-gradient(180deg, #14130f00, #14130fd9)",
+                padding: "26px 28px 90px 28px",
+                background: "linear-gradient(180deg, #14130fd9, #14130f00)",
                 color: "#fff",
                 display: "flex",
                 flexDirection: "column",
@@ -3053,18 +3103,38 @@ export default function HowItWorks() {
               className="hide-sm"
               src="/img/column.webp"
               alt=""
-              style={{ position: "absolute", display: "block", left: "4%", top: "5%", width: "21%" }}
+              style={{
+                position: "absolute",
+                display: "block",
+                left: "2.5%",
+                bottom: "0",
+                width: "clamp(300px, 29%, 381px)",
+                filter: "brightness(.95) saturate(.92) drop-shadow(0 16px 22px #00000059)",
+              }}
             />
+            <div
+              aria-hidden="true"
+              className="hide-sm"
+              style={{
+                position: "absolute",
+                left: "0",
+                right: "0",
+                bottom: "0",
+                height: "150px",
+                background: "linear-gradient(180deg, #14130f00, #14130f99)",
+              }}
+            ></div>
             <div
               className="tcap"
               style={{
                 position: "absolute",
                 left: "0",
-                bottom: "0",
+                top: "0",
+                zIndex: 3,
                 width: "calc(100% - min(66%, 860px) - clamp(12px, 3.5%, 44px))",
                 boxSizing: "border-box",
-                padding: "110px 28px 26px 28px",
-                background: "linear-gradient(180deg, #14130f00, #14130fd9)",
+                padding: "26px 28px 90px 28px",
+                background: "linear-gradient(180deg, #14130fd9, #14130f00)",
                 color: "#fff",
                 display: "flex",
                 flexDirection: "column",
