@@ -4,11 +4,13 @@ import type { ReactNode } from "react";
 const LOGOS = {
   viber: process.env.NEXT_PUBLIC_BRAND_VIBER || "",
   whatsapp: process.env.NEXT_PUBLIC_BRAND_WHATSAPP || "",
+  gmail: process.env.NEXT_PUBLIC_BRAND_GMAIL || "",
+  outlook: process.env.NEXT_PUBLIC_BRAND_OUTLOOK || "",
 };
-const NAMES = { viber: "Viber", whatsapp: "WhatsApp" };
+const NAMES = { viber: "Viber", whatsapp: "WhatsApp", gmail: "Gmail", outlook: "Outlook" };
 
 /**
- * A channel's mark. Shows the official Viber or WhatsApp logo when its file is in public/brand,
+ * A channel's mark. Shows the Viber, WhatsApp, Gmail or Outlook logo when its file is in public/brand,
  * and the plain chip passed as children when it is not.
  */
 export default function ChannelMark({

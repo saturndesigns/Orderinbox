@@ -125,6 +125,13 @@ function Chip({ channel, size }: { channel: Channel; size: number }) {
       </ChannelMark>
     );
   }
+  if (channel === "email") {
+    return (
+      <ChannelMark channel="gmail" size={size} radius={radius} decorative>
+        {chip}
+      </ChannelMark>
+    );
+  }
   return chip;
 }
 

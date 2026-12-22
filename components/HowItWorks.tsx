@@ -3069,35 +3069,37 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                   whiteSpace: "nowrap",
                                 }}
                               >
-                                <span
-                                  aria-hidden="true"
-                                  style={{
-                                    flex: "none",
-                                    width: "22px",
-                                    height: "22px",
-                                    borderRadius: "7px",
-                                    background: "#3B82F6",
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                  }}
-                                >
-                                  <svg
+                                <ChannelMark channel="gmail" size={22} radius={7}>
+                                  <span
                                     aria-hidden="true"
-                                    width="11"
-                                    height="11"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#fff"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    style={{ flex: "none" }}
+                                    style={{
+                                      flex: "none",
+                                      width: "22px",
+                                      height: "22px",
+                                      borderRadius: "7px",
+                                      background: "#3B82F6",
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                    }}
                                   >
-                                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                                    <path d="m3 7 9 6 9-6" />
-                                  </svg>
-                                </span>
+                                    <svg
+                                      aria-hidden="true"
+                                      width="11"
+                                      height="11"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="#fff"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      style={{ flex: "none" }}
+                                    >
+                                      <rect x="3" y="5" width="18" height="14" rx="2" />
+                                      <path d="m3 7 9 6 9-6" />
+                                    </svg>
+                                  </span>
+                                </ChannelMark>
                                 <span style={{ fontWeight: "500" }}>{t("Akti Hotel")}</span>
                               </span>
                             </td>
