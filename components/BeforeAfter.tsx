@@ -1,5 +1,6 @@
 "use client";
 
+import ChannelMark from "@/components/ChannelMark";
 import type { FormEvent } from "react";
 
 /** The same morning twice. The line sweeps by itself until the visitor drags it (or uses the arrow keys). */
@@ -144,34 +145,36 @@ export default function BeforeAfter() {
                     borderTop: "1px solid #ECECEE",
                   }}
                 >
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      flex: "none",
-                      width: "26px",
-                      height: "26px",
-                      borderRadius: "8px",
-                      background: "#7C5CE0",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <svg
+                  <ChannelMark channel="viber" size={26} radius={8}>
+                    <span
                       aria-hidden="true"
-                      width="13"
-                      height="13"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#fff"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      style={{ flex: "none" }}
+                      style={{
+                        flex: "none",
+                        width: "26px",
+                        height: "26px",
+                        borderRadius: "8px",
+                        background: "#7C5CE0",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
                     >
-                      <path d="M4 5h16v11H9l-5 4z" />
-                    </svg>
-                  </span>
+                      <svg
+                        aria-hidden="true"
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#fff"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{ flex: "none" }}
+                      >
+                        <path d="M4 5h16v11H9l-5 4z" />
+                      </svg>
+                    </span>
+                  </ChannelMark>
                   <span
                     style={{
                       flex: "1 1 auto",
@@ -286,35 +289,37 @@ export default function BeforeAfter() {
                     borderTop: "1px solid #ECECEE",
                   }}
                 >
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      flex: "none",
-                      width: "26px",
-                      height: "26px",
-                      borderRadius: "8px",
-                      background: "#1E9E98",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <svg
+                  <ChannelMark channel="whatsapp" size={26} radius={8}>
+                    <span
                       aria-hidden="true"
-                      width="13"
-                      height="13"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#fff"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      style={{ flex: "none" }}
+                      style={{
+                        flex: "none",
+                        width: "26px",
+                        height: "26px",
+                        borderRadius: "8px",
+                        background: "#1E9E98",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
                     >
-                      <rect x="9" y="3" width="6" height="11" rx="3" />
-                      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-                    </svg>
-                  </span>
+                      <svg
+                        aria-hidden="true"
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#fff"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{ flex: "none" }}
+                      >
+                        <rect x="9" y="3" width="6" height="11" rx="3" />
+                        <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                      </svg>
+                    </span>
+                  </ChannelMark>
                   <span
                     style={{
                       flex: "1 1 auto",
@@ -601,34 +606,36 @@ export default function BeforeAfter() {
               3
             </span>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-              <span
-                aria-hidden="true"
-                style={{
-                  flex: "none",
-                  width: "22px",
-                  height: "22px",
-                  borderRadius: "7px",
-                  background: "#7C5CE0",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <svg
+              <ChannelMark channel="viber" size={22} radius={7}>
+                <span
                   aria-hidden="true"
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#fff"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ flex: "none" }}
+                  style={{
+                    flex: "none",
+                    width: "22px",
+                    height: "22px",
+                    borderRadius: "7px",
+                    background: "#7C5CE0",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
                 >
-                  <path d="M4 5h16v11H9l-5 4z" />
-                </svg>
-              </span>
+                  <svg
+                    aria-hidden="true"
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ flex: "none" }}
+                  >
+                    <path d="M4 5h16v11H9l-5 4z" />
+                  </svg>
+                </span>
+              </ChannelMark>
               <span
                 style={{
                   fontSize: "12px",
@@ -760,35 +767,37 @@ export default function BeforeAfter() {
               1
             </span>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-              <span
-                aria-hidden="true"
-                style={{
-                  flex: "none",
-                  width: "22px",
-                  height: "22px",
-                  borderRadius: "7px",
-                  background: "#1E9E98",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <svg
+              <ChannelMark channel="whatsapp" size={22} radius={7}>
+                <span
                   aria-hidden="true"
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#fff"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ flex: "none" }}
+                  style={{
+                    flex: "none",
+                    width: "22px",
+                    height: "22px",
+                    borderRadius: "7px",
+                    background: "#1E9E98",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
                 >
-                  <rect x="9" y="3" width="6" height="11" rx="3" />
-                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-                </svg>
-              </span>
+                  <svg
+                    aria-hidden="true"
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ flex: "none" }}
+                  >
+                    <rect x="9" y="3" width="6" height="11" rx="3" />
+                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                  </svg>
+                </span>
+              </ChannelMark>
               <span
                 style={{
                   fontSize: "12px",
@@ -988,34 +997,36 @@ export default function BeforeAfter() {
               1
             </span>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-              <span
-                aria-hidden="true"
-                style={{
-                  flex: "none",
-                  width: "22px",
-                  height: "22px",
-                  borderRadius: "7px",
-                  background: "#7C5CE0",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <svg
+              <ChannelMark channel="viber" size={22} radius={7}>
+                <span
                   aria-hidden="true"
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#fff"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ flex: "none" }}
+                  style={{
+                    flex: "none",
+                    width: "22px",
+                    height: "22px",
+                    borderRadius: "7px",
+                    background: "#7C5CE0",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
                 >
-                  <path d="M4 5h16v11H9l-5 4z" />
-                </svg>
-              </span>
+                  <svg
+                    aria-hidden="true"
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ flex: "none" }}
+                  >
+                    <path d="M4 5h16v11H9l-5 4z" />
+                  </svg>
+                </span>
+              </ChannelMark>
               <span
                 style={{
                   fontSize: "12px",

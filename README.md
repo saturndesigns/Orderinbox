@@ -26,6 +26,7 @@ Noto Serif Display for headlines, Inter for body text and the product screens, J
 ## Before this goes live
 
 - Text in [SQUARE BRACKETS] is a placeholder: the customer quote, accuracy figure, setup time, other ERPs and price.
+- Viber and WhatsApp are shown as plain coloured chips. Put the official logo files in `public/brand/` as `viber.svg` and `whatsapp.svg` (`.png` or `.webp` also work) and rebuild: every Viber and WhatsApp mark on the page switches to them (`components/ChannelMark.tsx`).
 - The SoftOne and Pylon tiles show the names in plain type. Swap in the official logo files in `components/Erp.tsx`.
 - The page says Pylon is supported. Remove it if that is not true yet.
 - Customer names, order numbers and product codes in the screens are made-up samples.

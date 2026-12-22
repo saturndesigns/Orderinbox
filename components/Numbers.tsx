@@ -1,3 +1,5 @@
+import ChannelMark from "@/components/ChannelMark";
+
 /** Three product facts on the sea at dusk. */
 export default function Numbers() {
   return (
@@ -108,6 +110,7 @@ export default function Numbers() {
             <div style={{ fontSize: "14px", color: "#F1EEE6" }}>
               Viber, WhatsApp, SMS, email, phone and photo.
             </div>
+            <ChannelRow />
           </div>
           <div
             style={{
@@ -164,5 +167,73 @@ export default function Numbers() {
         </div>
       </div>
     </section>
+  );
+}
+
+const CHAT = <path d="M4 5h16v11H9l-5 4z" />;
+
+function Chip({ color, label, children }: { color: string; label: string; children: React.ReactNode }) {
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      style={{
+        flex: "none",
+        width: "28px",
+        height: "28px",
+        borderRadius: "9px",
+        background: color,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <svg
+        aria-hidden="true"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {children}
+      </svg>
+    </span>
+  );
+}
+
+/** The six channels as marks. Viber and WhatsApp use their official logos when the files are in public/brand. */
+function ChannelRow() {
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
+      <ChannelMark channel="viber" size={28} radius={9}>
+        <Chip color="#7C5CE0" label="Viber">
+          {CHAT}
+        </Chip>
+      </ChannelMark>
+      <ChannelMark channel="whatsapp" size={28} radius={9}>
+        <Chip color="#25A862" label="WhatsApp">
+          {CHAT}
+        </Chip>
+      </ChannelMark>
+      <Chip color="#3B82F6" label="SMS">
+        <rect x="6" y="3" width="12" height="18" rx="2.5" />
+        <path d="M10.5 17.5h3" />
+      </Chip>
+      <Chip color="#E0523A" label="Email">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m3 7 9 6 9-6" />
+      </Chip>
+      <Chip color="#2FA866" label="Phone">
+        <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+      </Chip>
+      <Chip color="#D9981A" label="Photo">
+        <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+        <circle cx="12" cy="13" r="3.5" />
+      </Chip>
+    </div>
   );
 }

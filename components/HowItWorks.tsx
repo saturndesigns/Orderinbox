@@ -1,3 +1,4 @@
+import ChannelMark from "@/components/ChannelMark";
 /** Four tabs that play by themselves, each with a product screen: understands, matches, checks, posts. */
 export default function HowItWorks() {
   return (
@@ -2680,34 +2681,36 @@ export default function HowItWorks() {
                                   whiteSpace: "nowrap",
                                 }}
                               >
-                                <span
-                                  aria-hidden="true"
-                                  style={{
-                                    flex: "none",
-                                    width: "22px",
-                                    height: "22px",
-                                    borderRadius: "7px",
-                                    background: "#7C5CE0",
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                  }}
-                                >
-                                  <svg
+                                <ChannelMark channel="whatsapp" size={22} radius={7}>
+                                  <span
                                     aria-hidden="true"
-                                    width="11"
-                                    height="11"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#fff"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    style={{ flex: "none" }}
+                                    style={{
+                                      flex: "none",
+                                      width: "22px",
+                                      height: "22px",
+                                      borderRadius: "7px",
+                                      background: "#25A862",
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                    }}
                                   >
-                                    <path d="M4 5h16v11H9l-5 4z" />
-                                  </svg>
-                                </span>
+                                    <svg
+                                      aria-hidden="true"
+                                      width="11"
+                                      height="11"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="#fff"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      style={{ flex: "none" }}
+                                    >
+                                      <path d="M4 5h16v11H9l-5 4z" />
+                                    </svg>
+                                  </span>
+                                </ChannelMark>
                                 <span style={{ fontWeight: "500" }}>Nikos Grill</span>
                               </span>
                             </td>
@@ -3788,34 +3791,36 @@ export default function HowItWorks() {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          flex: "none",
-                          width: "20px",
-                          height: "20px",
-                          borderRadius: "6px",
-                          background: "#7C5CE0",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <svg
+                      <ChannelMark channel="viber" size={20} radius={6}>
+                        <span
                           aria-hidden="true"
-                          width="10"
-                          height="10"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#fff"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          style={{ flex: "none" }}
+                          style={{
+                            flex: "none",
+                            width: "20px",
+                            height: "20px",
+                            borderRadius: "6px",
+                            background: "#7C5CE0",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
                         >
-                          <path d="M4 5h16v11H9l-5 4z" />
-                        </svg>
-                      </span>
+                          <svg
+                            aria-hidden="true"
+                            width="10"
+                            height="10"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="#fff"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            style={{ flex: "none" }}
+                          >
+                            <path d="M4 5h16v11H9l-5 4z" />
+                          </svg>
+                        </span>
+                      </ChannelMark>
                       <span style={{ fontSize: "11px", fontWeight: "500", color: "#5B584F" }}>
                         Reply sent to the customer
                       </span>

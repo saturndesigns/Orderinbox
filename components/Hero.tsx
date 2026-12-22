@@ -1,3 +1,4 @@
+import ChannelMark from "@/components/ChannelMark";
 import type { CSSProperties } from "react";
 
 /** Full-bleed painted hero: headline, Hermes and the floating order UI. The menu sits over it (SiteNav). */
@@ -203,20 +204,22 @@ export default function Hero() {
               } as CSSProperties
             }
           >
-            <svg
-              aria-hidden="true"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#fff"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ flex: "none" }}
-            >
-              <path d="M4 5h16v11H9l-5 4z" />
-            </svg>
+            <ChannelMark channel="viber" size={46} radius={14} decorative>
+              <svg
+                aria-hidden="true"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ flex: "none" }}
+              >
+                <path d="M4 5h16v11H9l-5 4z" />
+              </svg>
+            </ChannelMark>
           </span>
           <span
             className="fly float hide-sm"
@@ -243,20 +246,22 @@ export default function Hero() {
               } as CSSProperties
             }
           >
-            <svg
-              aria-hidden="true"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#fff"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ flex: "none" }}
-            >
-              <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
-            </svg>
+            <ChannelMark channel="whatsapp" size={46} radius={14} decorative>
+              <svg
+                aria-hidden="true"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ flex: "none" }}
+              >
+                <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+              </svg>
+            </ChannelMark>
           </span>
           <span
             className="fly float hide-sm"
@@ -360,34 +365,36 @@ export default function Hero() {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <span
-                aria-hidden="true"
-                style={{
-                  flex: "none",
-                  width: "28px",
-                  height: "28px",
-                  borderRadius: "8px",
-                  background: "#7C5CE0",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <svg
+              <ChannelMark channel="viber" size={28} radius={8}>
+                <span
                   aria-hidden="true"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#fff"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ flex: "none" }}
+                  style={{
+                    flex: "none",
+                    width: "28px",
+                    height: "28px",
+                    borderRadius: "8px",
+                    background: "#7C5CE0",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
                 >
-                  <path d="M4 5h16v11H9l-5 4z" />
-                </svg>
-              </span>
+                  <svg
+                    aria-hidden="true"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ flex: "none" }}
+                  >
+                    <path d="M4 5h16v11H9l-5 4z" />
+                  </svg>
+                </span>
+              </ChannelMark>
               <span style={{ flex: "1 1 auto", minWidth: "0" }}>
                 <span style={{ display: "block", fontSize: "13px", fontWeight: "600" }}>
                   Platanos Taverna
