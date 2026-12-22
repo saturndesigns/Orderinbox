@@ -51,7 +51,7 @@ export default function SiteNav({ lang }: { lang: Lang }) {
   return (
     <nav className="sitenav" aria-label={t("Main")}>
       <div className="sitenav-in">
-        <a className="brand" href="#" onClick={toTop}>
+        <a className="brand" href="#" onClick={toTop} translate="no">
           Order Inbox
         </a>
         <div className="links d-only">

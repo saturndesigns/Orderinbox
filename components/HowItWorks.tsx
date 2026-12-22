@@ -65,6 +65,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
       <div>
         <ul
           className="tabs"
+          role="tablist"
           style={{
             listStyle: "none",
             margin: "0",
@@ -79,6 +80,9 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
         >
           <li
             className="tab on"
+            role="tab"
+            aria-selected="true"
+            tabIndex={0}
             style={{
               flex: "1 1 150px",
               position: "relative",
@@ -119,6 +123,9 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
           </li>
           <li
             className="tab"
+            role="tab"
+            aria-selected="false"
+            tabIndex={-1}
             style={{
               flex: "1 1 150px",
               position: "relative",
@@ -159,6 +166,9 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
           </li>
           <li
             className="tab"
+            role="tab"
+            aria-selected="false"
+            tabIndex={-1}
             style={{
               flex: "1 1 150px",
               position: "relative",
@@ -199,6 +209,9 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
           </li>
           <li
             className="tab"
+            role="tab"
+            aria-selected="false"
+            tabIndex={-1}
             style={{
               flex: "1 1 150px",
               position: "relative",
@@ -258,6 +271,10 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
             }}
           >
             <img
+              width={1152}
+              height={864}
+              loading="lazy"
+              decoding="async"
               src="/img/harbour.jpg"
               alt=""
               style={{
@@ -284,6 +301,10 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
               }}
             ></div>
             <img
+              width={1248}
+              height={832}
+              loading="lazy"
+              decoding="async"
               className="hide-sm"
               src="/img/hand.webp"
               alt=""
@@ -1276,6 +1297,10 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
             }}
           >
             <img
+              width={1152}
+              height={864}
+              loading="lazy"
+              decoding="async"
               src="/img/grove.jpg"
               alt=""
               style={{
@@ -1302,6 +1327,10 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
               }}
             ></div>
             <img
+              width={895}
+              height={1120}
+              loading="lazy"
+              decoding="async"
               className="hide-sm"
               src="/img/demeter.webp"
               alt=""
@@ -2092,6 +2121,10 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
             }}
           >
             <img
+              width={1344}
+              height={756}
+              loading="lazy"
+              decoding="async"
               src="/img/sky.jpg"
               alt=""
               style={{
@@ -2118,6 +2151,10 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
               }}
             ></div>
             <img
+              width={1024}
+              height={1024}
+              loading="lazy"
+              decoding="async"
               className="hide-sm"
               src="/img/owl.webp"
               alt=""
@@ -3155,6 +3192,10 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
             }}
           >
             <img
+              width={1344}
+              height={756}
+              loading="lazy"
+              decoding="async"
               src="/img/ruins.jpg"
               alt=""
               style={{
@@ -3181,6 +3222,10 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
               }}
             ></div>
             <img
+              width={895}
+              height={1120}
+              loading="lazy"
+              decoding="async"
               className="hide-sm"
               src="/img/column.webp"
               alt=""

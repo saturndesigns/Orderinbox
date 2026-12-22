@@ -33,6 +33,10 @@ export default function Numbers({ lang }: { lang: Lang }) {
         }}
       >
         <img
+          width={1344}
+          height={756}
+          loading="lazy"
+          decoding="async"
           src="/img/sky.jpg"
           alt=""
           style={{
@@ -54,6 +58,10 @@ export default function Numbers({ lang }: { lang: Lang }) {
           }}
         ></div>
         <img
+          width={895}
+          height={1120}
+          loading="lazy"
+          decoding="async"
           className="colm"
           src="/img/column.webp"
           alt={t("Ionic column carrying three marble crates of tomatoes, lemons and oil bottles")}

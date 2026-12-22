@@ -32,6 +32,10 @@ export default function Closing({ lang }: { lang: Lang }) {
           }}
         >
           <img
+            width={1024}
+            height={1024}
+            loading="lazy"
+            decoding="async"
             className="bob hide-sm"
             src="/img/sandal.webp"
             alt=""
@@ -121,6 +125,7 @@ export default function Closing({ lang }: { lang: Lang }) {
         >
           <div style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: "8px" }}>
             <span
+              translate="no"
               style={{ fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif", fontSize: "24px" }}
             >
               Order Inbox

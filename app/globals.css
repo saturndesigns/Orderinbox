@@ -4,6 +4,44 @@
 html {
   scroll-behavior: smooth;
   background: #25272e;
+  /* Room for the fixed menu, so nothing that takes keyboard focus scrolls to a stop underneath it. */
+  scroll-padding-top: 76px;
+  -webkit-tap-highlight-color: #16150f1f;
+}
+/* The width and height attributes tell the browser an image's shape before it loads; CSS still decides its size. */
+img {
+  width: auto;
+  height: auto;
+}
+/* No double-tap-to-zoom delay on things you tap. */
+a,
+button,
+.btn,
+.tab {
+  touch-action: manipulation;
+}
+/* Skip link: the first stop for keyboard users, hidden until it has focus. */
+.skip {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 100;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #16150f;
+  color: #f5f3ee;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-300%);
+}
+.skip:focus,
+.skip:hover {
+  color: #f5f3ee;
+  transform: none;
 }
 body {
   margin: 0;
@@ -21,8 +59,10 @@ img {
 a {
   color: #16150f;
 }
-a:hover {
-  color: #1e4fa3;
+@media (hover: hover) {
+  a:hover {
+    color: #1e4fa3;
+  }
 }
 .lab {
   font-family: "JetBrains Mono", ui-monospace, monospace;
@@ -52,25 +92,31 @@ a:hover {
   background: #16150f;
   color: #f5f3ee;
 }
-.btn.k:hover {
-  background: #1e4fa3;
-  color: #fff;
+@media (hover: hover) {
+  .btn.k:hover {
+    background: #1e4fa3;
+    color: #fff;
+  }
 }
 .btn.o {
   box-shadow: inset 0 0 0 1px #16150f;
   color: #16150f;
 }
-.btn.o:hover {
-  box-shadow: inset 0 0 0 1px #1e4fa3;
-  color: #1e4fa3;
+@media (hover: hover) {
+  .btn.o:hover {
+    box-shadow: inset 0 0 0 1px #1e4fa3;
+    color: #1e4fa3;
+  }
 }
 .btn.w {
   background: #f5f3ee;
   color: #16150f;
 }
-.btn.w:hover {
-  background: #fff;
-  color: #1e4fa3;
+@media (hover: hover) {
+  .btn.w:hover {
+    background: #fff;
+    color: #1e4fa3;
+  }
 }
 .nav a {
   color: #5b584f;
@@ -80,8 +126,10 @@ a:hover {
   display: inline-flex;
   align-items: center;
 }
-.nav a:hover {
-  color: #16150f;
+@media (hover: hover) {
+  .nav a:hover {
+    color: #16150f;
+  }
 }
 @media (max-width: 900px) {
   .ledger {
@@ -96,15 +144,19 @@ a:hover {
   display: inline-flex;
   align-items: center;
 }
-.foot a:hover {
-  color: #fff;
+@media (hover: hover) {
+  .foot a:hover {
+    color: #fff;
+  }
 }
 
 .navl a {
   color: #f1eee6;
 }
-.navl a:hover {
-  color: #fff;
+@media (hover: hover) {
+  .navl a:hover {
+    color: #fff;
+  }
 }
 .float {
   box-shadow:
@@ -178,11 +230,13 @@ a:hover {
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.25s;
 }
-.lift:hover {
-  transform: translateY(-4px);
-  box-shadow:
-    inset 0 0 0 1px #16150f,
-    0 18px 30px -18px #16150f55;
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 1px #16150f,
+      0 18px 30px -18px #16150f55;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .marq,
@@ -275,8 +329,10 @@ a:hover {
     background-color 0.25s,
     color 0.25s;
 }
-.tab:hover {
-  color: #16150f;
+@media (hover: hover) {
+  .tab:hover {
+    color: #16150f;
+  }
 }
 .tab.on {
   background: #16150f;
@@ -547,8 +603,9 @@ a:hover {
 .hero {
   padding-top: 76px;
 }
+/* With the 76px above, a menu link still lands a section 24px from the top, as before. */
 section[id] {
-  scroll-margin-top: 24px;
+  scroll-margin-top: -52px;
 }
 .sitenav {
   position: fixed;
@@ -593,8 +650,10 @@ section[id] {
   align-items: center;
   white-space: nowrap;
 }
-.sitenav .links a:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .sitenav .links a:hover {
+    opacity: 1;
+  }
 }
 .sitenav .sp {
   flex: 1;
@@ -625,8 +684,10 @@ section[id] {
 .langsw a {
   opacity: 0.62;
 }
-.langsw a:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .langsw a:hover {
+    opacity: 1;
+  }
 }
 .langsw .sep {
   opacity: 0.35;
@@ -667,9 +728,11 @@ section[id] {
   color: #16150f;
   margin-left: -12px;
 }
-.sitenav .btn.demo:hover {
-  background: #fff;
-  color: #1e4fa3;
+@media (hover: hover) {
+  .sitenav .btn.demo:hover {
+    background: #fff;
+    color: #1e4fa3;
+  }
 }
 @media (min-width: 900px) {
   .sitenav {
@@ -709,9 +772,11 @@ section[id] {
     background: #16150f;
     color: #f5f3ee;
   }
-  .sitenav[data-scrolled] .btn.demo:hover {
-    background: #1e4fa3;
-    color: #fff;
+  @media (hover: hover) {
+    .sitenav[data-scrolled] .btn.demo:hover {
+      background: #1e4fa3;
+      color: #fff;
+    }
   }
 }
 @media (min-width: 900px) and (max-width: 1059px) {
@@ -1247,5 +1312,15 @@ html[lang="el"] .hero h1 {
 @media (max-width: 329px) {
   html[lang="el"] .win {
     zoom: 0.82;
+  }
+}
+@media (max-width: 899px) {
+  /* Phones: the menu bar is shorter, and the pinned button sits over the foot of the screen. */
+  html {
+    scroll-padding-top: 64px;
+    scroll-padding-bottom: 84px;
+  }
+  section[id] {
+    scroll-margin-top: -40px;
   }
 }

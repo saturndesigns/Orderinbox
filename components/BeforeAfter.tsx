@@ -82,6 +82,10 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
         }}
       >
         <img
+          width={1344}
+          height={756}
+          loading="lazy"
+          decoding="async"
           src="/img/ruins.jpg"
           alt=""
           style={{
@@ -567,6 +571,10 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
         </div>
         <div className="bw" style={{ position: "absolute", inset: "0", background: "#1B2433" }}>
           <img
+            width={1344}
+            height={756}
+            loading="lazy"
+            decoding="async"
             src="/img/sky.jpg"
             alt=""
             style={{

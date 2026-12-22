@@ -11,6 +11,10 @@ export default function Erp({ lang }: { lang: Lang }) {
       style={{ position: "relative", overflow: "hidden", background: "#2C4A52", color: "#fff" }}
     >
       <img
+        width={1152}
+        height={864}
+        loading="lazy"
+        decoding="async"
         src="/img/harbour.jpg"
         alt=""
         style={{

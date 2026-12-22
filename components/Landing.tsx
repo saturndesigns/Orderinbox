@@ -20,8 +20,11 @@ export default function Landing({ lang }: { lang: Lang }) {
   const t = tr(lang, el);
   return (
     <>
+      <a className="skip" href="#main">
+        {t("Skip to content")}
+      </a>
       <SiteNav lang={lang} />
-      <main>
+      <main id="main">
         <Hero lang={lang} />
         <Problem lang={lang} />
         <BeforeAfter lang={lang} />

@@ -36,6 +36,10 @@ export default function Questions({ lang }: { lang: Lang }) {
             {t("What wholesalers ask first.")}
           </h2>
           <img
+            width={1024}
+            height={1024}
+            loading="lazy"
+            decoding="async"
             className="hide-sm"
             src="/img/owl.webp"
             alt={t("Marble owl of Athena")}

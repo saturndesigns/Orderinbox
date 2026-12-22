@@ -12,6 +12,9 @@ export default function Hero({ lang }: { lang: Lang }) {
       style={{ position: "relative", overflow: "hidden", background: "#2B3F63", color: "#fff" }}
     >
       <img
+        width={1344}
+        height={756}
+        fetchPriority="high"
         src="/img/sky.jpg"
         alt=""
         style={{
@@ -154,6 +157,9 @@ export default function Hero({ lang }: { lang: Lang }) {
         </div>
         <div className="stage3">
           <img
+            width={895}
+            height={835}
+            fetchPriority="high"
             className="herm3"
             src="/img/hermes.webp"
             alt={t(

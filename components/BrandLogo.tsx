@@ -20,7 +20,8 @@ export default function BrandLogo({
   children: ReactNode;
 }) {
   const src = LOGOS[brand];
-  if (!src) return <>{children}</>;
+  // The name is a brand: browsers that auto-translate the page leave it alone.
+  if (!src) return <span translate="no">{children}</span>;
   return (
     <img
       src={src}

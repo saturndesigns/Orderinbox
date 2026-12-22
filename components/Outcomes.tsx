@@ -65,6 +65,10 @@ export default function Outcomes({ lang }: { lang: Lang }) {
           </h3>
           <div style={{ padding: "0 12px" }}>
             <img
+              width={1024}
+              height={1024}
+              loading="lazy"
+              decoding="async"
               className="bob"
               src="/img/sandal-card.jpg"
               alt={t("Marble winged sandal")}
@@ -115,6 +119,10 @@ export default function Outcomes({ lang }: { lang: Lang }) {
           </h3>
           <div style={{ padding: "0 12px" }}>
             <img
+              width={1024}
+              height={1024}
+              loading="lazy"
+              decoding="async"
               className="bob"
               src="/img/amphora-card.jpg"
               alt={t("Marble amphora with an olive branch")}
@@ -165,6 +173,10 @@ export default function Outcomes({ lang }: { lang: Lang }) {
           </h3>
           <div style={{ padding: "0 12px" }}>
             <img
+              width={1024}
+              height={1024}
+              loading="lazy"
+              decoding="async"
               className="bob"
               src="/img/owl-card.jpg"
               alt={t("Marble owl of Athena")}
