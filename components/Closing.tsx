@@ -1,5 +1,11 @@
+import { tr, type Lang } from "@/lib/i18n";
+import el from "@/i18n/el/Closing";
+import LangSwitch from "@/components/LangSwitch";
+import Lines from "@/components/Lines";
+
 /** Closing call to action and footer. */
-export default function Closing() {
+export default function Closing({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   return (
     <section id="start" style={{ background: "#16150F", color: "#F5F3EE" }}>
       <div
@@ -47,7 +53,7 @@ export default function Closing() {
             }}
           >
             <div className="lab" style={{ color: "#C9C5B9" }}>
-              // Get started
+              {t("// Get started")}
             </div>
             <h2
               style={{
@@ -59,9 +65,7 @@ export default function Closing() {
                 letterSpacing: "-0.02em",
               }}
             >
-              Stop typing orders.
-              <br />
-              Let Hermes carry them.
+              <Lines text={t("Stop typing orders.\nLet Hermes carry them.")} />
             </h2>
           </div>
           <div
@@ -74,11 +78,11 @@ export default function Closing() {
             }}
           >
             <p style={{ margin: "0", fontSize: "17px", color: "#C9C5B9" }}>
-              Send us a day of your real orders. We will show you how they look as drafts in SoftOne.
+              {t("Send us a day of your real orders. We will show you how they look as drafts in SoftOne.")}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
               <a id="cta-close" className="btn w" href="#">
-                Book a demo{" "}
+                {t("Book a demo")}{" "}
                 <svg
                   aria-hidden="true"
                   width="16"
@@ -99,7 +103,7 @@ export default function Closing() {
                 href="#how"
                 style={{ color: "#F5F3EE", boxShadow: "inset 0 0 0 1px #F5F3EE99" }}
               >
-                See a sample order
+                {t("See a sample order")}
               </a>
             </div>
           </div>
@@ -122,32 +126,38 @@ export default function Closing() {
               Order Inbox
             </span>
             <span style={{ fontSize: "14px", color: "#C9C5B9" }}>
-              Every order, in one place, ready for SoftOne.
+              {t("Every order, in one place, ready for SoftOne.")}
             </span>
           </div>
-          <nav aria-label="Product" style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <nav aria-label={t("Product")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-              Product
+              {t("Product")}
             </div>
-            <a href="#how">How it works</a>
-            <a href="#wholesalers">Who it’s for</a>
-            <a href="#erp">SoftOne and Pylon</a>
-            <a href="#faq">Questions</a>
+            <a href="#how">{t("How it works")}</a>
+            <a href="#wholesalers">{t("Who it’s for")}</a>
+            <a href="#erp">{t("SoftOne and Pylon")}</a>
+            <a href="#faq">{t("Questions")}</a>
           </nav>
-          <nav aria-label="Company" style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <nav aria-label={t("Company")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-              Company
+              {t("Company")}
             </div>
-            <a href="#">About</a>
-            <a href="#">Contact</a>
+            <a href="#">{t("About")}</a>
+            <a href="#">{t("Contact")}</a>
           </nav>
-          <nav aria-label="Legal" style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <nav aria-label={t("Legal")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-              Legal
+              {t("Legal")}
             </div>
-            <a href="#">Privacy</a>
-            <a href="#">Terms</a>
+            <a href="#">{t("Privacy")}</a>
+            <a href="#">{t("Terms")}</a>
           </nav>
+          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+            <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
+              {t("Language")}
+            </div>
+            <LangSwitch lang={lang} full />
+          </div>
         </footer>
       </div>
     </section>

@@ -1,0 +1,45 @@
+import type { Dict } from "@/lib/i18n";
+
+// Greek for components/BeforeAfter.tsx, keyed by the English text.
+const el: Dict = {
+  "// The morning": "// Το πρωί",
+  "Start the day with one queue.": "Ξεκινήστε τη μέρα με μία ουρά.",
+  "Everything that came in overnight is already read, sorted by delivery cut-off and waiting for a look.":
+    "Ό,τι ήρθε μέσα στη νύχτα έχει ήδη διαβαστεί, έχει ταξινομηθεί κατά ώρα παράδοσης και περιμένει μια ματιά.",
+  "Order queue": "Ουρά παραγγελιών",
+  "sorted by delivery cut-off": "κατά ώρα παράδοσης",
+  "Platanos Taverna": "Ο Πλάτανος",
+  "3 lines · Wed 07:00": "3 γραμμές · Τετ 07:00",
+  "Needs review": "Θέλει έλεγχο",
+  "Café Aigli": "Καφέ Αίγλη",
+  "6 lines · Wed 07:00": "6 γραμμές · Τετ 07:00",
+  Sent: "Στάλθηκε",
+  "Nikos Grill": "Του Νίκου",
+  "4 lines · Wed 09:30": "4 γραμμές · Τετ 09:30",
+  "Thalassa Meze": "Η Θάλασσα",
+  "11 lines · Wed 11:00": "11 γραμμές · Τετ 11:00",
+  Ready: "Έτοιμη",
+  "Akti Hotel": "Ξενοδοχείο Ακτή",
+  "18 lines · Thu 07:00": "18 γραμμές · Πέμ 07:00",
+  "18 sent · 5 to check · 1 ready": "18 στάλθηκαν · 5 για έλεγχο · 1 έτοιμη",
+  "With Order Inbox": "Με το Order Inbox",
+  "// After": "// Μετά",
+  "One queue. Only the odd ones to check.": "Μία ουρά. Έλεγχο θέλουν μόνο οι ασυνήθιστες.",
+  "2 cs feta, the usual oil, tomatoes if good": "2 κιβ φέτα, το λάδι το γνωστό, ντομάτες αν είναι καλές",
+  "Missed call": "Αναπάντητη κλήση",
+  "Café Aigli · no voicemail": "Καφέ Αίγλη · χωρίς μήνυμα",
+  "Voice note · 1:12": "Ηχητικό · 1:12",
+  "FW: FW: order weds (see pdf)": "FW: FW: παραγγελία Τετάρτης (δες pdf)",
+  "sorry cancel the oil": "συγγνώμη, άκυρο το λάδι",
+  Voicemail: "Τηλεφωνητής",
+  "Unknown number · 0:41": "Άγνωστος αριθμός · 0:41",
+  "Order desk": "Παραγγελίες",
+  "RE: did you get our order??": "RE: την πήρατε την παραγγελία μας;;",
+  "Call Platanos back!! which oil?": "Πάρε τον Πλάτανο!! ποιο λάδι;",
+  Today: "Σήμερα",
+  "// Before": "// Πριν",
+  "Orders in every app, and one tired desk.": "Παραγγελίες σε κάθε εφαρμογή και ένα κουρασμένο γραφείο.",
+  "Drag to compare before and after": "Σύρετε για να συγκρίνετε το πριν με το μετά",
+};
+
+export default el;

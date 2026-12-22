@@ -33,3 +33,18 @@ Noto Serif Display for headlines, Inter for body text and the product screens, J
 - Customer names, order numbers and product codes in the screens are made-up samples.
 - Navigation links scroll to their sections and "Book a demo" scrolls to the closing section. "Log in", the closing "Book a demo", About, Contact, Privacy and Terms still need real destinations.
 - The section markup was converted from the design, so layout is written as inline styles. It is faithful to the design but verbose.
+
+## Languages
+
+The page is in English at `/` and in Greek at `/el`. The menu and the footer each have a switch between the two,
+and switching part-way down the page keeps the visitor at the section they were reading.
+
+- English is the source. It is written in the components and passed through `t("…")`.
+- The Greek for each component is in `i18n/el/<Component>.ts`, keyed by the English text. To change Greek wording, edit the value there.
+- Where one English text needs two Greek ones in the same component, the second has a note: `t("Ready", "filter")` reads the entry `"Ready [filter]"`.
+- A headline can break its lines differently per language: put `\n` in the entry and render it with `<Lines>`.
+- `npm run i18n` lists any text with no Greek entry and any entry nothing uses. Text without an entry is shown in English.
+- Each language has its own root layout (`app/(en)` and `app/(el)/el`) so `<html lang>` is right. That is what makes browsers drop the accents from Greek capitals, and what search engines read. Both pages name each other as alternates.
+- A few sizes and menu links give way for Greek, which runs longer. Those rules are at the end of `app/globals.css`, under `html[lang="el"]`.
+
+To add a page-wide Greek change of name (for example a customer in the sample data), search `i18n/el` for it: the same sample names appear in several components.

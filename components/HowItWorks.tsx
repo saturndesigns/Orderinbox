@@ -1,10 +1,13 @@
 import ChannelMark from "@/components/ChannelMark";
 import TabsControl from "@/components/TabsControl";
+import { tr, type Lang } from "@/lib/i18n";
+import el from "@/i18n/el/HowItWorks";
 /** Four tabs, each with a product screen: understands, matches, checks, posts. TabsControl runs them:
  * slow autoplay while on screen, pause under the pointer, and a chosen tab stays put.
  * Each caption splits the work in two: what Order Inbox handles and what you decide.
  * In each, a statue stands in the painting beside the screen (hidden on phones). */
-export default function HowItWorks() {
+export default function HowItWorks({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   return (
     <section
       id="how"
@@ -38,7 +41,7 @@ export default function HowItWorks() {
           style={{ flex: "2 1 480px", minWidth: "0", display: "flex", flexDirection: "column", gap: "20px" }}
         >
           <div className="lab" style={{}}>
-            // How it works
+            {t("// How it works")}
           </div>
           <h2
             style={{
@@ -50,12 +53,13 @@ export default function HowItWorks() {
               lineHeight: "1.1",
             }}
           >
-            Read, matched, checked, posted.
+            {t("Read, matched, checked, posted.")}
           </h2>
         </div>
         <p style={{ flex: "1 1 280px", margin: "0", fontSize: "16px", color: "#5B584F" }}>
-          Hermes was the god of messengers and of trade. Order Inbox does his job for your order desk, in four
-          steps.
+          {t(
+            "Hermes was the god of messengers and of trade. Order Inbox does his job for your order desk, in four steps.",
+          )}
         </p>
       </div>
       <div>
@@ -97,7 +101,7 @@ export default function HowItWorks() {
                 textTransform: "uppercase",
               }}
             >
-              Understands
+              {t("Understands")}
             </span>
             <span
               aria-hidden="true"
@@ -137,7 +141,7 @@ export default function HowItWorks() {
                 textTransform: "uppercase",
               }}
             >
-              Matches
+              {t("Matches")}
             </span>
             <span
               aria-hidden="true"
@@ -177,7 +181,7 @@ export default function HowItWorks() {
                 textTransform: "uppercase",
               }}
             >
-              Checks
+              {t("Checks")}
             </span>
             <span
               aria-hidden="true"
@@ -217,7 +221,7 @@ export default function HowItWorks() {
                 textTransform: "uppercase",
               }}
             >
-              Posts
+              {t("Posts")}
             </span>
             <span
               aria-hidden="true"
@@ -310,15 +314,17 @@ export default function HowItWorks() {
               }}
             >
               <div className="lab" style={{ color: "#fff" }}>
-                // Understands
+                {t("// Understands")}
               </div>
               <div className="hd">
-                <span className="hd-l">Order Inbox handles</span>
-                <span className="hd-t">Voice notes, photos and handwriting, split into order lines.</span>
+                <span className="hd-l">{t("Order Inbox handles")}</span>
+                <span className="hd-t">
+                  {t("Voice notes, photos and handwriting, split into order lines.")}
+                </span>
               </div>
               <div className="hd">
-                <span className="hd-l">You decide</span>
-                <span className="hd-t">Nothing yet. The original stays beside it.</span>
+                <span className="hd-l">{t("You decide")}</span>
+                <span className="hd-t">{t("Nothing yet. The original stays beside it.")}</span>
               </div>
             </div>
             <div
@@ -354,7 +360,7 @@ export default function HowItWorks() {
                   style={{ width: "20px", height: "20px", borderRadius: "6px", background: "#2563EB" }}
                 ></span>
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
-                <span style={{ color: "#5B584F" }}>/ Order</span>
+                <span style={{ color: "#5B584F" }}>{t("/ Order")}</span>
                 <span
                   className="hide-sm"
                   style={{
@@ -372,7 +378,7 @@ export default function HowItWorks() {
                     fontSize: "12px",
                   }}
                 >
-                  Search orders
+                  {t("Search orders")}
                 </span>
                 <span
                   className="av"
@@ -564,7 +570,7 @@ export default function HowItWorks() {
                     </span>
                     <span>
                       <span style={{ display: "block", fontSize: "15px", fontWeight: "600" }}>
-                        Platanos Taverna
+                        {t("Platanos Taverna")}
                       </span>
                       <span
                         style={{
@@ -574,7 +580,7 @@ export default function HowItWorks() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        ORD-2291 · Voice note · 08:42
+                        {t("ORD-2291 · Voice note · 08:42")}
                       </span>
                     </span>
                     <span
@@ -589,10 +595,10 @@ export default function HowItWorks() {
                         whiteSpace: "nowrap",
                       }}
                     >
-                      Needs review
+                      {t("Needs review")}
                     </span>
                     <span style={{ marginLeft: "auto", fontSize: "12px", color: "#5B584F" }}>
-                      Delivery Wed 23 Dec · 07:00
+                      {t("Delivery Wed 23 Dec · 07:00")}
                     </span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -632,7 +638,7 @@ export default function HowItWorks() {
                           <path d="m5 12.5 4.5 4.5L19 7.5" />
                         </svg>
                       </span>
-                      Received
+                      {t("Received")}
                     </span>
                     <span
                       aria-hidden="true"
@@ -675,7 +681,7 @@ export default function HowItWorks() {
                           <path d="m5 12.5 4.5 4.5L19 7.5" />
                         </svg>
                       </span>
-                      Read
+                      {t("Read")}
                     </span>
                     <span
                       aria-hidden="true"
@@ -703,7 +709,7 @@ export default function HowItWorks() {
                           border: "4px solid #BFD4FB",
                         }}
                       ></span>
-                      Review
+                      {t("Review")}
                     </span>
                     <span
                       aria-hidden="true"
@@ -745,7 +751,7 @@ export default function HowItWorks() {
                       <div
                         style={{ fontSize: "11px", fontWeight: "500", color: "#5B584F", marginBottom: "8px" }}
                       >
-                        Source · voice note
+                        {t("Source · voice note")}
                       </div>
                       <div
                         style={{
@@ -956,7 +962,7 @@ export default function HowItWorks() {
                         </span>
                       </div>
                       <p style={{ margin: "10px 0 0", fontSize: "13px", lineHeight: "1.8" }}>
-                        “Kalimera, send me{" "}
+                        {t("“Kalimera, send me")}{" "}
                         <span
                           style={{
                             boxShadow: "inset 0 0 0 1px #2563EB",
@@ -965,7 +971,7 @@ export default function HowItWorks() {
                             padding: "1px 5px",
                           }}
                         >
-                          two cases of feta
+                          {t("two cases of feta")}
                         </span>
                         ,{" "}
                         <span
@@ -976,9 +982,9 @@ export default function HowItWorks() {
                             padding: "1px 5px",
                           }}
                         >
-                          five kilos of tomatoes
+                          {t("five kilos of tomatoes")}
                         </span>{" "}
-                        and{" "}
+                        {t("and")}{" "}
                         <span
                           style={{
                             boxShadow: "inset 0 0 0 1px #2563EB",
@@ -987,12 +993,12 @@ export default function HowItWorks() {
                             padding: "1px 5px",
                           }}
                         >
-                          three of the big oil
+                          {t("three of the big oil")}
                         </span>
-                        .”
+                        {t(".”")}
                       </p>
                       <div style={{ marginTop: "8px", fontSize: "12px", color: "#5B584F" }}>
-                        Greek · transcribed and read in 6 s
+                        {t("Greek · transcribed and read in 6 s")}
                       </div>
                     </div>
                     <div
@@ -1014,8 +1020,8 @@ export default function HowItWorks() {
                           marginBottom: "8px",
                         }}
                       >
-                        <span>Order lines · 3</span>
-                        <span>1 to check</span>
+                        <span>{t("Order lines · 3")}</span>
+                        <span>{t("1 to check")}</span>
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
                         <div
@@ -1043,7 +1049,9 @@ export default function HowItWorks() {
                             }}
                           >
                             2{" "}
-                            <span style={{ fontWeight: "400", color: "#5B584F", fontSize: "11px" }}>cs</span>
+                            <span style={{ fontWeight: "400", color: "#5B584F", fontSize: "11px" }}>
+                              {t("cs")}
+                            </span>
                           </span>
                           <span
                             style={{
@@ -1056,7 +1064,7 @@ export default function HowItWorks() {
                               textOverflow: "ellipsis",
                             }}
                           >
-                            Feta PDO 2 kg
+                            {t("Feta PDO 2 kg")}
                           </span>
                           <span
                             style={{
@@ -1124,7 +1132,7 @@ export default function HowItWorks() {
                               textOverflow: "ellipsis",
                             }}
                           >
-                            Tomatoes, class A
+                            {t("Tomatoes, class A")}
                           </span>
                           <span
                             style={{
@@ -1179,9 +1187,12 @@ export default function HowItWorks() {
                             }}
                           >
                             3{" "}
-                            <span style={{ fontWeight: "400", color: "#5B584F", fontSize: "11px" }}>pcs</span>
+                            <span style={{ fontWeight: "400", color: "#5B584F", fontSize: "11px" }}>
+                              {t("pcs")}
+                            </span>
                           </span>
                           <span
+                            className="ol-name"
                             style={{
                               flex: "1 1 auto",
                               minWidth: "0",
@@ -1192,7 +1203,7 @@ export default function HowItWorks() {
                               textOverflow: "ellipsis",
                             }}
                           >
-                            Olive oil 5 L
+                            {t("Olive oil 5 L")}
                           </span>
                           <span
                             style={{
@@ -1206,7 +1217,7 @@ export default function HowItWorks() {
                               whiteSpace: "nowrap",
                             }}
                           >
-                            Review
+                            {t("Review")}
                           </span>
                         </div>
                       </div>
@@ -1229,7 +1240,7 @@ export default function HowItWorks() {
                             boxShadow: "inset 0 0 0 1px #E6E6EA",
                           }}
                         >
-                          Reject
+                          {t("Reject")}
                         </span>
                         <span
                           style={{
@@ -1246,7 +1257,7 @@ export default function HowItWorks() {
                             color: "#fff",
                           }}
                         >
-                          Approve and send
+                          {t("Approve and send")}
                         </span>
                       </div>
                     </div>
@@ -1332,15 +1343,15 @@ export default function HowItWorks() {
               }}
             >
               <div className="lab" style={{ color: "#fff" }}>
-                // Matches
+                {t("// Matches")}
               </div>
               <div className="hd">
-                <span className="hd-l">Order Inbox handles</span>
-                <span className="hd-t">Finds the product and unit each customer means.</span>
+                <span className="hd-l">{t("Order Inbox handles")}</span>
+                <span className="hd-t">{t("Finds the product and unit each customer means.")}</span>
               </div>
               <div className="hd">
-                <span className="hd-l">You decide</span>
-                <span className="hd-t">The product, when it isn’t sure. It remembers.</span>
+                <span className="hd-l">{t("You decide")}</span>
+                <span className="hd-t">{t("The product, when it isn’t sure. It remembers.")}</span>
               </div>
             </div>
             <div
@@ -1376,7 +1387,7 @@ export default function HowItWorks() {
                   style={{ width: "20px", height: "20px", borderRadius: "6px", background: "#2563EB" }}
                 ></span>
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
-                <span style={{ color: "#5B584F" }}>/ Match product</span>
+                <span style={{ color: "#5B584F" }}>{t("/ Match product")}</span>
                 <span
                   className="hide-sm"
                   style={{
@@ -1394,7 +1405,7 @@ export default function HowItWorks() {
                     fontSize: "12px",
                   }}
                 >
-                  Search orders
+                  {t("Search orders")}
                 </span>
                 <span
                   className="av"
@@ -1555,7 +1566,7 @@ export default function HowItWorks() {
                   }}
                 >
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px" }}>
-                    <span style={{ fontSize: "15px", fontWeight: "600" }}>Match product</span>
+                    <span style={{ fontSize: "15px", fontWeight: "600" }}>{t("Match product")}</span>
                     <span
                       style={{
                         fontFamily: "'JetBrains Mono', ui-monospace, monospace",
@@ -1564,10 +1575,10 @@ export default function HowItWorks() {
                         whiteSpace: "nowrap",
                       }}
                     >
-                      ORD-2291 · line 3
+                      {t("ORD-2291 · line 3")}
                     </span>
                     <span style={{ marginLeft: "auto", fontSize: "12px", color: "#5B584F" }}>
-                      Platanos Taverna
+                      {t("Platanos Taverna")}
                     </span>
                   </div>
                   <div
@@ -1578,9 +1589,9 @@ export default function HowItWorks() {
                       background: "#FAFAFB",
                     }}
                   >
-                    <span style={{ fontSize: "12px", color: "#5B584F" }}>The customer said</span>
+                    <span style={{ fontSize: "12px", color: "#5B584F" }}>{t("The customer said")}</span>
                     <div style={{ fontSize: "18px", fontWeight: "600", marginTop: "2px" }}>
-                      “three of the big oil”
+                      {t("“three of the big oil”")}
                     </div>
                   </div>
                   <div
@@ -1612,7 +1623,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Product
+                              {t("Product")}
                             </th>
                             <th
                               className="hide-sm"
@@ -1626,7 +1637,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Code
+                              {t("Code")}
                             </th>
                             <th
                               style={{
@@ -1639,7 +1650,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Unit
+                              {t("Unit")}
                             </th>
                             <th
                               className="hide-sm"
@@ -1653,7 +1664,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              This customer
+                              {t("This customer")}
                             </th>
                             <th
                               style={{
@@ -1666,7 +1677,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Match
+                              {t("Match")}
                             </th>
                           </tr>
                         </thead>
@@ -1697,7 +1708,9 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              <span style={{ fontWeight: "600", whiteSpace: "nowrap" }}>Olive oil 5 L</span>
+                              <span style={{ fontWeight: "600", whiteSpace: "nowrap" }}>
+                                {t("Olive oil 5 L")}
+                              </span>
                             </td>
                             <td
                               className="hide-sm"
@@ -1725,7 +1738,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              piece
+                              {t("piece")}
                             </td>
                             <td
                               className="hide-sm"
@@ -1735,7 +1748,9 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              <span style={{ color: "#5B584F", whiteSpace: "nowrap" }}>ordered 6 times</span>
+                              <span style={{ color: "#5B584F", whiteSpace: "nowrap" }}>
+                                {t("ordered 6 times")}
+                              </span>
                             </td>
                             <td
                               style={{
@@ -1803,7 +1818,9 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              <span style={{ fontWeight: "500", whiteSpace: "nowrap" }}>Olive oil 1 L</span>
+                              <span style={{ fontWeight: "500", whiteSpace: "nowrap" }}>
+                                {t("Olive oil 1 L")}
+                              </span>
                             </td>
                             <td
                               className="hide-sm"
@@ -1831,7 +1848,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              case of 12
+                              {t("case of 12")}
                             </td>
                             <td
                               className="hide-sm"
@@ -1841,7 +1858,9 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              <span style={{ color: "#5B584F", whiteSpace: "nowrap" }}>never ordered</span>
+                              <span style={{ color: "#5B584F", whiteSpace: "nowrap" }}>
+                                {t("never ordered")}
+                              </span>
                             </td>
                             <td
                               style={{
@@ -1910,7 +1929,7 @@ export default function HowItWorks() {
                               }}
                             >
                               <span style={{ fontWeight: "500", whiteSpace: "nowrap" }}>
-                                Sunflower oil 5 L
+                                {t("Sunflower oil 5 L")}
                               </span>
                             </td>
                             <td
@@ -1939,7 +1958,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              piece
+                              {t("piece")}
                             </td>
                             <td
                               className="hide-sm"
@@ -1949,7 +1968,9 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              <span style={{ color: "#5B584F", whiteSpace: "nowrap" }}>ordered once</span>
+                              <span style={{ color: "#5B584F", whiteSpace: "nowrap" }}>
+                                {t("ordered once")}
+                              </span>
                             </td>
                             <td
                               style={{
@@ -2018,7 +2039,7 @@ export default function HowItWorks() {
                         }}
                       ></span>
                     </span>
-                    <span style={{ fontSize: "13px" }}>Remember “the big oil” for this customer</span>
+                    <span style={{ fontSize: "13px" }}>{t("Remember “the big oil” for this customer")}</span>
                     <span style={{ marginLeft: "auto", display: "flex", gap: "8px" }}>
                       <span
                         style={{
@@ -2036,7 +2057,7 @@ export default function HowItWorks() {
                           boxShadow: "inset 0 0 0 1px #E6E6EA",
                         }}
                       >
-                        Cancel
+                        {t("Cancel")}
                       </span>
                       <span
                         style={{
@@ -2053,7 +2074,7 @@ export default function HowItWorks() {
                           color: "#fff",
                         }}
                       >
-                        Use Olive oil 5 L
+                        {t("Use Olive oil 5 L")}
                       </span>
                     </span>
                   </div>
@@ -2138,15 +2159,17 @@ export default function HowItWorks() {
               }}
             >
               <div className="lab" style={{ color: "#fff" }}>
-                // Checks
+                {t("// Checks")}
               </div>
               <div className="hd">
-                <span className="hd-l">Order Inbox handles</span>
-                <span className="hd-t">Flags odd quantities, unknown products and missed delivery days.</span>
+                <span className="hd-l">{t("Order Inbox handles")}</span>
+                <span className="hd-t">
+                  {t("Flags odd quantities, unknown products and missed delivery days.")}
+                </span>
               </div>
               <div className="hd">
-                <span className="hd-l">You decide</span>
-                <span className="hd-t">Change it, keep it or send it back.</span>
+                <span className="hd-l">{t("You decide")}</span>
+                <span className="hd-t">{t("Change it, keep it or send it back.")}</span>
               </div>
             </div>
             <div
@@ -2182,7 +2205,7 @@ export default function HowItWorks() {
                   style={{ width: "20px", height: "20px", borderRadius: "6px", background: "#2563EB" }}
                 ></span>
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
-                <span style={{ color: "#5B584F" }}>/ Queue</span>
+                <span style={{ color: "#5B584F" }}>{t("/ Queue")}</span>
                 <span
                   className="hide-sm"
                   style={{
@@ -2200,7 +2223,7 @@ export default function HowItWorks() {
                     fontSize: "12px",
                   }}
                 >
-                  Search orders
+                  {t("Search orders")}
                 </span>
                 <span
                   className="av"
@@ -2361,7 +2384,7 @@ export default function HowItWorks() {
                   }}
                 >
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px" }}>
-                    <span style={{ fontSize: "15px", fontWeight: "600" }}>Order queue</span>
+                    <span style={{ fontSize: "15px", fontWeight: "600" }}>{t("Order queue")}</span>
                     <span
                       className="segc"
                       style={{
@@ -2385,7 +2408,8 @@ export default function HowItWorks() {
                           color: "#5B584F",
                         }}
                       >
-                        All<span style={{ fontVariantNumeric: "tabular-nums", opacity: ".8" }}>24</span>
+                        {t("All")}
+                        <span style={{ fontVariantNumeric: "tabular-nums", opacity: ".8" }}>24</span>
                       </span>
                       <span
                         style={{
@@ -2400,7 +2424,7 @@ export default function HowItWorks() {
                           color: "#fff",
                         }}
                       >
-                        Needs review
+                        {t("Needs review", "filter")}
                         <span style={{ fontVariantNumeric: "tabular-nums", opacity: ".8" }}>5</span>
                       </span>
                       <span
@@ -2416,7 +2440,8 @@ export default function HowItWorks() {
                           color: "#5B584F",
                         }}
                       >
-                        Ready<span style={{ fontVariantNumeric: "tabular-nums", opacity: ".8" }}>1</span>
+                        {t("Ready", "filter")}
+                        <span style={{ fontVariantNumeric: "tabular-nums", opacity: ".8" }}>1</span>
                       </span>
                       <span
                         style={{
@@ -2431,11 +2456,12 @@ export default function HowItWorks() {
                           color: "#5B584F",
                         }}
                       >
-                        Sent<span style={{ fontVariantNumeric: "tabular-nums", opacity: ".8" }}>18</span>
+                        {t("Sent", "filter")}
+                        <span style={{ fontVariantNumeric: "tabular-nums", opacity: ".8" }}>18</span>
                       </span>
                     </span>
                     <span style={{ marginLeft: "auto", fontSize: "12px", color: "#5B584F" }}>
-                      Sorted by delivery cut-off
+                      {t("Sorted by delivery cut-off")}
                     </span>
                   </div>
                   <div
@@ -2456,7 +2482,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Customer
+                              {t("Customer")}
                             </th>
                             <th
                               style={{
@@ -2469,7 +2495,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Why it stopped
+                              {t("Why it stopped")}
                             </th>
                             <th
                               className="hide-sm"
@@ -2483,7 +2509,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Line
+                              {t("Line")}
                             </th>
                             <th
                               className="hide-sm"
@@ -2544,7 +2570,7 @@ export default function HowItWorks() {
                                     <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
                                   </svg>
                                 </span>
-                                <span style={{ fontWeight: "500" }}>Café Aigli</span>
+                                <span style={{ fontWeight: "500" }}>{t("Café Aigli")}</span>
                               </span>
                             </td>
                             <td
@@ -2574,7 +2600,7 @@ export default function HowItWorks() {
                                     background: "#E8792B",
                                   }}
                                 ></span>
-                                Unusual quantity
+                                {t("Unusual quantity")}
                               </span>
                             </td>
                             <td
@@ -2585,8 +2611,8 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              <b style={{ fontWeight: "600" }}>30 cs</b> Feta PDO 2 kg{" "}
-                              <span style={{ color: "#5B584F" }}>· usually 2 to 4</span>
+                              <b style={{ fontWeight: "600" }}>{t("30 cs")}</b> {t("Feta PDO 2 kg")}{" "}
+                              <span style={{ color: "#5B584F" }}>{t("· usually 2 to 4")}</span>
                             </td>
                             <td
                               className="hide-sm"
@@ -2612,7 +2638,7 @@ export default function HowItWorks() {
                                     color: "#fff",
                                   }}
                                 >
-                                  Change to 3
+                                  {t("Change to 3")}
                                 </span>
                                 <span
                                   style={{
@@ -2630,7 +2656,7 @@ export default function HowItWorks() {
                                     boxShadow: "inset 0 0 0 1px #E6E6EA",
                                   }}
                                 >
-                                  Keep 30
+                                  {t("Keep 30")}
                                 </span>
                               </span>
                             </td>
@@ -2680,7 +2706,7 @@ export default function HowItWorks() {
                                     <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
                                   </svg>
                                 </span>
-                                <span style={{ fontWeight: "500" }}>Platanos Taverna</span>
+                                <span style={{ fontWeight: "500" }}>{t("Platanos Taverna")}</span>
                               </span>
                             </td>
                             <td
@@ -2710,7 +2736,7 @@ export default function HowItWorks() {
                                     background: "#E8792B",
                                   }}
                                 ></span>
-                                Unsure product
+                                {t("Unsure product")}
                               </span>
                             </td>
                             <td
@@ -2721,7 +2747,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              3 pcs “the big oil”
+                              {t("3 pcs “the big oil”")}
                             </td>
                             <td
                               className="hide-sm"
@@ -2748,7 +2774,7 @@ export default function HowItWorks() {
                                     boxShadow: "inset 0 0 0 1px #E6E6EA",
                                   }}
                                 >
-                                  Review
+                                  {t("Review")}
                                 </span>
                               </span>
                             </td>
@@ -2799,7 +2825,7 @@ export default function HowItWorks() {
                                     </svg>
                                   </span>
                                 </ChannelMark>
-                                <span style={{ fontWeight: "500" }}>Nikos Grill</span>
+                                <span style={{ fontWeight: "500" }}>{t("Nikos Grill")}</span>
                               </span>
                             </td>
                             <td
@@ -2829,7 +2855,7 @@ export default function HowItWorks() {
                                     background: "#E8792B",
                                   }}
                                 ></span>
-                                No delivery day
+                                {t("No delivery day")}
                               </span>
                             </td>
                             <td
@@ -2840,7 +2866,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              4 lines
+                              {t("4 lines")}
                             </td>
                             <td
                               className="hide-sm"
@@ -2867,7 +2893,7 @@ export default function HowItWorks() {
                                     boxShadow: "inset 0 0 0 1px #E6E6EA",
                                   }}
                                 >
-                                  Review
+                                  {t("Review")}
                                 </span>
                               </span>
                             </td>
@@ -2917,7 +2943,7 @@ export default function HowItWorks() {
                                     <circle cx="12" cy="13" r="3.5" />
                                   </svg>
                                 </span>
-                                <span style={{ fontWeight: "500" }}>Thalassa Meze</span>
+                                <span style={{ fontWeight: "500" }}>{t("Thalassa Meze")}</span>
                               </span>
                             </td>
                             <td
@@ -2947,7 +2973,7 @@ export default function HowItWorks() {
                                     background: "#E8792B",
                                   }}
                                 ></span>
-                                Hard to read
+                                {t("Hard to read")}
                               </span>
                             </td>
                             <td
@@ -2958,7 +2984,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              “x-tra virgin 5”
+                              {t("“x-tra virgin 5”")}
                             </td>
                             <td
                               className="hide-sm"
@@ -2985,7 +3011,7 @@ export default function HowItWorks() {
                                     boxShadow: "inset 0 0 0 1px #E6E6EA",
                                   }}
                                 >
-                                  Review
+                                  {t("Review")}
                                 </span>
                               </span>
                             </td>
@@ -3035,7 +3061,7 @@ export default function HowItWorks() {
                                     <path d="m3 7 9 6 9-6" />
                                   </svg>
                                 </span>
-                                <span style={{ fontWeight: "500" }}>Akti Hotel</span>
+                                <span style={{ fontWeight: "500" }}>{t("Akti Hotel")}</span>
                               </span>
                             </td>
                             <td
@@ -3065,7 +3091,7 @@ export default function HowItWorks() {
                                     background: "#E8792B",
                                   }}
                                 ></span>
-                                Not in catalogue
+                                {t("Not in catalogue")}
                               </span>
                             </td>
                             <td
@@ -3076,7 +3102,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              Graviera 1 kg
+                              {t("Graviera 1 kg")}
                             </td>
                             <td
                               className="hide-sm"
@@ -3103,7 +3129,7 @@ export default function HowItWorks() {
                                     boxShadow: "inset 0 0 0 1px #E6E6EA",
                                   }}
                                 >
-                                  Review
+                                  {t("Review")}
                                 </span>
                               </span>
                             </td>
@@ -3113,7 +3139,7 @@ export default function HowItWorks() {
                     </div>
                   </div>
                   <div style={{ fontSize: "12px", color: "#5B584F" }}>
-                    19 other orders had nothing to check.
+                    {t("19 other orders had nothing to check.")}
                   </div>
                 </div>
               </div>
@@ -3196,15 +3222,15 @@ export default function HowItWorks() {
               }}
             >
               <div className="lab" style={{ color: "#fff" }}>
-                // Posts
+                {t("// Posts")}
               </div>
               <div className="hd">
-                <span className="hd-l">Order Inbox handles</span>
-                <span className="hd-t">Creates the draft in SoftOne and replies to the customer.</span>
+                <span className="hd-l">{t("Order Inbox handles")}</span>
+                <span className="hd-t">{t("Creates the draft in SoftOne and replies to the customer.")}</span>
               </div>
               <div className="hd">
-                <span className="hd-l">You decide</span>
-                <span className="hd-t">When to approve. Nothing goes before that.</span>
+                <span className="hd-l">{t("You decide")}</span>
+                <span className="hd-t">{t("When to approve. Nothing goes before that.")}</span>
               </div>
             </div>
             <div
@@ -3240,7 +3266,7 @@ export default function HowItWorks() {
                   style={{ width: "20px", height: "20px", borderRadius: "6px", background: "#2563EB" }}
                 ></span>
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
-                <span style={{ color: "#5B584F" }}>/ Order</span>
+                <span style={{ color: "#5B584F" }}>{t("/ Order")}</span>
                 <span
                   className="hide-sm"
                   style={{
@@ -3258,7 +3284,7 @@ export default function HowItWorks() {
                     fontSize: "12px",
                   }}
                 >
-                  Search orders
+                  {t("Search orders")}
                 </span>
                 <span
                   className="av"
@@ -3450,7 +3476,7 @@ export default function HowItWorks() {
                     </span>
                     <span>
                       <span style={{ display: "block", fontSize: "15px", fontWeight: "600" }}>
-                        Platanos Taverna
+                        {t("Platanos Taverna")}
                       </span>
                       <span
                         style={{
@@ -3460,7 +3486,7 @@ export default function HowItWorks() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        ORD-2291 · Voice note · 08:42
+                        {t("ORD-2291 · Voice note · 08:42")}
                       </span>
                     </span>
                     <span
@@ -3475,10 +3501,10 @@ export default function HowItWorks() {
                         whiteSpace: "nowrap",
                       }}
                     >
-                      Sent
+                      {t("Sent")}
                     </span>
                     <span style={{ marginLeft: "auto", fontSize: "12px", color: "#5B584F" }}>
-                      Delivery Wed 23 Dec · 07:00
+                      {t("Delivery Wed 23 Dec · 07:00")}
                     </span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -3518,7 +3544,7 @@ export default function HowItWorks() {
                           <path d="m5 12.5 4.5 4.5L19 7.5" />
                         </svg>
                       </span>
-                      Received
+                      {t("Received")}
                     </span>
                     <span
                       aria-hidden="true"
@@ -3561,7 +3587,7 @@ export default function HowItWorks() {
                           <path d="m5 12.5 4.5 4.5L19 7.5" />
                         </svg>
                       </span>
-                      Read
+                      {t("Read")}
                     </span>
                     <span
                       aria-hidden="true"
@@ -3604,7 +3630,7 @@ export default function HowItWorks() {
                           <path d="m5 12.5 4.5 4.5L19 7.5" />
                         </svg>
                       </span>
-                      Review
+                      {t("Review")}
                     </span>
                     <span
                       aria-hidden="true"
@@ -3689,7 +3715,7 @@ export default function HowItWorks() {
                       </svg>
                     </span>
                     <span style={{ fontWeight: "500", color: "#0F6B46" }}>
-                      Draft sales order created in SoftOne
+                      {t("Draft sales order created in SoftOne")}
                     </span>
                     <span style={{ marginLeft: "auto" }}>
                       <span
@@ -3700,7 +3726,7 @@ export default function HowItWorks() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        08:47 · approved by Eleni
+                        {t("08:47 · approved by Eleni")}
                       </span>
                     </span>
                   </div>
@@ -3722,7 +3748,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Code
+                              {t("Code")}
                             </th>
                             <th
                               style={{
@@ -3735,7 +3761,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Product
+                              {t("Product")}
                             </th>
                             <th
                               style={{
@@ -3748,7 +3774,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Qty
+                              {t("Qty")}
                             </th>
                             <th
                               style={{
@@ -3761,7 +3787,7 @@ export default function HowItWorks() {
                                 whiteSpace: "nowrap",
                               }}
                             >
-                              Unit
+                              {t("Unit")}
                             </th>
                           </tr>
                         </thead>
@@ -3792,7 +3818,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              Feta PDO 2 kg
+                              {t("Feta PDO 2 kg")}
                             </td>
                             <td
                               style={{
@@ -3810,7 +3836,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              case
+                              {t("case")}
                             </td>
                           </tr>
                           <tr>
@@ -3839,7 +3865,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              Tomatoes, class A
+                              {t("Tomatoes, class A")}
                             </td>
                             <td
                               style={{
@@ -3886,7 +3912,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              Olive oil 5 L
+                              {t("Olive oil 5 L")}
                             </td>
                             <td
                               style={{
@@ -3904,7 +3930,7 @@ export default function HowItWorks() {
                                 verticalAlign: "middle",
                               }}
                             >
-                              piece
+                              {t("piece")}
                             </td>
                           </tr>
                         </tbody>
@@ -3951,11 +3977,11 @@ export default function HowItWorks() {
                         </span>
                       </ChannelMark>
                       <span style={{ fontSize: "11px", fontWeight: "500", color: "#5B584F" }}>
-                        Reply sent to the customer
+                        {t("Reply sent to the customer")}
                       </span>
                     </div>
                     <span style={{ fontSize: "13px" }}>
-                      Got your order: 2 cs feta, 5 kg tomatoes, 3 olive oil 5 L. Delivery Wed 07:00.
+                      {t("Got your order: 2 cs feta, 5 kg tomatoes, 3 olive oil 5 L. Delivery Wed 07:00.")}
                     </span>
                   </div>
                 </div>

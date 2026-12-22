@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "format": "prettier --write app components"
+    "format": "prettier --write app components",
+    "i18n": "node scripts/i18n-check.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.1.0",

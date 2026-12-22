@@ -1,5 +1,9 @@
+import { tr, type Lang } from "@/lib/i18n";
+import el from "@/i18n/el/Outcomes";
+
 /** Three outcome cards with the marble objects. */
-export default function Outcomes() {
+export default function Outcomes({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   return (
     <section
       id="changes"
@@ -16,7 +20,7 @@ export default function Outcomes() {
     >
       <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
         <div className="lab" style={{}}>
-          // What changes
+          {t("// What changes")}
         </div>
         <h2
           style={{
@@ -28,7 +32,7 @@ export default function Outcomes() {
             letterSpacing: "-0.02em",
           }}
         >
-          Three gifts for the order desk.
+          {t("Three gifts for the order desk.")}
         </h2>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
@@ -46,7 +50,7 @@ export default function Outcomes() {
             gap: "16px",
           }}
         >
-          <div className="lab">01 · Winged sandal</div>
+          <div className="lab">{t("01 · Winged sandal")}</div>
           <h3
             style={{
               margin: "0",
@@ -57,13 +61,13 @@ export default function Outcomes() {
               lineHeight: "1.1",
             }}
           >
-            Mornings back
+            {t("Mornings back")}
           </h3>
           <div style={{ padding: "0 12px" }}>
             <img
               className="bob"
               src="/img/sandal-card.jpg"
-              alt="Marble winged sandal"
+              alt={t("Marble winged sandal")}
               style={{
                 display: "block",
                 width: "100%",
@@ -74,10 +78,12 @@ export default function Outcomes() {
             />
           </div>
           <div className="lab" style={{ borderTop: "1px solid #DBD7CC", paddingTop: "14px" }}>
-            Time
+            {t("Time")}
           </div>
           <p style={{ margin: "0", fontSize: "15px", color: "#5B584F" }}>
-            The desk starts on customers, not typing. Orders are ready to check when the first person arrives.
+            {t(
+              "The desk starts on customers, not typing. Orders are ready to check when the first person arrives.",
+            )}
           </p>
         </article>
         <article
@@ -94,7 +100,7 @@ export default function Outcomes() {
             gap: "16px",
           }}
         >
-          <div className="lab">02 · Amphora</div>
+          <div className="lab">{t("02 · Amphora")}</div>
           <h3
             style={{
               margin: "0",
@@ -105,13 +111,13 @@ export default function Outcomes() {
               lineHeight: "1.1",
             }}
           >
-            Know-how that stays
+            {t("Know-how that stays")}
           </h3>
           <div style={{ padding: "0 12px" }}>
             <img
               className="bob"
               src="/img/amphora-card.jpg"
-              alt="Marble amphora with an olive branch"
+              alt={t("Marble amphora with an olive branch")}
               style={{
                 display: "block",
                 width: "100%",
@@ -122,11 +128,12 @@ export default function Outcomes() {
             />
           </div>
           <div className="lab" style={{ borderTop: "1px solid #DBD7CC", paddingTop: "14px" }}>
-            Memory
+            {t("Memory")}
           </div>
           <p style={{ margin: "0", fontSize: "15px", color: "#5B584F" }}>
-            What each customer means is kept in the system, so cover for holidays and sick days is no longer a
-            risk.
+            {t(
+              "What each customer means is kept in the system, so cover for holidays and sick days is no longer a risk.",
+            )}
           </p>
         </article>
         <article
@@ -143,7 +150,7 @@ export default function Outcomes() {
             gap: "16px",
           }}
         >
-          <div className="lab">03 · Owl of Athena</div>
+          <div className="lab">{t("03 · Owl of Athena")}</div>
           <h3
             style={{
               margin: "0",
@@ -154,13 +161,13 @@ export default function Outcomes() {
               lineHeight: "1.1",
             }}
           >
-            Fewer wrong deliveries
+            {t("Fewer wrong deliveries")}
           </h3>
           <div style={{ padding: "0 12px" }}>
             <img
               className="bob"
               src="/img/owl-card.jpg"
-              alt="Marble owl of Athena"
+              alt={t("Marble owl of Athena")}
               style={{
                 display: "block",
                 width: "100%",
@@ -171,10 +178,10 @@ export default function Outcomes() {
             />
           </div>
           <div className="lab" style={{ borderTop: "1px solid #DBD7CC", paddingTop: "14px" }}>
-            Care
+            {t("Care")}
           </div>
           <p style={{ margin: "0", fontSize: "15px", color: "#5B584F" }}>
-            Mix-ups are caught at the desk, before the truck is loaded, not at the customer’s door.
+            {t("Mix-ups are caught at the desk, before the truck is loaded, not at the customer’s door.")}
           </p>
         </article>
       </div>

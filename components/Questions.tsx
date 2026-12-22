@@ -1,5 +1,9 @@
+import { tr, type Lang } from "@/lib/i18n";
+import el from "@/i18n/el/Questions";
+
 /** Questions wholesalers ask first. */
-export default function Questions() {
+export default function Questions({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   return (
     <section id="faq" style={{ background: "#FFFFFF", borderTop: "1px solid #DBD7CC", overflow: "hidden" }}>
       <div
@@ -17,7 +21,7 @@ export default function Questions() {
       >
         <div style={{ flex: "1 1 280px", display: "flex", flexDirection: "column", gap: "20px" }}>
           <div className="lab" style={{}}>
-            // Questions
+            {t("// Questions")}
           </div>
           <h2
             style={{
@@ -29,12 +33,12 @@ export default function Questions() {
               lineHeight: "1.1",
             }}
           >
-            What wholesalers ask first.
+            {t("What wholesalers ask first.")}
           </h2>
           <img
             className="hide-sm"
             src="/img/owl.webp"
-            alt="Marble owl of Athena"
+            alt={t("Marble owl of Athena")}
             style={{ display: "block", width: "300px", margin: "auto 0 -121px -88px", paddingTop: "8px" }}
           />
         </div>
@@ -56,10 +60,10 @@ export default function Questions() {
                 lineHeight: "1.2",
               }}
             >
-              Do my customers need an app?
+              {t("Do my customers need an app?")}
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              No. They keep sending orders the way they do today. Nothing changes on their side.
+              {t("No. They keep sending orders the way they do today. Nothing changes on their side.")}
             </dd>
           </div>
           <div
@@ -79,11 +83,12 @@ export default function Questions() {
                 lineHeight: "1.2",
               }}
             >
-              What does my SoftOne need?
+              {t("What does my SoftOne need?")}
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              A web account for Order Inbox and SoftOne’s Web Service Connector. If your SoftOne already talks
-              to an e-shop or an app, you most likely have both. Your SoftOne partner can confirm.
+              {t(
+                "A web account for Order Inbox and SoftOne’s Web Service Connector. If your SoftOne already talks to an e-shop or an app, you most likely have both. Your SoftOne partner can confirm.",
+              )}
             </dd>
           </div>
           <div
@@ -103,11 +108,12 @@ export default function Questions() {
                 lineHeight: "1.2",
               }}
             >
-              What if it reads a line wrong?
+              {t("What if it reads a line wrong?")}
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              The original message sits beside every order, and lines it is unsure of are marked. Correct one
-              and it remembers for that customer.
+              {t(
+                "The original message sits beside every order, and lines it is unsure of are marked. Correct one and it remembers for that customer.",
+              )}
             </dd>
           </div>
           <div
@@ -127,10 +133,10 @@ export default function Questions() {
                 lineHeight: "1.2",
               }}
             >
-              Which ERP does it work with?
+              {t("Which ERP does it work with?")}
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              SoftOne and Pylon.
+              {t("SoftOne and Pylon.")}
             </dd>
           </div>
           <div
@@ -150,10 +156,10 @@ export default function Questions() {
                 lineHeight: "1.2",
               }}
             >
-              How long does setup take?
+              {t("How long does setup take?")}
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              We connect SoftOne, load your catalogue and switch on one channel at a time.
+              {t("We connect SoftOne, load your catalogue and switch on one channel at a time.")}
             </dd>
           </div>
         </dl>

@@ -2,9 +2,12 @@
 
 import ChannelMark from "@/components/ChannelMark";
 import type { FormEvent } from "react";
+import { tr, type Lang } from "@/lib/i18n";
+import el from "@/i18n/el/BeforeAfter";
 
 /** The same morning twice. The line sweeps by itself until the visitor drags it (or uses the arrow keys). */
-export default function BeforeAfter() {
+export default function BeforeAfter({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   // Taking hold of the slider stops the automatic sweep; the line then follows the hand.
   function slide(event: FormEvent<HTMLInputElement>) {
     const input = event.currentTarget;
@@ -46,7 +49,7 @@ export default function BeforeAfter() {
           style={{ flex: "2 1 480px", minWidth: "0", display: "flex", flexDirection: "column", gap: "20px" }}
         >
           <div className="lab" style={{}}>
-            // The morning
+            {t("// The morning")}
           </div>
           <h2
             style={{
@@ -58,12 +61,13 @@ export default function BeforeAfter() {
               lineHeight: "1.1",
             }}
           >
-            Start the day with one queue.
+            {t("Start the day with one queue.")}
           </h2>
         </div>
         <p style={{ flex: "1 1 280px", margin: "0", fontSize: "16px", color: "#5B584F" }}>
-          Everything that came in overnight is already read, sorted by delivery cut-off and waiting for a
-          look.
+          {t(
+            "Everything that came in overnight is already read, sorted by delivery cut-off and waiting for a look.",
+          )}
         </p>
       </div>
       <div
@@ -136,8 +140,8 @@ export default function BeforeAfter() {
                   marginBottom: "10px",
                 }}
               >
-                <span style={{ fontSize: "16px", fontWeight: "600" }}>Order queue</span>
-                <span style={{ fontSize: "12px", color: "#5B584F" }}>sorted by delivery cut-off</span>
+                <span style={{ fontSize: "16px", fontWeight: "600" }}>{t("Order queue")}</span>
+                <span style={{ fontSize: "12px", color: "#5B584F" }}>{t("sorted by delivery cut-off")}</span>
               </div>
               <ul style={{ listStyle: "none", margin: "0", padding: "0" }}>
                 <li
@@ -190,13 +194,13 @@ export default function BeforeAfter() {
                       textOverflow: "ellipsis",
                     }}
                   >
-                    Platanos Taverna
+                    {t("Platanos Taverna")}
                   </span>
                   <span
                     className="hide-sm"
                     style={{ fontSize: "13px", color: "#5B584F", whiteSpace: "nowrap" }}
                   >
-                    3 lines · Wed 07:00
+                    {t("3 lines · Wed 07:00")}
                   </span>
                   <span
                     style={{
@@ -210,7 +214,7 @@ export default function BeforeAfter() {
                       whiteSpace: "nowrap",
                     }}
                   >
-                    Needs review
+                    {t("Needs review")}
                   </span>
                 </li>
                 <li
@@ -261,13 +265,13 @@ export default function BeforeAfter() {
                       textOverflow: "ellipsis",
                     }}
                   >
-                    Café Aigli
+                    {t("Café Aigli")}
                   </span>
                   <span
                     className="hide-sm"
                     style={{ fontSize: "13px", color: "#5B584F", whiteSpace: "nowrap" }}
                   >
-                    6 lines · Wed 07:00
+                    {t("6 lines · Wed 07:00")}
                   </span>
                   <span
                     style={{
@@ -281,7 +285,7 @@ export default function BeforeAfter() {
                       whiteSpace: "nowrap",
                     }}
                   >
-                    Sent
+                    {t("Sent")}
                   </span>
                 </li>
                 <li
@@ -335,13 +339,13 @@ export default function BeforeAfter() {
                       textOverflow: "ellipsis",
                     }}
                   >
-                    Nikos Grill
+                    {t("Nikos Grill")}
                   </span>
                   <span
                     className="hide-sm"
                     style={{ fontSize: "13px", color: "#5B584F", whiteSpace: "nowrap" }}
                   >
-                    4 lines · Wed 09:30
+                    {t("4 lines · Wed 09:30")}
                   </span>
                   <span
                     style={{
@@ -355,7 +359,7 @@ export default function BeforeAfter() {
                       whiteSpace: "nowrap",
                     }}
                   >
-                    Sent
+                    {t("Sent")}
                   </span>
                 </li>
                 <li
@@ -407,13 +411,13 @@ export default function BeforeAfter() {
                       textOverflow: "ellipsis",
                     }}
                   >
-                    Thalassa Meze
+                    {t("Thalassa Meze")}
                   </span>
                   <span
                     className="hide-sm"
                     style={{ fontSize: "13px", color: "#5B584F", whiteSpace: "nowrap" }}
                   >
-                    11 lines · Wed 11:00
+                    {t("11 lines · Wed 11:00")}
                   </span>
                   <span
                     style={{
@@ -427,7 +431,7 @@ export default function BeforeAfter() {
                       whiteSpace: "nowrap",
                     }}
                   >
-                    Ready
+                    {t("Ready")}
                   </span>
                 </li>
                 <li
@@ -479,13 +483,13 @@ export default function BeforeAfter() {
                       textOverflow: "ellipsis",
                     }}
                   >
-                    Akti Hotel
+                    {t("Akti Hotel")}
                   </span>
                   <span
                     className="hide-sm"
                     style={{ fontSize: "13px", color: "#5B584F", whiteSpace: "nowrap" }}
                   >
-                    18 lines · Thu 07:00
+                    {t("18 lines · Thu 07:00")}
                   </span>
                   <span
                     style={{
@@ -499,7 +503,7 @@ export default function BeforeAfter() {
                       whiteSpace: "nowrap",
                     }}
                   >
-                    Sent
+                    {t("Sent")}
                   </span>
                 </li>
               </ul>
@@ -511,7 +515,7 @@ export default function BeforeAfter() {
                   color: "#5B584F",
                 }}
               >
-                18 sent · 5 to check · 1 ready
+                {t("18 sent · 5 to check · 1 ready")}
               </div>
             </div>
           </div>
@@ -531,7 +535,7 @@ export default function BeforeAfter() {
             padding: "6px 12px",
           }}
         >
-          With Order Inbox
+          {t("With Order Inbox")}
         </span>
         <div
           className="ba-cap r"
@@ -548,7 +552,7 @@ export default function BeforeAfter() {
           }}
         >
           <div className="lab" style={{ color: "#fff" }}>
-            // After
+            {t("// After")}
           </div>
           <div
             className="ba-capt"
@@ -558,7 +562,7 @@ export default function BeforeAfter() {
               lineHeight: "1.1",
             }}
           >
-            One queue. Only the odd ones to check.
+            {t("One queue. Only the odd ones to check.")}
           </div>
         </div>
         <div className="bw" style={{ position: "absolute", inset: "0", background: "#1B2433" }}>
@@ -651,7 +655,7 @@ export default function BeforeAfter() {
                   textOverflow: "ellipsis",
                 }}
               >
-                Platanos Taverna
+                {t("Platanos Taverna")}
               </span>
               <span
                 style={{
@@ -665,7 +669,7 @@ export default function BeforeAfter() {
               </span>
             </div>
             <div style={{ fontSize: "13px", lineHeight: "1.35" }}>
-              2 cs feta, the usual oil, tomatoes if good
+              {t("2 cs feta, the usual oil, tomatoes if good")}
             </div>
           </div>
           <div
@@ -721,7 +725,7 @@ export default function BeforeAfter() {
                   textOverflow: "ellipsis",
                 }}
               >
-                Missed call
+                {t("Missed call")}
               </span>
               <span
                 style={{
@@ -734,7 +738,7 @@ export default function BeforeAfter() {
                 23:52
               </span>
             </div>
-            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>Café Aigli · no voicemail</div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>{t("Café Aigli · no voicemail")}</div>
           </div>
           <div
             className="float"
@@ -813,7 +817,7 @@ export default function BeforeAfter() {
                   textOverflow: "ellipsis",
                 }}
               >
-                Nikos Grill
+                {t("Nikos Grill")}
               </span>
               <span
                 style={{
@@ -826,7 +830,7 @@ export default function BeforeAfter() {
                 05:58
               </span>
             </div>
-            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>Voice note · 1:12</div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>{t("Voice note · 1:12")}</div>
           </div>
           <div
             className="float"
@@ -882,7 +886,7 @@ export default function BeforeAfter() {
                   textOverflow: "ellipsis",
                 }}
               >
-                Akti Hotel
+                {t("Akti Hotel")}
               </span>
               <span
                 style={{
@@ -895,7 +899,7 @@ export default function BeforeAfter() {
                 06:10
               </span>
             </div>
-            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>FW: FW: order weds (see pdf)</div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>{t("FW: FW: order weds (see pdf)")}</div>
           </div>
           <div
             className="float"
@@ -951,7 +955,7 @@ export default function BeforeAfter() {
                   textOverflow: "ellipsis",
                 }}
               >
-                Thalassa Meze
+                {t("Thalassa Meze")}
               </span>
               <span
                 style={{
@@ -1042,7 +1046,7 @@ export default function BeforeAfter() {
                   textOverflow: "ellipsis",
                 }}
               >
-                Platanos Taverna
+                {t("Platanos Taverna")}
               </span>
               <span
                 style={{
@@ -1055,7 +1059,7 @@ export default function BeforeAfter() {
                 06:40
               </span>
             </div>
-            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>sorry cancel the oil</div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>{t("sorry cancel the oil")}</div>
           </div>
           <div
             className="float"
@@ -1110,7 +1114,7 @@ export default function BeforeAfter() {
                   textOverflow: "ellipsis",
                 }}
               >
-                Voicemail
+                {t("Voicemail")}
               </span>
               <span
                 style={{
@@ -1123,7 +1127,7 @@ export default function BeforeAfter() {
                 06:44
               </span>
             </div>
-            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>Unknown number · 0:41</div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>{t("Unknown number · 0:41")}</div>
           </div>
           <div
             className="float"
@@ -1200,7 +1204,7 @@ export default function BeforeAfter() {
                   textOverflow: "ellipsis",
                 }}
               >
-                Order desk
+                {t("Order desk")}
               </span>
               <span
                 style={{
@@ -1213,7 +1217,7 @@ export default function BeforeAfter() {
                 06:52
               </span>
             </div>
-            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>RE: did you get our order??</div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>{t("RE: did you get our order??")}</div>
           </div>
           <div
             className="float"
@@ -1230,7 +1234,7 @@ export default function BeforeAfter() {
               transform: "rotate(5deg)",
             }}
           >
-            Call Platanos back!! which oil?
+            {t("Call Platanos back!! which oil?")}
           </div>
           <span
             style={{
@@ -1247,7 +1251,7 @@ export default function BeforeAfter() {
               padding: "6px 12px",
             }}
           >
-            Today
+            {t("Today")}
           </span>
           <div
             className="ba-cap l"
@@ -1264,7 +1268,7 @@ export default function BeforeAfter() {
             }}
           >
             <div className="lab" style={{ color: "#fff" }}>
-              // Before
+              {t("// Before")}
             </div>
             <div
               className="ba-capt"
@@ -1274,7 +1278,7 @@ export default function BeforeAfter() {
                 lineHeight: "1.1",
               }}
             >
-              Orders in every app, and one tired desk.
+              {t("Orders in every app, and one tired desk.")}
             </div>
           </div>
         </div>
@@ -1319,7 +1323,7 @@ export default function BeforeAfter() {
           max="96"
           step="0.5"
           defaultValue="50"
-          aria-label="Drag to compare before and after"
+          aria-label={t("Drag to compare before and after")}
           onInput={slide}
           onChange={slide}
         />

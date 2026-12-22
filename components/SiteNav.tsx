@@ -2,6 +2,9 @@
 
 import { useEffect, useLayoutEffect } from "react";
 import type { MouseEvent } from "react";
+import { tr, type Lang } from "@/lib/i18n";
+import el from "@/i18n/el/SiteNav";
+import LangSwitch from "@/components/LangSwitch";
 
 // Before the first paint in the browser; a plain effect on the server, where there is nothing to paint.
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -9,10 +12,11 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
 /**
  * The menu, built the way Hellocard's is.
  * Desktop: it sits over the hero painting, and once the page has scrolled it becomes a floating white bar.
- * Phones: logo and "Log in" only; the section links are hidden and "Book a demo" moves to the pinned
+ * Phones: logo, the language switch and "Log in" only; the section links are hidden and "Book a demo" moves to the pinned
  * button at the foot of the screen (StickyCta).
  */
-export default function SiteNav() {
+export default function SiteNav({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   useBeforePaint(() => {
     const nav = document.querySelector<HTMLElement>(".sitenav");
     if (!nav) return;
@@ -38,23 +42,24 @@ export default function SiteNav() {
   }
 
   return (
-    <nav className="sitenav" aria-label="Main">
+    <nav className="sitenav" aria-label={t("Main")}>
       <div className="sitenav-in">
         <a className="brand" href="#" onClick={toTop}>
           Order Inbox
         </a>
         <div className="links d-only">
-          <a href="#how">How it works</a>
-          <a href="#wholesalers">Who it’s for</a>
-          <a href="#erp">SoftOne and Pylon</a>
-          <a href="#faq">Questions</a>
+          <a href="#how">{t("How it works")}</a>
+          <a href="#wholesalers">{t("Who it’s for")}</a>
+          <a href="#erp">{t("SoftOne and Pylon")}</a>
+          <a href="#faq">{t("Questions")}</a>
         </div>
         <span className="sp" />
+        <LangSwitch lang={lang} />
         <a className="btn login" href="#">
-          Log in
+          {t("Log in")}
         </a>
         <a className="btn demo d-only" href="#start">
-          Book a demo
+          {t("Book a demo")}
         </a>
       </div>
     </nav>

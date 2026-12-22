@@ -1,7 +1,10 @@
 import BrandLogo from "@/components/BrandLogo";
+import { tr, type Lang } from "@/lib/i18n";
+import el from "@/i18n/el/Erp";
 
 /** ERP band on the harbour painting. The two tiles show the official logos once the files are in public/brand. */
-export default function Erp() {
+export default function Erp({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   return (
     <section
       id="erp"
@@ -47,7 +50,7 @@ export default function Erp() {
           style={{ flex: "1 1 400px", minWidth: "0", display: "flex", flexDirection: "column", gap: "20px" }}
         >
           <div className="lab" style={{ color: "#fff" }}>
-            // Your ERP
+            {t("// Your ERP")}
           </div>
           <h2
             style={{
@@ -59,15 +62,16 @@ export default function Erp() {
               lineHeight: "1.1",
             }}
           >
-            Your ERP stays in charge.
+            {t("Your ERP stays in charge.")}
           </h2>
           <p style={{ margin: "0", maxWidth: "460px", fontSize: "16px", color: "#E4EAF6" }}>
-            Approved orders arrive as draft sales orders with your own customer and product codes. Products,
-            units and prices are read from the ERP, so nothing is kept twice.
+            {t(
+              "Approved orders arrive as draft sales orders with your own customer and product codes. Products, units and prices are read from the ERP, so nothing is kept twice.",
+            )}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
             <a id="cta-erp" className="btn w" href="#start">
-              Book a demo{" "}
+              {t("Book a demo")}{" "}
               <svg
                 aria-hidden="true"
                 width="16"
@@ -131,9 +135,9 @@ export default function Erp() {
             </BrandLogo>
           </div>
           <p style={{ flex: "1 1 100%", margin: "0", fontSize: "13px", color: "#ffffffb3" }}>
-            On another ERP?{" "}
+            {t("On another ERP?")}{" "}
             <a href="#start" style={{ color: "#ffffffd9" }}>
-              Ask us
+              {t("Ask us")}
             </a>
             .
           </p>

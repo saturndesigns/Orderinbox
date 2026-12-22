@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ChannelMark from "@/components/ChannelMark";
+import { tr, type Lang, type T } from "@/lib/i18n";
+import el from "@/i18n/el/LiveFeed";
 
 /**
  * The order card in the hero, as a live feed that tells the product's story on a loop:
@@ -133,14 +135,15 @@ const PILL: Record<Status, { text: string; fg: string; bg: string }> = {
   sent: { text: "Sent", fg: "#0F6B46", bg: "#DDF3E6" },
 };
 
-function meta(o: Order) {
-  if (o.status === "reading") return `${o.via} · just in`;
-  if (o.status === "review") return `${o.lines} · 1 to check`;
-  if (o.status === "ready") return `${o.lines} · all matched`;
-  return `${o.lines} · approved by Eleni`;
+function meta(o: Order, t: T) {
+  if (o.status === "reading") return `${t(o.via)} · ${t("just in")}`;
+  if (o.status === "review") return `${t(o.lines)} · ${t("1 to check")}`;
+  if (o.status === "ready") return `${t(o.lines)} · ${t("all matched")}`;
+  return `${t(o.lines)} · ${t("approved by Eleni")}`;
 }
 
-export default function LiveFeed() {
+export default function LiveFeed({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   const [orders, setOrders] = useState<Order[]>(START);
   const [sent, setSent] = useState(SENT_AT_START);
   const [total, setTotal] = useState(TOTAL_AT_START);
@@ -220,7 +223,7 @@ export default function LiveFeed() {
         >
           <div>
             <div className="lab" style={{ color: INK2, whiteSpace: "nowrap" }}>
-              Sent to SoftOne today
+              {t("Sent to SoftOne today")}
             </div>
             <div
               className="big"
@@ -264,7 +267,7 @@ export default function LiveFeed() {
               className="pulse"
               style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#17A866" }}
             ></span>
-            SoftOne connected
+            {t("SoftOne connected")}
           </span>
         </div>
         <div aria-hidden="true" style={{ height: "8px", borderRadius: "999px", background: "#EEEEF1" }}>
@@ -305,7 +308,7 @@ export default function LiveFeed() {
                     textOverflow: "ellipsis",
                   }}
                 >
-                  {o.who}
+                  {t(o.who)}
                 </span>
                 <span
                   key={o.status}
@@ -320,7 +323,7 @@ export default function LiveFeed() {
                     textOverflow: "ellipsis",
                   }}
                 >
-                  {meta(o)}
+                  {meta(o, t)}
                 </span>
               </span>
               <span
@@ -340,7 +343,7 @@ export default function LiveFeed() {
                   whiteSpace: "nowrap",
                 }}
               >
-                {PILL[o.status].text}
+                {t(PILL[o.status].text)}
                 {o.status === "reading" && (
                   <span aria-hidden="true" className="dots">
                     <i></i>

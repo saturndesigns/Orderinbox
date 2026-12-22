@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import ChannelMark from "@/components/ChannelMark";
+import { quote, tr, type Lang, type T } from "@/lib/i18n";
+import el from "@/i18n/el/Audience";
 
 /**
  * Who it's for: one card per kind of food wholesaler. Each shows a message the way a customer would send it
@@ -138,7 +140,7 @@ const CARDS: Card[] = [
   },
 ];
 
-function OrderLine({ line }: { line: Line }) {
+function OrderLine({ line, t }: { line: Line; t: T }) {
   return (
     <div
       style={{
@@ -164,9 +166,9 @@ function OrderLine({ line }: { line: Line }) {
           boxSizing: "border-box",
         }}
       >
-        {line.qty} <span style={{ fontWeight: 400, color: "#5B584F", fontSize: "11px" }}>{line.unit}</span>
+        {line.qty} <span style={{ fontWeight: 400, color: "#5B584F", fontSize: "11px" }}>{t(line.unit)}</span>
       </span>
-      <span style={{ flex: "1 1 auto", minWidth: 0 }}>{line.name}</span>
+      <span style={{ flex: "1 1 auto", minWidth: 0 }}>{t(line.name)}</span>
       {line.review ? (
         <span
           style={{
@@ -179,7 +181,7 @@ function OrderLine({ line }: { line: Line }) {
             padding: "2px 8px",
           }}
         >
-          Review
+          {t("Review")}
         </span>
       ) : (
         <span
@@ -213,7 +215,8 @@ function OrderLine({ line }: { line: Line }) {
   );
 }
 
-export default function Audience() {
+export default function Audience({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   return (
     <section
       id="wholesalers"
@@ -238,7 +241,7 @@ export default function Audience() {
           gap: "20px",
         }}
       >
-        <div className="lab">// Who it’s for</div>
+        <div className="lab">{t("// Who it’s for")}</div>
         <h2
           style={{
             margin: 0,
@@ -249,7 +252,7 @@ export default function Audience() {
             letterSpacing: "-0.02em",
           }}
         >
-          Made for the way your customers order.
+          {t("Made for the way your customers order.")}
         </h2>
       </div>
       <ul className="aud" style={{ listStyle: "none", margin: 0, padding: 0 }}>
@@ -271,7 +274,7 @@ export default function Audience() {
             }}
           >
             <h3 style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "24px", lineHeight: 1.1 }}>
-              {c.trade}
+              {t(c.trade)}
             </h3>
             <div
               style={{
@@ -285,20 +288,20 @@ export default function Audience() {
             >
               <span style={{ display: "flex", alignItems: "center", gap: "7px" }}>
                 {c.from}
-                <span style={{ fontFamily: MONO, fontSize: "10px", color: "#5B584F" }}>{c.via}</span>
+                <span style={{ fontFamily: MONO, fontSize: "10px", color: "#5B584F" }}>{t(c.via)}</span>
               </span>
               <span
                 style={{ fontSize: "14px", lineHeight: 1.35, color: c.described ? "#5B584F" : undefined }}
               >
-                {c.described ? c.said : `“${c.said}”`}
+                {c.described ? t(c.said) : quote(lang, t(c.said))}
               </span>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
               {c.lines.map((l) => (
-                <OrderLine key={l.name} line={l} />
+                <OrderLine key={l.name} line={l} t={t} />
               ))}
               {c.more && (
-                <span style={{ fontSize: "12px", color: "#5B584F", padding: "2px 8px" }}>{c.more}</span>
+                <span style={{ fontSize: "12px", color: "#5B584F", padding: "2px 8px" }}>{t(c.more)}</span>
               )}
             </div>
             <p
@@ -311,7 +314,7 @@ export default function Audience() {
                 color: "#5B584F",
               }}
             >
-              {c.point}
+              {t(c.point)}
             </p>
           </li>
         ))}

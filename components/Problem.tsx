@@ -1,5 +1,9 @@
+import { tr, type Lang } from "@/lib/i18n";
+import el from "@/i18n/el/Problem";
+
 /** Four costs of typing orders by hand. */
-export default function Problem() {
+export default function Problem({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   return (
     <section
       id="problem"
@@ -16,7 +20,7 @@ export default function Problem() {
     >
       <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
         <div className="lab" style={{}}>
-          // The problem
+          {t("// The problem")}
         </div>
         <h2
           style={{
@@ -28,7 +32,7 @@ export default function Problem() {
             letterSpacing: "-0.02em",
           }}
         >
-          Manual order entry takes the morning.
+          {t("Manual order entry takes the morning.")}
         </h2>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0 32px" }}>
@@ -51,10 +55,10 @@ export default function Problem() {
               lineHeight: "1.15",
             }}
           >
-            Orders wait overnight
+            {t("Orders wait overnight")}
           </span>
           <span style={{ fontSize: "15px", color: "#5B584F" }}>
-            Voice notes and texts sent after closing sit unread until someone gets in.
+            {t("Voice notes and texts sent after closing sit unread until someone gets in.")}
           </span>
         </div>
         <div
@@ -76,10 +80,10 @@ export default function Problem() {
               lineHeight: "1.15",
             }}
           >
-            Typing instead of selling
+            {t("Typing instead of selling")}
           </span>
           <span style={{ fontSize: "15px", color: "#5B584F" }}>
-            Your best people spend the morning copying messages into SoftOne.
+            {t("Your best people spend the morning copying messages into SoftOne.")}
           </span>
         </div>
         <div
@@ -101,10 +105,10 @@ export default function Problem() {
               lineHeight: "1.15",
             }}
           >
-            Mistakes reach the truck
+            {t("Mistakes reach the truck")}
           </span>
           <span style={{ fontSize: "15px", color: "#5B584F" }}>
-            A case typed as a kilo is found at the customer’s door.
+            {t("A case typed as a kilo is found at the customer’s door.")}
           </span>
         </div>
         <div
@@ -126,10 +130,10 @@ export default function Problem() {
               lineHeight: "1.15",
             }}
           >
-            It lives in one head
+            {t("It lives in one head")}
           </span>
           <span style={{ fontSize: "15px", color: "#5B584F" }}>
-            Only one person knows what each taverna means by “the usual”.
+            {t("Only one person knows what each taverna means by “the usual”.")}
           </span>
         </div>
       </div>

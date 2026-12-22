@@ -1,7 +1,11 @@
 import LiveFeed from "@/components/LiveFeed";
+import Lines from "@/components/Lines";
+import { tr, type Lang } from "@/lib/i18n";
+import el from "@/i18n/el/Hero";
 
 /** Full-bleed painted hero: headline, Hermes, and the live order feed in front of him (LiveFeed). The menu sits over it (SiteNav). */
-export default function Hero() {
+export default function Hero({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   return (
     <section
       className="hero"
@@ -41,7 +45,7 @@ export default function Hero() {
       >
         <div className="copy3">
           <div className="lab" style={{ color: "#fff" }}>
-            // Order Inbox for food wholesalers
+            {t("// Order Inbox for food wholesalers")}
           </div>
           <h1
             style={{
@@ -54,17 +58,16 @@ export default function Hero() {
               whiteSpace: "nowrap",
             }}
           >
-            Every order
-            <br />
-            finds its way.
+            <Lines text={t("Every order\nfinds its way.")} />
           </h1>
           <p style={{ margin: "0", maxWidth: "450px", fontSize: "18px", color: "#F1EEE6" }}>
-            Viber, WhatsApp, SMS, email, phone and photo orders become draft sales orders in SoftOne. Your
-            team approves. Order Inbox does the typing.
+            {t(
+              "Viber, WhatsApp, SMS, email, phone and photo orders become draft sales orders in SoftOne. Your team approves. Order Inbox does the typing.",
+            )}
           </p>
           <div className="ctas" style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
             <a id="cta-hero" className="btn w" href="#start">
-              Book a demo{" "}
+              {t("Book a demo")}{" "}
               <svg
                 aria-hidden="true"
                 width="16"
@@ -81,7 +84,7 @@ export default function Hero() {
               </svg>
             </a>
             <a className="btn" href="#how" style={{ color: "#fff", boxShadow: "inset 0 0 0 1px #ffffffb3" }}>
-              See a sample order
+              {t("See a sample order")}
             </a>
           </div>
           <ul
@@ -111,7 +114,7 @@ export default function Hero() {
               >
                 <path d="m5 12.5 4.5 4.5L19 7.5" />
               </svg>
-              Your customers change nothing
+              {t("Your customers change nothing")}
             </li>
             <li style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>
               <svg
@@ -128,7 +131,7 @@ export default function Hero() {
               >
                 <path d="m5 12.5 4.5 4.5L19 7.5" />
               </svg>
-              Works with SoftOne
+              {t("Works with SoftOne")}
             </li>
             <li style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>
               <svg
@@ -145,7 +148,7 @@ export default function Hero() {
               >
                 <path d="m5 12.5 4.5 4.5L19 7.5" />
               </svg>
-              You approve every order
+              {t("You approve every order")}
             </li>
           </ul>
         </div>
@@ -153,9 +156,11 @@ export default function Hero() {
           <img
             className="herm3"
             src="/img/hermes.webp"
-            alt="Marble statue of Hermes in a winged helmet, reading a phone and carrying a crate of fruit"
+            alt={t(
+              "Marble statue of Hermes in a winged helmet, reading a phone and carrying a crate of fruit",
+            )}
           />
-          <LiveFeed />
+          <LiveFeed lang={lang} />
         </div>
       </div>
     </section>

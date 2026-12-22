@@ -1,7 +1,10 @@
 import ChannelMark from "@/components/ChannelMark";
+import { tr, type Lang, type T } from "@/lib/i18n";
+import el from "@/i18n/el/Numbers";
 
 /** Three product facts on the sea at dusk. */
-export default function Numbers() {
+export default function Numbers({ lang }: { lang: Lang }) {
+  const t = tr(lang, el);
   return (
     <section
       style={{
@@ -53,7 +56,7 @@ export default function Numbers() {
         <img
           className="colm"
           src="/img/column.webp"
-          alt="Ionic column carrying three marble crates of tomatoes, lemons and oil bottles"
+          alt={t("Ionic column carrying three marble crates of tomatoes, lemons and oil bottles")}
           style={{ position: "absolute", display: "block", right: "4%", bottom: "0", height: "96%" }}
         />
         <div
@@ -66,7 +69,7 @@ export default function Numbers() {
           }}
         >
           <div className="lab" style={{ color: "#fff" }}>
-            // Order Inbox in numbers
+            {t("// Order Inbox in numbers")}
           </div>
           <h2
             style={{
@@ -78,7 +81,7 @@ export default function Numbers() {
               lineHeight: "1.12",
             }}
           >
-            A small set of numbers, because the idea is simple.
+            {t("A small set of numbers, because the idea is simple.")}
           </h2>
         </div>
         <div
@@ -106,12 +109,12 @@ export default function Numbers() {
               6
             </div>
             <div className="lab" style={{ color: "#fff" }}>
-              Channels
+              {t("Channels")}
             </div>
             <div style={{ fontSize: "14px", color: "#F1EEE6" }}>
-              Viber, WhatsApp, SMS, email, phone and photo.
+              {t("Viber, WhatsApp, SMS, email, phone and photo.")}
             </div>
-            <ChannelRow />
+            <ChannelRow t={t} />
           </div>
           <div
             style={{
@@ -135,9 +138,9 @@ export default function Numbers() {
               1
             </div>
             <div className="lab" style={{ color: "#fff" }}>
-              Inbox
+              {t("Inbox")}
             </div>
-            <div style={{ fontSize: "14px", color: "#F1EEE6" }}>One queue for the whole desk.</div>
+            <div style={{ fontSize: "14px", color: "#F1EEE6" }}>{t("One queue for the whole desk.")}</div>
           </div>
           <div
             style={{
@@ -161,9 +164,9 @@ export default function Numbers() {
               0
             </div>
             <div className="lab" style={{ color: "#fff" }}>
-              Sent unapproved
+              {t("Sent unapproved")}
             </div>
-            <div style={{ fontSize: "14px", color: "#F1EEE6" }}>A person signs off every order.</div>
+            <div style={{ fontSize: "14px", color: "#F1EEE6" }}>{t("A person signs off every order.")}</div>
           </div>
         </div>
       </div>
@@ -207,7 +210,7 @@ function Chip({ color, label, children }: { color: string; label: string; childr
 }
 
 /** The six channels as marks. Viber and WhatsApp use their official logos when the files are in public/brand. */
-function ChannelRow() {
+function ChannelRow({ t }: { t: T }) {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
       <ChannelMark channel="viber" size={28} radius={9}>
@@ -228,10 +231,10 @@ function ChannelRow() {
         <rect x="3" y="5" width="18" height="14" rx="2" />
         <path d="m3 7 9 6 9-6" />
       </Chip>
-      <Chip color="#2FA866" label="Phone">
+      <Chip color="#2FA866" label={t("Phone")}>
         <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
       </Chip>
-      <Chip color="#D9981A" label="Photo">
+      <Chip color="#D9981A" label={t("Photo")}>
         <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
         <circle cx="12" cy="13" r="3.5" />
       </Chip>

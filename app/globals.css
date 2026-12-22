@@ -599,6 +599,59 @@ section[id] {
 .sitenav .sp {
   flex: 1;
 }
+/* Language switch: "EN / ΕΛ" in the menu, the two names stacked in the footer. */
+.langsw {
+  display: inline-flex;
+  align-items: center;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.langsw-i {
+  display: inline-flex;
+  align-items: center;
+}
+.langsw a,
+.langsw .on {
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+  min-width: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.langsw a {
+  opacity: 0.62;
+}
+.langsw a:hover {
+  opacity: 1;
+}
+.langsw .sep {
+  opacity: 0.35;
+}
+.langsw.full {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.langsw.full a,
+.langsw.full .on {
+  min-height: 32px;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.langsw.full a {
+  opacity: 1;
+}
+.langsw.full .on {
+  color: #fff;
+}
 .sitenav .btn {
   transition:
     background-color 0.3s,
@@ -661,8 +714,13 @@ section[id] {
     color: #fff;
   }
 }
-@media (min-width: 900px) and (max-width: 1039px) {
+@media (min-width: 900px) and (max-width: 1059px) {
   .sitenav .links a[href="#faq"] {
+    display: none;
+  }
+}
+@media (min-width: 900px) and (max-width: 959px) {
+  .sitenav .links a[href="#erp"] {
     display: none;
   }
 }
@@ -678,6 +736,9 @@ section[id] {
   }
   .sitenav-in {
     gap: 12px;
+  }
+  .win .ol-name {
+    white-space: normal !important;
   }
   .sitenav[data-scrolled] {
     background: #f5f3eeee;
@@ -1118,5 +1179,69 @@ section[id] {
   .aud-card {
     flex: 0 0 min(78%, 300px);
     scroll-snap-align: center;
+  }
+}
+
+/* Greek. It runs longer than English, so headlines balance their lines, and a few sizes and menu links give way. */
+html[lang="el"] h1,
+html[lang="el"] h2,
+html[lang="el"] h3 {
+  text-wrap: balance;
+}
+html[lang="el"] .hero h1 {
+  font-size: clamp(40px, 5.8vw, 86px) !important;
+}
+@media (min-width: 900px) and (max-width: 1119px) {
+  html[lang="el"] .sitenav .links a[href="#faq"] {
+    display: none;
+  }
+}
+@media (min-width: 900px) and (max-width: 989px) {
+  html[lang="el"] .sitenav .links a[href="#erp"] {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  /* The captions over each tab run a line longer in Greek, so the product window starts lower. */
+  html[lang="el"] .panels {
+    height: 1040px;
+  }
+  html[lang="el"] .win {
+    top: 284px !important;
+  }
+  /* The queue's filter chips and the order line with a badge need a little more room for Greek words. */
+  html[lang="el"] .win .segc > span {
+    padding: 6px 4px !important;
+    font-size: 10px !important;
+    gap: 3px !important;
+  }
+  html[lang="el"] .win :has(> .ol-name) {
+    gap: 6px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+}
+/* Small phones: logo, language switch and "Log in" share one row. */
+@media (max-width: 399px) {
+  .sitenav-in {
+    gap: 6px;
+  }
+  .sitenav .btn.login {
+    padding: 0 14px;
+  }
+  .langsw a,
+  .langsw .on {
+    min-width: 26px;
+  }
+}
+/* Very small phones: Greek words are longer, so the product window is drawn a little smaller to keep everything in. */
+@media (max-width: 359px) {
+  html[lang="el"] .win {
+    zoom: 0.9;
+  }
+}
+@media (max-width: 329px) {
+  html[lang="el"] .win {
+    zoom: 0.82;
   }
 }
