@@ -771,17 +771,7 @@ section[id] {
     justify-content: center;
     width: 100%;
     min-height: 52px;
-  }
-  /* iPhone Safari (iOS 26) fills the strip behind its address bar with the colour of whatever is pinned to the
-     foot of the screen. A black button made that strip black, so the pinned button is the page's own colour,
-     with a dark outline. Do not give it a dark fill, as a colour or as an image. */
-  .stickycta .btn.k,
-  .stickycta .btn.k:hover {
-    background: #f5f3ee;
-    color: #16150f;
-    box-shadow:
-      inset 0 0 0 1.5px #16150f,
-      0 12px 30px #16150f40;
+    box-shadow: 0 12px 30px #16150f40;
   }
   .stickycta[data-show] {
     transform: none;

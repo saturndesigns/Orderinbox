@@ -32,8 +32,7 @@ export default function StickyCta({
     return () => io.disconnect();
   }, [watch]);
   return (
-    // iPhone Safari fills the strip behind its address bar with the colour of anything pinned here, the button
-    // included, so on phones this button is light (see .stickycta in globals.css). Keep it light.
+    // No colour on the fixed box itself: iPhone Safari tints its bottom bar with it.
     <div className="stickycta m-only" data-show={show ? "" : undefined}>
       <a className="btn k" aria-hidden={!show} tabIndex={show ? 0 : -1} href={href}>
         {label}
