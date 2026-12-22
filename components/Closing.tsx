@@ -76,9 +76,6 @@ export default function Closing() {
             <p style={{ margin: "0", fontSize: "17px", color: "#C9C5B9" }}>
               Send us a day of your real orders. We will show you how they look as drafts in SoftOne.
             </p>
-            <div className="lab" style={{ color: "#C9C5B9" }}>
-              Ask about pricing when you book a demo
-            </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
               <a id="cta-close" className="btn w" href="#">
                 Book a demo{" "}
@@ -143,7 +140,6 @@ export default function Closing() {
             </div>
             <a href="#">About</a>
             <a href="#">Contact</a>
-            <a href="#start">Pricing</a>
           </nav>
           <nav aria-label="Legal" style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>

@@ -47,7 +47,6 @@ export default function SiteNav() {
           <a href="#product">Product</a>
           <a href="#how">How it works</a>
           <a href="#wholesalers">For wholesalers</a>
-          <a href="#start">Pricing</a>
         </div>
         <span className="sp" />
         <a className="btn login" href="#">
