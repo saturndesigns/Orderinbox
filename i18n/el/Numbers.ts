@@ -9,7 +9,7 @@ const el: Dict = {
   Inbox: "Εισερχόμενα",
   "One queue for the whole desk.": "Μία ουρά για όλη την ομάδα.",
   "Sent unapproved": "Αποστολές χωρίς έγκριση",
-  "A person signs off every order.": "Κάθε παραγγελία την εγκρίνει άνθρωπος.",
+  "A person signs off every order.": "Κάθε παραγγελία εγκρίνεται από άνθρωπο.",
   "Ionic column carrying three marble crates of tomatoes, lemons and oil bottles":
     "Ιωνικός κίονας με τρία μαρμάρινα τελάρα: ντομάτες, λεμόνια και μπουκάλια λάδι",
   Phone: "Τηλέφωνο",

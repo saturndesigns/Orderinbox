@@ -3,17 +3,17 @@ import type { Dict } from "@/lib/i18n";
 // Greek for components/BeforeAfter.tsx, keyed by the English text.
 const el: Dict = {
   "// The morning": "// Το πρωί",
-  "Start the day with one queue.": "Ξεκινήστε τη μέρα με μία ουρά.",
+  "Start the day with one queue.": "Ξεκινήστε την ημέρα με μία ενιαία ουρά.",
   "Everything that came in overnight is already read, sorted by delivery cut-off and waiting for a look.":
-    "Ό,τι ήρθε μέσα στη νύχτα έχει ήδη διαβαστεί, έχει ταξινομηθεί κατά ώρα παράδοσης και περιμένει μια ματιά.",
+    "Όσα ελήφθησαν κατά τη διάρκεια της νύχτας έχουν ήδη αναγνωστεί, ταξινομηθεί κατά ώρα παράδοσης και αναμένουν τον έλεγχό σας.",
   "Order queue": "Ουρά παραγγελιών",
   "sorted by delivery cut-off": "κατά ώρα παράδοσης",
   "Platanos Taverna": "Ο Πλάτανος",
   "3 lines · Wed 07:00": "3 γραμμές · Τετ 07:00",
-  "Needs review": "Θέλει έλεγχο",
+  "Needs review": "Προς έλεγχο",
   "Café Aigli": "Καφέ Αίγλη",
   "6 lines · Wed 07:00": "6 γραμμές · Τετ 07:00",
-  Sent: "Στάλθηκε",
+  Sent: "Απεστάλη",
   "Nikos Grill": "Του Νίκου",
   "4 lines · Wed 09:30": "4 γραμμές · Τετ 09:30",
   "Thalassa Meze": "Η Θάλασσα",
@@ -21,10 +21,10 @@ const el: Dict = {
   Ready: "Έτοιμη",
   "Akti Hotel": "Ξενοδοχείο Ακτή",
   "18 lines · Thu 07:00": "18 γραμμές · Πέμ 07:00",
-  "18 sent · 5 to check · 1 ready": "18 στάλθηκαν · 5 για έλεγχο · 1 έτοιμη",
+  "18 sent · 5 to check · 1 ready": "18 απεσταλμένες · 5 προς έλεγχο · 1 έτοιμη",
   "With Order Inbox": "Με το Order Inbox",
   "// After": "// Μετά",
-  "One queue. Only the odd ones to check.": "Μία ουρά. Έλεγχο θέλουν μόνο οι ασυνήθιστες.",
+  "One queue. Only the odd ones to check.": "Μία ουρά. Έλεγχο απαιτούν μόνο οι εξαιρέσεις.",
   "2 cs feta, the usual oil, tomatoes if good": "2 κιβ φέτα, το λάδι το γνωστό, ντομάτες αν είναι καλές",
   "Missed call": "Αναπάντητη κλήση",
   "Café Aigli · no voicemail": "Καφέ Αίγλη · χωρίς μήνυμα",
@@ -38,7 +38,7 @@ const el: Dict = {
   "Call Platanos back!! which oil?": "Πάρε τον Πλάτανο!! ποιο λάδι;",
   Today: "Σήμερα",
   "// Before": "// Πριν",
-  "Orders in every app, and one tired desk.": "Παραγγελίες σε κάθε εφαρμογή και ένα κουρασμένο γραφείο.",
+  "Orders in every app, and one tired desk.": "Παραγγελίες σε κάθε εφαρμογή και ένα τμήμα υπό πίεση.",
   "Drag to compare before and after": "Σύρετε για να συγκρίνετε το πριν με το μετά",
 };
 

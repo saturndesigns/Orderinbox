@@ -2,7 +2,7 @@ import type { Dict } from "@/lib/i18n";
 
 // Greek for components/LiveFeed.tsx, keyed by the English text.
 const el: Dict = {
-  "Sent to SoftOne today": "Στάλθηκαν στο SoftOne σήμερα",
+  "Sent to SoftOne today": "Απεστάλησαν στο SoftOne σήμερα",
   "SoftOne connected": "SoftOne συνδεδεμένο",
   "Platanos Taverna": "Ο Πλάτανος",
   "Nikos Grill": "Του Νίκου",
@@ -22,12 +22,12 @@ const el: Dict = {
   "6 lines": "6 γραμμές",
   "2 lines": "2 γραμμές",
   Reading: "Ανάγνωση",
-  "Needs review": "Θέλει έλεγχο",
+  "Needs review": "Προς έλεγχο",
   Ready: "Έτοιμη",
-  Sent: "Στάλθηκε",
+  Sent: "Απεστάλη",
   "just in": "τώρα",
   "1 to check": "1 ασαφής",
-  "all matched": "ταίριαξαν",
+  "all matched": "σαφείς",
   "approved by Eleni": "✓ Ελένη",
 };
 

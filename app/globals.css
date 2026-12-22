@@ -1251,10 +1251,11 @@ section[id] {
   }
 }
 
-/* Greek. It runs longer than English, so headlines balance their lines, and a few sizes and menu links give way. */
-html[lang="el"] h1,
-html[lang="el"] h2,
-html[lang="el"] h3 {
+/* Headlines balance their lines in both languages. */
+/* Greek runs longer than English, so a few sizes and menu links give way. */
+h1,
+h2,
+h3 {
   text-wrap: balance;
 }
 html[lang="el"] .hero h1 {
@@ -1323,4 +1324,31 @@ html[lang="el"] .hero h1 {
   section[id] {
     scroll-margin-top: -40px;
   }
+}
+
+/* Closing: the winged sandal sits just above the copy, whatever its length. The picture has clear space around the sandal (21% under it), which the margin takes back. */
+.sandal {
+  --sw: clamp(140px, 13.5vw, 180px);
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  width: var(--sw);
+  margin-bottom: calc(var(--sw) * -0.211 + 14px);
+  transform-origin: center;
+  pointer-events: none;
+}
+/* Below this the copy drops under the headline and there is no clear corner for the sandal. */
+@media (max-width: 959px) {
+  .sandal {
+    display: none;
+  }
+}
+@media (min-width: 960px) {
+  #start > div {
+    padding-top: 136px !important;
+  }
+}
+/* Greek: the first line of the closing headline is longer, so it is set a little smaller to stay on one line. */
+html[lang="el"] #start h2 {
+  font-size: clamp(34px, 4.2vw, 59px) !important;
 }

@@ -191,7 +191,7 @@ function OrderLine({ line, t }: { line: Line; t: T }) {
             width: "16px",
             height: "16px",
             borderRadius: "50%",
-            background: "#10B981",
+            background: "#0B9B6F",
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",

@@ -256,7 +256,7 @@ export default function LiveFeed({ lang }: { lang: Lang }) {
               <span key={sent} className="tick" style={{ display: "inline-block" }}>
                 {sent}
               </span>
-              <span style={{ color: "#A3A19A" }}>
+              <span style={{ color: "#8C8982" }}>
                 {" / "}
                 <span key={total} className="tick" style={{ display: "inline-block" }}>
                   {total}

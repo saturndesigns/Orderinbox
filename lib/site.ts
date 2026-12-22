@@ -14,7 +14,7 @@ const TEXT: Record<Lang, { title: string; description: string }> = {
   el: {
     title: "Order Inbox · Κάθε παραγγελία βρίσκει τον δρόμο της",
     description:
-      "Οι παραγγελίες από Viber, WhatsApp, SMS, email, τηλέφωνο και φωτογραφίες γίνονται πρόχειρες παραγγελίες πώλησης στο SoftOne. Η ομάδα σας εγκρίνει. Το Order Inbox κάνει την πληκτρολόγηση.",
+      "Οι παραγγελίες που λαμβάνετε μέσω Viber, WhatsApp, SMS, email, τηλεφώνου και φωτογραφιών μετατρέπονται σε προσχέδια παραγγελιών πώλησης στο SoftOne. Η ομάδα σας εγκρίνει. Το Order Inbox αναλαμβάνει την καταχώριση.",
   },
 };
 

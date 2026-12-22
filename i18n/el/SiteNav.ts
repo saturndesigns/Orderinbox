@@ -8,7 +8,7 @@ const el: Dict = {
   "SoftOne and Pylon": "SoftOne και Pylon",
   Questions: "Ερωτήσεις",
   "Log in": "Σύνδεση",
-  "Book a demo": "Κλείστε demo",
+  "Book a demo": "Ζητήστε demo",
 };
 
 export default el;

@@ -43,7 +43,7 @@ export default function Questions({ lang }: { lang: Lang }) {
             className="hide-sm"
             src="/img/owl.webp"
             alt={t("Marble owl of Athena")}
-            style={{ display: "block", width: "300px", margin: "auto 0 -121px -88px", paddingTop: "8px" }}
+            style={{ display: "block", width: "400px", margin: "auto 0 -129px -117px", paddingTop: "8px" }}
           />
         </div>
         <dl style={{ flex: "2 1 520px", minWidth: "0", margin: "0" }}>

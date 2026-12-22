@@ -638,7 +638,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           width: "16px",
                           height: "16px",
                           borderRadius: "50%",
-                          background: "#10B981",
+                          background: "#0B9B6F",
                           display: "inline-flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -664,7 +664,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     <span
                       aria-hidden="true"
                       className="conn"
-                      style={{ flex: "1 1 12px", height: "1px", background: "#10B981" }}
+                      style={{ flex: "1 1 12px", height: "1px", background: "#0B9B6F" }}
                     ></span>
                     <span
                       style={{
@@ -681,7 +681,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           width: "16px",
                           height: "16px",
                           borderRadius: "50%",
-                          background: "#10B981",
+                          background: "#0B9B6F",
                           display: "inline-flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -707,7 +707,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     <span
                       aria-hidden="true"
                       className="conn"
-                      style={{ flex: "1 1 12px", height: "1px", background: "#10B981" }}
+                      style={{ flex: "1 1 12px", height: "1px", background: "#0B9B6F" }}
                     ></span>
                     <span
                       style={{
@@ -1093,7 +1093,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               width: "18px",
                               height: "18px",
                               borderRadius: "50%",
-                              background: "#10B981",
+                              background: "#0B9B6F",
                               display: "inline-flex",
                               alignItems: "center",
                               justifyContent: "center",
@@ -1161,7 +1161,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               width: "18px",
                               height: "18px",
                               borderRadius: "50%",
-                              background: "#10B981",
+                              background: "#0B9B6F",
                               display: "inline-flex",
                               alignItems: "center",
                               justifyContent: "center",
@@ -3568,7 +3568,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           width: "16px",
                           height: "16px",
                           borderRadius: "50%",
-                          background: "#10B981",
+                          background: "#0B9B6F",
                           display: "inline-flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -3594,7 +3594,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     <span
                       aria-hidden="true"
                       className="conn"
-                      style={{ flex: "1 1 12px", height: "1px", background: "#10B981" }}
+                      style={{ flex: "1 1 12px", height: "1px", background: "#0B9B6F" }}
                     ></span>
                     <span
                       style={{
@@ -3611,7 +3611,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           width: "16px",
                           height: "16px",
                           borderRadius: "50%",
-                          background: "#10B981",
+                          background: "#0B9B6F",
                           display: "inline-flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -3637,7 +3637,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     <span
                       aria-hidden="true"
                       className="conn"
-                      style={{ flex: "1 1 12px", height: "1px", background: "#10B981" }}
+                      style={{ flex: "1 1 12px", height: "1px", background: "#0B9B6F" }}
                     ></span>
                     <span
                       style={{
@@ -3654,7 +3654,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           width: "16px",
                           height: "16px",
                           borderRadius: "50%",
-                          background: "#10B981",
+                          background: "#0B9B6F",
                           display: "inline-flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -3680,7 +3680,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     <span
                       aria-hidden="true"
                       className="conn"
-                      style={{ flex: "1 1 12px", height: "1px", background: "#10B981" }}
+                      style={{ flex: "1 1 12px", height: "1px", background: "#0B9B6F" }}
                     ></span>
                     <span
                       style={{
@@ -3697,7 +3697,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           width: "16px",
                           height: "16px",
                           borderRadius: "50%",
-                          background: "#10B981",
+                          background: "#0B9B6F",
                           display: "inline-flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -3738,7 +3738,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                         width: "20px",
                         height: "20px",
                         borderRadius: "50%",
-                        background: "#10B981",
+                        background: "#0B9B6F",
                         display: "inline-flex",
                         alignItems: "center",
                         justifyContent: "center",

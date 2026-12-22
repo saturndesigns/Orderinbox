@@ -28,28 +28,12 @@ export default function Closing({ lang }: { lang: Lang }) {
             flexWrap: "wrap",
             alignItems: "flex-end",
             justifyContent: "space-between",
-            gap: "32px 64px",
+            gap: "32px 48px",
           }}
         >
-          <img
-            width={1024}
-            height={1024}
-            loading="lazy"
-            decoding="async"
-            className="bob hide-sm"
-            src="/img/sandal.webp"
-            alt=""
-            style={{
-              position: "absolute",
-              right: "0",
-              top: "-128px",
-              width: "200px",
-              transformOrigin: "center",
-            }}
-          />
           <div
             style={{
-              flex: "2 1 520px",
+              flex: "7 1 476px",
               minWidth: "0",
               display: "flex",
               flexDirection: "column",
@@ -64,7 +48,7 @@ export default function Closing({ lang }: { lang: Lang }) {
                 margin: "0",
                 fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
                 fontWeight: "400",
-                fontSize: "clamp(38px, 4.6vw, 68px)",
+                fontSize: "clamp(38px, 4.6vw, 65px)",
                 lineHeight: "1.04",
                 letterSpacing: "-0.02em",
               }}
@@ -74,13 +58,24 @@ export default function Closing({ lang }: { lang: Lang }) {
           </div>
           <div
             style={{
-              flex: "1 1 300px",
+              position: "relative",
+              flex: "1 1 344px",
               minWidth: "0",
               display: "flex",
               flexDirection: "column",
               gap: "20px",
             }}
           >
+            {/* The sandal stands on the copy: it is tied to this column, so a longer paragraph lifts it instead of running under it. */}
+            <img
+              width={1024}
+              height={1024}
+              loading="lazy"
+              decoding="async"
+              className="bob hide-sm sandal"
+              src="/img/sandal.webp"
+              alt=""
+            />
             <p style={{ margin: "0", fontSize: "17px", color: "#C9C5B9" }}>
               {t("Send us a day of your real orders. We will show you how they look as drafts in SoftOne.")}
             </p>
