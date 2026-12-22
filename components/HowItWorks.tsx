@@ -375,6 +375,7 @@ export default function HowItWorks() {
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
                 <span style={{ color: "#5B584F" }}>/ Order</span>
                 <span
+                  className="hide-sm"
                   style={{
                     marginLeft: "auto",
                     width: "180px",
@@ -393,6 +394,7 @@ export default function HowItWorks() {
                   Search orders
                 </span>
                 <span
+                  className="av"
                   style={{
                     width: "28px",
                     height: "28px",
@@ -653,6 +655,7 @@ export default function HowItWorks() {
                     </span>
                     <span
                       aria-hidden="true"
+                      className="conn"
                       style={{ flex: "1 1 12px", height: "1px", background: "#10B981" }}
                     ></span>
                     <span
@@ -695,6 +698,7 @@ export default function HowItWorks() {
                     </span>
                     <span
                       aria-hidden="true"
+                      className="conn"
                       style={{ flex: "1 1 12px", height: "1px", background: "#10B981" }}
                     ></span>
                     <span
@@ -722,6 +726,7 @@ export default function HowItWorks() {
                     </span>
                     <span
                       aria-hidden="true"
+                      className="conn"
                       style={{ flex: "1 1 12px", height: "1px", background: "#E4E4E7" }}
                     ></span>
                     <span
@@ -1395,6 +1400,7 @@ export default function HowItWorks() {
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
                 <span style={{ color: "#5B584F" }}>/ Match product</span>
                 <span
+                  className="hide-sm"
                   style={{
                     marginLeft: "auto",
                     width: "180px",
@@ -1413,6 +1419,7 @@ export default function HowItWorks() {
                   Search orders
                 </span>
                 <span
+                  className="av"
                   style={{
                     width: "28px",
                     height: "28px",
@@ -1630,6 +1637,7 @@ export default function HowItWorks() {
                               Product
                             </th>
                             <th
+                              className="hide-sm"
                               style={{
                                 padding: "8px 10px",
                                 textAlign: "left",
@@ -1656,6 +1664,7 @@ export default function HowItWorks() {
                               Unit
                             </th>
                             <th
+                              className="hide-sm"
                               style={{
                                 padding: "8px 10px",
                                 textAlign: "left",
@@ -1713,6 +1722,7 @@ export default function HowItWorks() {
                               <span style={{ fontWeight: "600", whiteSpace: "nowrap" }}>Olive oil 5 L</span>
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -1740,6 +1750,7 @@ export default function HowItWorks() {
                               piece
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -1758,6 +1769,7 @@ export default function HowItWorks() {
                               <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
                                 <span
                                   aria-hidden="true"
+                                  className="mbar"
                                   style={{
                                     width: "70px",
                                     height: "6px",
@@ -1816,6 +1828,7 @@ export default function HowItWorks() {
                               <span style={{ fontWeight: "500", whiteSpace: "nowrap" }}>Olive oil 1 L</span>
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -1843,6 +1856,7 @@ export default function HowItWorks() {
                               case of 12
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -1861,6 +1875,7 @@ export default function HowItWorks() {
                               <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
                                 <span
                                   aria-hidden="true"
+                                  className="mbar"
                                   style={{
                                     width: "70px",
                                     height: "6px",
@@ -1921,6 +1936,7 @@ export default function HowItWorks() {
                               </span>
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -1948,6 +1964,7 @@ export default function HowItWorks() {
                               piece
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -1966,6 +1983,7 @@ export default function HowItWorks() {
                               <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
                                 <span
                                   aria-hidden="true"
+                                  className="mbar"
                                   style={{
                                     width: "70px",
                                     height: "6px",
@@ -2191,6 +2209,7 @@ export default function HowItWorks() {
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
                 <span style={{ color: "#5B584F" }}>/ Queue</span>
                 <span
+                  className="hide-sm"
                   style={{
                     marginLeft: "auto",
                     width: "180px",
@@ -2209,6 +2228,7 @@ export default function HowItWorks() {
                   Search orders
                 </span>
                 <span
+                  className="av"
                   style={{
                     width: "28px",
                     height: "28px",
@@ -2476,6 +2496,7 @@ export default function HowItWorks() {
                               Why it stopped
                             </th>
                             <th
+                              className="hide-sm"
                               style={{
                                 padding: "8px 10px",
                                 textAlign: "left",
@@ -2489,6 +2510,7 @@ export default function HowItWorks() {
                               Line
                             </th>
                             <th
+                              className="hide-sm"
                               style={{
                                 padding: "8px 10px",
                                 textAlign: "left",
@@ -2580,6 +2602,7 @@ export default function HowItWorks() {
                               </span>
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -2590,6 +2613,7 @@ export default function HowItWorks() {
                               <span style={{ color: "#5B584F" }}>· usually 2 to 4</span>
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -2714,6 +2738,7 @@ export default function HowItWorks() {
                               </span>
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -2723,6 +2748,7 @@ export default function HowItWorks() {
                               3 pcs “the big oil”
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -2831,6 +2857,7 @@ export default function HowItWorks() {
                               </span>
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -2840,6 +2867,7 @@ export default function HowItWorks() {
                               4 lines
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -2947,6 +2975,7 @@ export default function HowItWorks() {
                               </span>
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -2956,6 +2985,7 @@ export default function HowItWorks() {
                               “x-tra virgin 5”
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -3063,6 +3093,7 @@ export default function HowItWorks() {
                               </span>
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -3072,6 +3103,7 @@ export default function HowItWorks() {
                               Graviera 1 kg
                             </td>
                             <td
+                              className="hide-sm"
                               style={{
                                 padding: "9px 10px",
                                 borderTop: "1px solid #ECECEE",
@@ -3237,6 +3269,7 @@ export default function HowItWorks() {
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
                 <span style={{ color: "#5B584F" }}>/ Order</span>
                 <span
+                  className="hide-sm"
                   style={{
                     marginLeft: "auto",
                     width: "180px",
@@ -3255,6 +3288,7 @@ export default function HowItWorks() {
                   Search orders
                 </span>
                 <span
+                  className="av"
                   style={{
                     width: "28px",
                     height: "28px",
@@ -3515,6 +3549,7 @@ export default function HowItWorks() {
                     </span>
                     <span
                       aria-hidden="true"
+                      className="conn"
                       style={{ flex: "1 1 12px", height: "1px", background: "#10B981" }}
                     ></span>
                     <span
@@ -3557,6 +3592,7 @@ export default function HowItWorks() {
                     </span>
                     <span
                       aria-hidden="true"
+                      className="conn"
                       style={{ flex: "1 1 12px", height: "1px", background: "#10B981" }}
                     ></span>
                     <span
@@ -3599,6 +3635,7 @@ export default function HowItWorks() {
                     </span>
                     <span
                       aria-hidden="true"
+                      className="conn"
                       style={{ flex: "1 1 12px", height: "1px", background: "#10B981" }}
                     ></span>
                     <span
@@ -3644,7 +3681,8 @@ export default function HowItWorks() {
                     style={{
                       display: "flex",
                       alignItems: "center",
-                      gap: "10px",
+                      flexWrap: "wrap",
+                      gap: "6px 10px",
                       borderRadius: "10px",
                       background: "#ECFDF3",
                       padding: "10px 12px",

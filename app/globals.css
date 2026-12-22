@@ -453,7 +453,7 @@ a:hover {
   }
   .panels {
     min-height: 0 !important;
-    height: 620px;
+    height: 830px;
   }
   .tcap {
     width: 100% !important;
@@ -464,11 +464,34 @@ a:hover {
   }
   .win {
     left: 12px !important;
-    right: auto !important;
-    width: 560px !important;
+    right: 12px !important;
+    width: auto !important;
     min-width: 0 !important;
     top: 128px !important;
-    border-radius: 16px 0 0 0 !important;
+    bottom: auto !important;
+    border-radius: 16px !important;
+  }
+  .win .av {
+    margin-left: auto;
+  }
+  .win .conn {
+    display: none !important;
+  }
+  .win th,
+  .win td {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .win table {
+    font-size: 12px !important;
+  }
+  .win .mbar {
+    width: 28px !important;
+  }
+  .win :has(> .conn) {
+    justify-content: space-between;
+    gap: 6px !important;
+    font-size: 12px;
   }
 }
 
