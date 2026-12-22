@@ -636,16 +636,11 @@ section[id] {
   gap: 9px;
   white-space: nowrap;
 }
-/* The logo is full size over the hero and a step smaller once the page has scrolled. */
+/* The logo is full size over the hero and a step smaller once the page has scrolled.
+   It is scaled in place, so the links beside it never move. */
 .sitenav .brand {
-  transition:
-    font-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-    gap 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.sitenav .mark {
-  transition:
-    width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* Narrow phones: the logo starts a little smaller so "Log in" stays on screen. */
 @media (max-width: 379px) {
@@ -675,13 +670,10 @@ section[id] {
     height: 17px;
   }
 }
-.sitenav[data-scrolled] .brand {
-  font-size: 19px;
-  gap: 7px;
-}
-.sitenav[data-scrolled] .mark {
-  width: 17px;
-  height: 17px;
+@media (min-width: 380px) {
+  .sitenav[data-scrolled] .brand {
+    transform: scale(0.8);
+  }
 }
 .sitenav .links {
   display: flex;
@@ -808,9 +800,6 @@ section[id] {
     box-shadow:
       0 0 0 1px #16150f14,
       0 6px 20px #16150f1f;
-  }
-  .sitenav[data-scrolled] .links {
-    gap: 24px;
   }
   .sitenav[data-scrolled] .btn.login {
     color: #16150f;
