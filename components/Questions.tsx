@@ -105,8 +105,8 @@ export default function Questions() {
               How accurate is it?
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              We measure it on your own orders during the pilot, line by line, before you rely on it.
-              [ACCURACY FIGURE ONCE MEASURED]
+              Every order shows what it understood beside the original message, and lines it is unsure of are
+              marked, so a wrong line is easy to catch before you approve.
             </dd>
           </div>
           <div
@@ -175,7 +175,7 @@ export default function Questions() {
               How long does setup take?
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              [SETUP TIME]. We connect SoftOne, load your catalogue and switch on one channel at a time.
+              We connect SoftOne, load your catalogue and switch on one channel at a time.
             </dd>
           </div>
         </dl>

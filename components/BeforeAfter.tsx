@@ -543,7 +543,7 @@ export default function BeforeAfter() {
           }}
         >
           <div className="lab" style={{ color: "#fff" }}>
-            // 07:05 · after
+            // After
           </div>
           <div
             style={{
@@ -552,7 +552,7 @@ export default function BeforeAfter() {
               lineHeight: "1.1",
             }}
           >
-            One queue. Five lines to check.
+            One queue. Only the odd ones to check.
           </div>
         </div>
         <div className="bw" style={{ position: "absolute", inset: "0", background: "#1B2433" }}>
@@ -1257,7 +1257,7 @@ export default function BeforeAfter() {
             }}
           >
             <div className="lab" style={{ color: "#fff" }}>
-              // 07:00 · before
+              // Before
             </div>
             <div
               style={{
@@ -1266,7 +1266,7 @@ export default function BeforeAfter() {
                 lineHeight: "1.1",
               }}
             >
-              24 orders, five apps, one tired desk.
+              Orders in every app, and one tired desk.
             </div>
           </div>
         </div>

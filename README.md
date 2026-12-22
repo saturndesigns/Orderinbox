@@ -13,7 +13,7 @@ npm run build    # production build
 ## Where things are
 
 - `app/page.tsx` lists the sections in order. Reorder or remove one there.
-- `components/` has one file per section: Hero, Problem, BeforeAfter, HowItWorks, Outcomes, Numbers, Quote, Erp, Questions, Closing.
+- `components/` has one file per section: Hero, Problem, BeforeAfter, HowItWorks, Outcomes, Numbers, Erp, Questions, Closing.
 - `components/SiteNav.tsx` is the menu and `components/StickyCta.tsx` is the phone-only "Book a demo" button pinned to the foot of the screen. Both follow the way the Hellocard site does it.
 - `app/globals.css` holds the shared classes and all the motion (tabs, the before/after sweep, the flying channel icons). Motion is switched off for visitors who ask for reduced motion.
 - `app/layout.tsx` loads the fonts and sets the page title and description.
@@ -25,7 +25,7 @@ Noto Serif Display for headlines, Inter for body text and the product screens, J
 
 ## Before this goes live
 
-- Text in [SQUARE BRACKETS] is a placeholder: the customer quote, accuracy figure, setup time, other ERPs and price.
+- Text in [SQUARE BRACKETS] is a placeholder: only the other ERPs line in the questions is left.
 - Viber and WhatsApp are shown as plain coloured chips. Put the official logo files in `public/brand/` as `viber.svg` and `whatsapp.svg` (`.png` or `.webp` also work) and rebuild: every Viber and WhatsApp mark on the page switches to them (`components/ChannelMark.tsx`).
 - The SoftOne and Pylon tiles show the names in plain type. Swap in the official logo files in `components/Erp.tsx`.
 - The page says Pylon is supported. Remove it if that is not true yet.

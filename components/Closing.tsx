@@ -77,7 +77,7 @@ export default function Closing() {
               Send us a day of your real orders. We will show you how they look as drafts in SoftOne.
             </p>
             <div className="lab" style={{ color: "#C9C5B9" }}>
-              [YOUR PRICE] per month · [TRIAL OR PILOT TERMS]
+              Ask about pricing when you book a demo
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
               <a id="cta-close" className="btn w" href="#">
