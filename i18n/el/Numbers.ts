@@ -3,13 +3,13 @@ import type { Dict } from "@/lib/i18n";
 // Greek for components/Numbers.tsx, keyed by the English text.
 const el: Dict = {
   "// Order Inbox in numbers": "// Το Order Inbox σε αριθμούς",
-  "A small set of numbers, because the idea is simple.": "Λίγοι αριθμοί, γιατί η ιδέα είναι απλή.",
+  "A small set of numbers, because the idea is simple.": "Μία απλή λύση σε ένα σύγχρονο πρόβλημα.",
   Channels: "Κανάλια",
   "Viber, WhatsApp, SMS, email, phone and photo.": "Viber, WhatsApp, SMS, email, τηλέφωνο και φωτογραφία.",
   Inbox: "Εισερχόμενα",
-  "One queue for the whole desk.": "Μία ουρά για όλη την ομάδα.",
+  "One queue for the whole desk.": "Μία λίστα για όλη την ομάδα.",
   "Sent unapproved": "Αποστολές χωρίς έγκριση",
-  "A person signs off every order.": "Κάθε παραγγελία εγκρίνεται από άνθρωπο.",
+  "A person signs off every order.": "Κάθε παραγγελία εγκρίνεται από ανθρώπινο χέρι.",
   "Ionic column carrying three marble crates of tomatoes, lemons and oil bottles":
     "Ιωνικός κίονας με τρία μαρμάρινα τελάρα: ντομάτες, λεμόνια και μπουκάλια λάδι",
   Phone: "Τηλέφωνο",

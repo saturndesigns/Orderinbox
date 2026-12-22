@@ -5,7 +5,7 @@ const el: Dict = {
   "// How it works": "// Πώς λειτουργεί",
   "Read, matched, checked, posted.": "Κατανόηση, αντιστοίχιση, έλεγχος, καταχώριση.",
   "Hermes was the god of messengers and of trade. Order Inbox does his job for your order desk, in four steps.":
-    "Ο Ερμής ήταν ο θεός των αγγελιαφόρων και του εμπορίου. Το Order Inbox αναλαμβάνει τον ρόλο του για την παραγγελιοληψία σας, σε τέσσερα βήματα.",
+    "Ο Ερμής ήταν ο θεός των αγγελιαφόρων και του εμπορίου. Το Order Inbox παρομοίως αναλαμβάνει τον ρόλο του για τη λήψη παραγγελιών, σε τέσσερα απλά βήματα.",
   Understands: "Κατανόηση",
   Matches: "Αντιστοίχιση",
   Checks: "Έλεγχος",
@@ -17,21 +17,21 @@ const el: Dict = {
   "Order Inbox handles": "Το Order Inbox αναλαμβάνει",
   "You decide": "Εσείς αποφασίζετε",
   "Voice notes, photos and handwriting, split into order lines.":
-    "Ηχητικά μηνύματα, φωτογραφίες και χειρόγραφα μετατρέπονται σε γραμμές παραγγελίας.",
-  "Nothing yet. The original stays beside it.": "Τίποτα ακόμη. Το αρχικό μήνυμα παραμένει διαθέσιμο.",
+    "Ηχητικά μηνύματα, φωτογραφίες και χειρόγραφα μετατρέπονται σε παραγγελίες.",
+  "Nothing yet. The original stays beside it.": "Το αρχικό μήνυμα παραμένει διαθέσιμο.",
   "Finds the product and unit each customer means.":
     "Εντοπίζει το είδος και τη μονάδα μέτρησης που εννοεί κάθε πελάτης.",
   "The product, when it isn’t sure. It remembers.":
-    "Το είδος, όταν υπάρχει αμφιβολία. Η επιλογή σας απομνημονεύεται.",
+    "Το είδος, όταν υπάρχει αμφιβολία. Το σύστημα θυμάται την επιλογή σας.",
   "Flags odd quantities, unknown products and missed delivery days.":
-    "Επισημαίνει ασυνήθιστες ποσότητες, άγνωστα είδη και ελλείπουσες ημέρες παράδοσης.",
+    "Επισημαίνει ασυνήθιστες ποσότητες, άγνωστα είδη και ημέρες παράδοσης που λείπουν.",
   "Change it, keep it or send it back.": "Τροποποίηση, διατήρηση ή επιστροφή της γραμμής.",
   "Creates the draft in SoftOne and replies to the customer.":
     "Δημιουργεί το προσχέδιο στο SoftOne και αποστέλλει επιβεβαίωση στον πελάτη.",
   "When to approve. Nothing goes before that.": "Τον χρόνο της έγκρισης. Τίποτα δεν αποστέλλεται νωρίτερα.",
   "/ Order": "/ Παραγγελία",
   "/ Match product": "/ Αντιστοίχιση",
-  "/ Queue": "/ Ουρά",
+  "/ Queue": "/ Λίστα",
   "Search orders": "Αναζήτηση παραγγελιών",
   "Platanos Taverna": "Ο Πλάτανος",
   "Café Aigli": "Καφέ Αίγλη",
@@ -78,11 +78,10 @@ const el: Dict = {
   "ordered once": "σε 1 παραγγελία",
   "Olive oil 1 L": "Ελαιόλαδο 1 L",
   "Sunflower oil 5 L": "Ηλιέλαιο 5 L",
-  "Remember “the big oil” for this customer":
-    "Απομνημόνευση του «το μεγάλο λάδι» για τον συγκεκριμένο πελάτη",
+  "Remember “the big oil” for this customer": "Να θυμάται «το μεγάλο λάδι» για αυτόν τον πελάτη",
   Cancel: "Άκυρο",
   "Use Olive oil 5 L": "Επιλογή: Ελαιόλαδο 5 L",
-  "Order queue": "Ουρά παραγγελιών",
+  "Order queue": "Λίστα παραγγελιών",
   All: "Όλες",
   "Needs review [filter]": "Έλεγχος",
   "Ready [filter]": "Έτοιμες",

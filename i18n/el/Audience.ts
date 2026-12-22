@@ -15,18 +15,18 @@ const el: Dict = {
   Lemons: "Λεμόνια",
   Lettuce: "Μαρούλια",
   "Crates, kilos and pieces in one message, each in the unit you sell.":
-    "Τελάρα, κιλά και τεμάχια στο ίδιο μήνυμα, το καθένα στη δική σας μονάδα πώλησης.",
+    "Τελάρα, κιλά και τεμάχια στο ίδιο μήνυμα, το καθένα στη δική του στήλη.",
   "Dairy and deli": "Γαλακτοκομικά και αλλαντικά",
   "the usual feta, twice": "τη γνωστή φέτα, επί δύο",
   "Feta PDO 2 kg": "Φέτα ΠΟΠ 2 kg",
   "“The usual” becomes the pack that customer always takes.":
-    "Το «τη γνωστή» αντιστοιχίζεται στη συσκευασία που προτιμά ο πελάτης.",
+    "Το «τη γνωστή» αντιστοιχίζεται στη συσκευασία που προτιμά συνήθως ο πελάτης.",
   "Meat and fish": "Κρέατα και ψάρια",
   "Voice note": "Ηχητικό",
   "about five kilos of sea bream for tomorrow": "κάπου πέντε κιλά τσιπούρα για αύριο",
   "Sea bream": "Τσιπούρα",
   "“About five kilos” is held for your desk to confirm.":
-    "Το «κάπου πέντε κιλά» αναμένει επιβεβαίωση από την ομάδα σας.",
+    "Το «κάπου πέντε κιλά» περιμένει επιβεβαίωση από την ομάδα σας.",
   Drinks: "Ποτά",
   "Text message": "SMS",
   "3 cases still water, 6 bottles ouzo": "3 κιβώτια νερό, 6 μπουκάλια ούζο",

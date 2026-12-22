@@ -3,10 +3,10 @@ import type { Dict } from "@/lib/i18n";
 // Greek for components/BeforeAfter.tsx, keyed by the English text.
 const el: Dict = {
   "// The morning": "// Το πρωί",
-  "Start the day with one queue.": "Ξεκινήστε την ημέρα με μία ενιαία ουρά.",
+  "Start the day with one queue.": "Ξεκινήστε την ημέρα με μία έτοιμη λίστα.",
   "Everything that came in overnight is already read, sorted by delivery cut-off and waiting for a look.":
-    "Όσα ελήφθησαν κατά τη διάρκεια της νύχτας έχουν ήδη αναγνωστεί, ταξινομηθεί κατά ώρα παράδοσης και αναμένουν τον έλεγχό σας.",
-  "Order queue": "Ουρά παραγγελιών",
+    "Όσα ελήφθησαν κατά τη διάρκεια της νύχτας έχουν ήδη ταξινομηθεί και αναμένουν τον έλεγχό σας.",
+  "Order queue": "Λίστα παραγγελιών",
   "sorted by delivery cut-off": "κατά ώρα παράδοσης",
   "Platanos Taverna": "Ο Πλάτανος",
   "3 lines · Wed 07:00": "3 γραμμές · Τετ 07:00",
@@ -24,7 +24,7 @@ const el: Dict = {
   "18 sent · 5 to check · 1 ready": "18 απεσταλμένες · 5 προς έλεγχο · 1 έτοιμη",
   "With Order Inbox": "Με το Order Inbox",
   "// After": "// Μετά",
-  "One queue. Only the odd ones to check.": "Μία ουρά. Έλεγχο απαιτούν μόνο οι εξαιρέσεις.",
+  "One queue. Only the odd ones to check.": "Μία τρέχουσα λίστα. Έλεγχος γίνεται μόνο στις εξαιρέσεις.",
   "2 cs feta, the usual oil, tomatoes if good": "2 κιβ φέτα, το λάδι το γνωστό, ντομάτες αν είναι καλές",
   "Missed call": "Αναπάντητη κλήση",
   "Café Aigli · no voicemail": "Καφέ Αίγλη · χωρίς μήνυμα",
