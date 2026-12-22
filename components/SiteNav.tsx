@@ -20,7 +20,14 @@ export default function SiteNav({ lang }: { lang: Lang }) {
   useBeforePaint(() => {
     const nav = document.querySelector<HTMLElement>(".sitenav");
     if (!nav) return;
-    const update = () => nav.toggleAttribute("data-scrolled", window.scrollY > 24);
+    // Older iPhones colour the bar above the page from the theme colour: the hero painting's edge at the top
+    // of the page, the page's own colour once the menu has turned into a light bar.
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const update = () => {
+      const scrolled = window.scrollY > 24;
+      nav.toggleAttribute("data-scrolled", scrolled);
+      theme?.setAttribute("content", scrolled ? "#f5f3ee" : "#25272e");
+    };
     // Arriving part-way down the page should show the floating bar at once, without animating into place.
     nav.setAttribute("data-settling", "");
     update();

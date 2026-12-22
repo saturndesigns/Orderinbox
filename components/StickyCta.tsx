@@ -32,7 +32,8 @@ export default function StickyCta({
     return () => io.disconnect();
   }, [watch]);
   return (
-    // No colour on the fixed box itself: iPhone Safari tints its bottom bar with it.
+    // iPhone Safari tints the strip behind its address bar with the background colour of anything pinned here,
+    // the button included. The button's black is therefore painted as an image (see .stickycta in globals.css).
     <div className="stickycta m-only" data-show={show ? "" : undefined}>
       <a className="btn k" aria-hidden={!show} tabIndex={show ? 0 : -1} href={href}>
         {label}

@@ -773,6 +773,15 @@ section[id] {
     min-height: 52px;
     box-shadow: 0 12px 30px #16150f40;
   }
+  /* iPhone Safari (iOS 26) tints the strip behind its address bar with the background colour of whatever is
+     pinned to the foot of the screen. So the pinned button's background colour is the page's colour, and its
+     black fill is painted over it as an image, which Safari does not read. */
+  .stickycta .btn.k,
+  .stickycta .btn.k:hover {
+    background-color: #f5f3ee;
+    background-image: linear-gradient(#16150f, #16150f);
+    color: #f5f3ee;
+  }
   .stickycta[data-show] {
     transform: none;
     opacity: 1;
