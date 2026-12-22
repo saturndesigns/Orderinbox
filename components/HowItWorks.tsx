@@ -284,6 +284,19 @@ export default function HowItWorks() {
                 display: "block",
               }}
             />
+            <div
+              aria-hidden="true"
+              className="hide-sm"
+              style={{
+                position: "absolute",
+                left: "0",
+                right: "0",
+                top: "0",
+                bottom: "0",
+                background:
+                  "linear-gradient(180deg, #14130fd9 0, #14130f8c 124px, #14130f38 270px, #14130f38 100%)",
+              }}
+            ></div>
             <img
               className="hide-sm"
               src="/img/hand.webp"
@@ -307,8 +320,7 @@ export default function HowItWorks() {
                 zIndex: 3,
                 width: "calc(100% - min(66%, 860px) - clamp(12px, 3.5%, 44px))",
                 boxSizing: "border-box",
-                padding: "26px 28px 90px 28px",
-                background: "linear-gradient(180deg, #14130fd9, #14130f00)",
+                padding: "26px 28px 0 28px",
                 color: "#fff",
                 display: "flex",
                 flexDirection: "column",
@@ -1281,6 +1293,19 @@ export default function HowItWorks() {
                 display: "block",
               }}
             />
+            <div
+              aria-hidden="true"
+              className="hide-sm"
+              style={{
+                position: "absolute",
+                left: "0",
+                right: "0",
+                top: "0",
+                bottom: "0",
+                background:
+                  "linear-gradient(180deg, #14130fd9 0, #14130f8c 124px, #14130f38 270px, #14130f38 100%)",
+              }}
+            ></div>
             <img
               className="hide-sm"
               src="/img/demeter.webp"
@@ -1315,8 +1340,7 @@ export default function HowItWorks() {
                 zIndex: 3,
                 width: "calc(100% - min(66%, 860px) - clamp(12px, 3.5%, 44px))",
                 boxSizing: "border-box",
-                padding: "26px 28px 90px 28px",
-                background: "linear-gradient(180deg, #14130fd9, #14130f00)",
+                padding: "26px 28px 0 28px",
                 color: "#fff",
                 display: "flex",
                 flexDirection: "column",
@@ -2065,6 +2089,19 @@ export default function HowItWorks() {
                 display: "block",
               }}
             />
+            <div
+              aria-hidden="true"
+              className="hide-sm"
+              style={{
+                position: "absolute",
+                left: "0",
+                right: "0",
+                top: "0",
+                bottom: "0",
+                background:
+                  "linear-gradient(180deg, #14130fd9 0, #14130f8c 124px, #14130f38 270px, #14130f38 100%)",
+              }}
+            ></div>
             <img
               className="hide-sm"
               src="/img/owl.webp"
@@ -2099,8 +2136,7 @@ export default function HowItWorks() {
                 zIndex: 3,
                 width: "calc(100% - min(66%, 860px) - clamp(12px, 3.5%, 44px))",
                 boxSizing: "border-box",
-                padding: "26px 28px 90px 28px",
-                background: "linear-gradient(180deg, #14130fd9, #14130f00)",
+                padding: "26px 28px 0 28px",
                 color: "#fff",
                 display: "flex",
                 flexDirection: "column",
@@ -3099,6 +3135,19 @@ export default function HowItWorks() {
                 display: "block",
               }}
             />
+            <div
+              aria-hidden="true"
+              className="hide-sm"
+              style={{
+                position: "absolute",
+                left: "0",
+                right: "0",
+                top: "0",
+                bottom: "0",
+                background:
+                  "linear-gradient(180deg, #14130fd9 0, #14130f8c 124px, #14130f38 270px, #14130f38 100%)",
+              }}
+            ></div>
             <img
               className="hide-sm"
               src="/img/column.webp"
@@ -3133,8 +3182,7 @@ export default function HowItWorks() {
                 zIndex: 3,
                 width: "calc(100% - min(66%, 860px) - clamp(12px, 3.5%, 44px))",
                 boxSizing: "border-box",
-                padding: "26px 28px 90px 28px",
-                background: "linear-gradient(180deg, #14130fd9, #14130f00)",
+                padding: "26px 28px 0 28px",
                 color: "#fff",
                 display: "flex",
                 flexDirection: "column",
