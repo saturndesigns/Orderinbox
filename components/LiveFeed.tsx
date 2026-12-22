@@ -158,20 +158,20 @@ export default function LiveFeed() {
       // 1. it leaves the phone
       setCourier({ key: n, channel: next.channel });
       // 2. it lands in the queue and is read
-      later(800, () => {
+      later(1000, () => {
         setOrders((list) =>
           [{ ...next, id: n, status: "reading" as Status, fresh: true }, ...list].slice(0, 6),
         );
         setTotal((t) => t + 1);
       });
       // 3. matched, or one line held for a person
-      later(2500, () => setStatus(n, next.check ? "review" : "ready"));
+      later(2700, () => setStatus(n, next.check ? "review" : "ready"));
       // 4. approved on the desk and sent to SoftOne
-      later(next.check ? 4700 : 4200, () => {
+      later(next.check ? 4900 : 4400, () => {
         setStatus(n, "sent");
         setSent((s) => s + 1);
       });
-      later(6000, () => arrive(n + 1));
+      later(6200, () => arrive(n + 1));
     }
 
     later(1400, () => arrive(0));
@@ -184,8 +184,11 @@ export default function LiveFeed() {
   return (
     <>
       {courier && (
-        <span key={courier.key} className="courier float" aria-hidden="true">
-          <Chip channel={courier.channel} size={42} />
+        <span key={courier.key} aria-hidden="true">
+          <span className="ping-phone"></span>
+          <span className="courier float">
+            <Chip channel={courier.channel} size={42} />
+          </span>
         </span>
       )}
       <div

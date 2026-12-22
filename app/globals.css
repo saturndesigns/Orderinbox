@@ -725,9 +725,6 @@ section[id] {
   .stage3 .card .big {
     font-size: 34px !important;
   }
-  .courier {
-    display: none !important;
-  }
 }
 @keyframes oi-pulse {
   0% {
@@ -853,7 +850,31 @@ section[id] {
     opacity: 1;
   }
 }
-/* the courier: one channel mark flying from Hermes's phone to the top of the queue (wide screens only) */
+/* The courier: for each new order, its channel mark leaves Hermes's phone and flies into the top of the queue.
+   --sx/--sy is the phone, --ex/--ey the first row; both move with the layout. */
+.stage3 {
+  container-type: inline-size;
+  --sx: 4%;
+  --sy: 60%;
+  --ex: calc(100% - 342px);
+  --ey: 277px;
+}
+@media (min-width: 900px) and (max-width: 1239px) {
+  .stage3 {
+    --sx: -1%;
+    --sy: calc(660px - 31cqw);
+    --ex: calc(100% - 296px);
+    --ey: 316px;
+  }
+}
+@media (max-width: 899px) {
+  .stage3 {
+    --sx: max(26%, calc(119% - 365px));
+    --sy: min(52cqw, 205px);
+    --ex: 54px;
+    --ey: 381px;
+  }
+}
 .courier {
   position: absolute;
   z-index: 2;
@@ -861,50 +882,93 @@ section[id] {
   height: 42px;
   margin: -21px 0 0 -21px;
   border-radius: 13px;
-  left: 5%;
-  top: 57%;
+  left: var(--sx);
+  top: var(--sy);
   opacity: 0;
   pointer-events: none;
-  animation: oi-courier 0.95s cubic-bezier(0.5, 0, 0.2, 1) both;
+  animation: oi-courier 1.1s cubic-bezier(0.45, 0, 0.25, 1) both;
 }
 .courier > * {
   display: block;
 }
 @keyframes oi-courier {
   0% {
-    left: 5%;
-    top: 57%;
+    left: var(--sx);
+    top: var(--sy);
     opacity: 0;
-    transform: scale(0.4) rotate(-12deg);
+    transform: scale(0.35) rotate(-14deg);
   }
-  18% {
+  16% {
     opacity: 1;
-    transform: scale(1) rotate(-8deg);
+    transform: scale(1.06) rotate(-8deg);
   }
-  80% {
+  55% {
+    left: calc((var(--sx) + var(--ex)) / 2);
+    top: calc((var(--sy) + var(--ey)) / 2 - 44px);
+    opacity: 1;
+    transform: scale(1) rotate(4deg);
+  }
+  86% {
     opacity: 1;
   }
   100% {
-    left: calc(100% - 342px);
-    top: 277px;
+    left: var(--ex);
+    top: var(--ey);
     opacity: 0;
     transform: scale(0.76) rotate(0deg);
   }
 }
-@media (max-width: 1239px) {
-  .courier {
-    display: none !important;
+/* a ring on the phone as the message leaves */
+.ping-phone {
+  position: absolute;
+  z-index: 1;
+  left: var(--sx);
+  top: var(--sy);
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #ffffffe6;
+  opacity: 0;
+  pointer-events: none;
+  animation: oi-ping-phone 0.9s ease-out both;
+}
+@keyframes oi-ping-phone {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.4);
   }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+/* the mark settles into its row */
+@keyframes oi-land {
+  from {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.feed-row.enter > :first-child {
+  animation: oi-land 0.45s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .feed-row.enter,
   .swap,
   .tick,
   .dots i,
-  .courier {
+  .courier,
+  .ping-phone,
+  .feed-row.enter > :first-child {
     animation: none !important;
   }
-  .courier {
+  .courier,
+  .ping-phone {
     display: none !important;
   }
   .feed-bar {
