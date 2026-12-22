@@ -453,7 +453,7 @@ a:hover {
   }
   .panels {
     min-height: 0 !important;
-    height: 870px;
+    height: 984px;
   }
   .tcap {
     width: 100% !important;
@@ -467,7 +467,7 @@ a:hover {
     right: 12px !important;
     width: auto !important;
     min-width: 0 !important;
-    top: 128px !important;
+    top: 244px !important;
     bottom: auto !important;
     border-radius: 16px !important;
   }
@@ -1050,5 +1050,59 @@ section[id] {
 @media (max-width: 379px) {
   .win .mbar {
     display: none !important;
+  }
+}
+
+/* Tabs: what Order Inbox handles and what you decide */
+.hd {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #14130f8c;
+  box-shadow: inset 0 0 0 1px #ffffff24;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.hd-l {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffffb3;
+}
+.hd-t {
+  font-size: 14px;
+  line-height: 1.35;
+  color: #fff;
+}
+.hd + .hd .hd-l {
+  color: #9fc0ff;
+}
+
+/* Who it's for: five cards in a row; a rail to swipe on phones */
+.aud {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 1239px) {
+  .aud {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    margin: 0 -32px !important;
+    padding: 0 32px 10px !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .aud::-webkit-scrollbar {
+    display: none;
+  }
+  .aud-card {
+    flex: 0 0 min(78%, 300px);
+    scroll-snap-align: center;
   }
 }

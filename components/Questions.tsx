@@ -79,10 +79,11 @@ export default function Questions() {
                 lineHeight: "1.2",
               }}
             >
-              Does it send orders on its own?
+              What does my SoftOne need?
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              No. Every order waits for someone on your desk to approve it. Lines it is unsure of are marked.
+              A web account for Order Inbox and SoftOne’s Web Service Connector. If your SoftOne already talks
+              to an e-shop or an app, you most likely have both. Your SoftOne partner can confirm.
             </dd>
           </div>
           <div
@@ -102,34 +103,11 @@ export default function Questions() {
                 lineHeight: "1.2",
               }}
             >
-              How accurate is it?
+              What if it reads a line wrong?
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              Every order shows what it understood beside the original message, and lines it is unsure of are
-              marked, so a wrong line is easy to catch before you approve.
-            </dd>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "6px 32px",
-              padding: "20px 0",
-              borderTop: "1px solid #DBD7CC",
-            }}
-          >
-            <dt
-              style={{
-                flex: "1 1 240px",
-                fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-                fontSize: "22px",
-                lineHeight: "1.2",
-              }}
-            >
-              Does it read Greek, Greeklish and handwriting?
-            </dt>
-            <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              Yes. Typed Greek and Greeklish, voice notes, and photos of handwritten lists.
+              The original message sits beside every order, and lines it is unsure of are marked. Correct one
+              and it remembers for that customer.
             </dd>
           </div>
           <div

@@ -1,5 +1,6 @@
 import ChannelMark from "@/components/ChannelMark";
 /** Four tabs that play by themselves, each with a product screen: understands, matches, checks, posts.
+ * Each caption splits the work in two: what Order Inbox handles and what you decide.
  * In each, a statue stands in the painting beside the screen (hidden on phones). */
 export default function HowItWorks() {
   return (
@@ -330,14 +331,13 @@ export default function HowItWorks() {
               <div className="lab" style={{ color: "#fff" }}>
                 // Understands
               </div>
-              <div
-                style={{
-                  fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-                  fontSize: "clamp(20px, 1.9vw, 27px)",
-                  lineHeight: "1.14",
-                }}
-              >
-                Voice notes, Greeklish and handwriting, read the way your desk would.
+              <div className="hd">
+                <span className="hd-l">Order Inbox handles</span>
+                <span className="hd-t">Voice notes, photos and handwriting, split into order lines.</span>
+              </div>
+              <div className="hd">
+                <span className="hd-l">You decide</span>
+                <span className="hd-t">Nothing yet. The original stays beside it.</span>
               </div>
             </div>
             <div
@@ -1320,7 +1320,7 @@ export default function HowItWorks() {
                 display: "block",
                 left: "5.5%",
                 bottom: "-52px",
-                width: "clamp(300px, 29.5%, 385px)",
+                width: "clamp(280px, 27.5%, 356px)",
                 filter: "brightness(.95) saturate(.92) drop-shadow(0 16px 22px #00000059)",
               }}
             />
@@ -1355,14 +1355,13 @@ export default function HowItWorks() {
               <div className="lab" style={{ color: "#fff" }}>
                 // Matches
               </div>
-              <div
-                style={{
-                  fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-                  fontSize: "clamp(20px, 1.9vw, 27px)",
-                  lineHeight: "1.14",
-                }}
-              >
-                Each customer’s shorthand becomes the right product and unit.
+              <div className="hd">
+                <span className="hd-l">Order Inbox handles</span>
+                <span className="hd-t">Finds the product and unit each customer means.</span>
+              </div>
+              <div className="hd">
+                <span className="hd-l">You decide</span>
+                <span className="hd-t">The product, when it isn’t sure. It remembers.</span>
               </div>
             </div>
             <div
@@ -2129,7 +2128,7 @@ export default function HowItWorks() {
                 display: "block",
                 left: "-3.5%",
                 bottom: "-62px",
-                width: "clamp(380px, 37%, 488px)",
+                width: "clamp(350px, 34%, 450px)",
                 filter: "brightness(.95) saturate(.92) drop-shadow(0 16px 22px #00000059)",
               }}
             />
@@ -2164,14 +2163,13 @@ export default function HowItWorks() {
               <div className="lab" style={{ color: "#fff" }}>
                 // Checks
               </div>
-              <div
-                style={{
-                  fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-                  fontSize: "clamp(20px, 1.9vw, 27px)",
-                  lineHeight: "1.14",
-                }}
-              >
-                Only the odd ones reach you. The rest are ready to approve.
+              <div className="hd">
+                <span className="hd-l">Order Inbox handles</span>
+                <span className="hd-t">Flags odd quantities, unknown products and missed delivery days.</span>
+              </div>
+              <div className="hd">
+                <span className="hd-l">You decide</span>
+                <span className="hd-t">Change it, keep it or send it back.</span>
               </div>
             </div>
             <div
@@ -3190,7 +3188,7 @@ export default function HowItWorks() {
                 display: "block",
                 left: "2.5%",
                 bottom: "0",
-                width: "clamp(300px, 29%, 381px)",
+                width: "clamp(270px, 26%, 338px)",
                 filter: "brightness(.95) saturate(.92) drop-shadow(0 16px 22px #00000059)",
               }}
             />
@@ -3225,14 +3223,13 @@ export default function HowItWorks() {
               <div className="lab" style={{ color: "#fff" }}>
                 // Posts
               </div>
-              <div
-                style={{
-                  fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-                  fontSize: "clamp(20px, 1.9vw, 27px)",
-                  lineHeight: "1.14",
-                }}
-              >
-                One approval creates the SoftOne draft and answers the customer.
+              <div className="hd">
+                <span className="hd-l">Order Inbox handles</span>
+                <span className="hd-t">Creates the draft in SoftOne and replies to the customer.</span>
+              </div>
+              <div className="hd">
+                <span className="hd-l">You decide</span>
+                <span className="hd-t">When to approve. Nothing goes before that.</span>
               </div>
             </div>
             <div

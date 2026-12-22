@@ -5,6 +5,7 @@ import Problem from "@/components/Problem";
 import BeforeAfter from "@/components/BeforeAfter";
 import HowItWorks from "@/components/HowItWorks";
 import Outcomes from "@/components/Outcomes";
+import Audience from "@/components/Audience";
 import Numbers from "@/components/Numbers";
 import Erp from "@/components/Erp";
 import Questions from "@/components/Questions";
@@ -22,6 +23,7 @@ export default function Page() {
         <BeforeAfter />
         <HowItWorks />
         <Outcomes />
+        <Audience />
         <Numbers />
         <Erp />
         <Questions />
