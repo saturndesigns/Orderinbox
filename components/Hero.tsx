@@ -48,7 +48,7 @@ export default function Hero({ lang }: { lang: Lang }) {
       >
         <div className="copy3">
           <div className="lab" style={{ color: "#fff" }}>
-            {t("// Order Inbox for food wholesalers")}
+            {t("// AI order entry for food wholesalers")}
           </div>
           <h1
             style={{
@@ -65,7 +65,7 @@ export default function Hero({ lang }: { lang: Lang }) {
           </h1>
           <p style={{ margin: "0", maxWidth: "450px", fontSize: "18px", color: "#F1EEE6" }}>
             {t(
-              "Viber, WhatsApp, SMS, email, phone and photo orders become draft sales orders in SoftOne. Your team approves. Order Inbox does the typing.",
+              "AI reads your Viber, WhatsApp, SMS, email, phone and photo orders and turns them into draft sales orders in SoftOne. Your team approves every one.",
             )}
           </p>
           <div className="ctas" style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>

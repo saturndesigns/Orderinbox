@@ -112,11 +112,36 @@ export default function Questions({ lang }: { lang: Lang }) {
                 lineHeight: "1.2",
               }}
             >
-              {t("What if it reads a line wrong?")}
+              {t("What if the AI reads a line wrong?")}
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
               {t(
                 "The original message sits beside every order, and lines it is unsure of are marked. Correct one and it remembers for that customer.",
+              )}
+            </dd>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "6px 32px",
+              padding: "20px 0",
+              borderTop: "1px solid #DBD7CC",
+            }}
+          >
+            <dt
+              style={{
+                flex: "1 1 240px",
+                fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
+                fontSize: "22px",
+                lineHeight: "1.2",
+              }}
+            >
+              {t("Does the AI send anything on its own?")}
+            </dt>
+            <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
+              {t(
+                "No. It prepares the draft. Nothing reaches SoftOne or your customer until someone on your team approves it.",
               )}
             </dd>
           </div>

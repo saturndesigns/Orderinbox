@@ -2,10 +2,10 @@ import type { Dict } from "@/lib/i18n";
 
 // Greek for components/Hero.tsx, keyed by the English text.
 const el: Dict = {
-  "// Order Inbox for food wholesalers": "// Order Inbox για παραγγελίες τροφίμων",
+  "// AI order entry for food wholesalers": "// Καταχώριση παραγγελιών τροφίμων με AI",
   "Every order\nfinds its way.": "Κάθε παραγγελία\nβρίσκει τον\nδρόμο της.",
-  "Viber, WhatsApp, SMS, email, phone and photo orders become draft sales orders in SoftOne. Your team approves. Order Inbox does the typing.":
-    "Οι παραγγελίες που λαμβάνετε μέσω Viber, WhatsApp, SMS, email, τηλεφώνου και φωτογραφιών μετατρέπονται σε προσχέδια παραγγελιών στο SoftOne. Η ομάδα σας τα εγκρίνει. Το Order Inbox αναλαμβάνει την καταχώριση.",
+  "AI reads your Viber, WhatsApp, SMS, email, phone and photo orders and turns them into draft sales orders in SoftOne. Your team approves every one.":
+    "Η τεχνητή νοημοσύνη (AI) διαβάζει τις παραγγελίες που λαμβάνετε μέσω Viber, WhatsApp, SMS, email, τηλεφώνου και φωτογραφιών και τις μετατρέπει σε προσχέδια παραγγελιών στο SoftOne. Η ομάδα σας εγκρίνει κάθε παραγγελία.",
   "Book a demo": "Ζητήστε demo",
   "See a sample order": "Δείτε ένα παράδειγμα",
   "Your customers change nothing": "Καμία αλλαγή για τους πελάτες σας",
