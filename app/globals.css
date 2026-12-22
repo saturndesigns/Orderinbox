@@ -1337,10 +1337,16 @@ html[lang="el"] .hero h1 {
   transform-origin: center;
   pointer-events: none;
 }
-/* Below this the copy drops under the headline and there is no clear corner for the sandal. */
+/* Below this the copy drops under the headline, so the sandal leaves the copy and sits, smaller, in the top right corner above the label. */
 @media (max-width: 959px) {
+  .closing-copy {
+    position: static !important;
+  }
   .sandal {
-    display: none;
+    --sw: 112px;
+    bottom: auto;
+    top: calc(var(--sw) * -0.789 - 10px);
+    margin-bottom: 0;
   }
 }
 @media (min-width: 960px) {

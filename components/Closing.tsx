@@ -57,6 +57,7 @@ export default function Closing({ lang }: { lang: Lang }) {
             </h2>
           </div>
           <div
+            className="closing-copy"
             style={{
               position: "relative",
               flex: "1 1 344px",
@@ -66,13 +67,13 @@ export default function Closing({ lang }: { lang: Lang }) {
               gap: "20px",
             }}
           >
-            {/* The sandal stands on the copy: it is tied to this column, so a longer paragraph lifts it instead of running under it. */}
+            {/* The sandal stands on the copy: it is tied to this column, so a longer paragraph lifts it instead of running under it. On narrow screens it moves to the top right corner of the section (globals.css). */}
             <img
               width={1024}
               height={1024}
               loading="lazy"
               decoding="async"
-              className="bob hide-sm sandal"
+              className="bob sandal"
               src="/img/sandal.webp"
               alt=""
             />
