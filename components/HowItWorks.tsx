@@ -2388,6 +2388,7 @@ export default function HowItWorks() {
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px" }}>
                     <span style={{ fontSize: "15px", fontWeight: "600" }}>Order queue</span>
                     <span
+                      className="segc"
                       style={{
                         display: "inline-flex",
                         gap: "2px",

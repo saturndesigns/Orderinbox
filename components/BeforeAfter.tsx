@@ -63,7 +63,7 @@ export default function BeforeAfter() {
         </div>
         <p style={{ flex: "1 1 280px", margin: "0", fontSize: "16px", color: "#5B584F" }}>
           Everything that came in overnight is already read, sorted by delivery cut-off and waiting for a
-          look. Drag the line to compare.
+          look.
         </p>
       </div>
       <div
