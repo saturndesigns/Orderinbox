@@ -1511,3 +1511,36 @@ html[lang="el"] #start h2 {
 .chan > :nth-child(6) {
   --k: 5;
 }
+
+/* Hero entrance on load: the heading rises in first, the label and paragraph a beat later; the buttons and ticks fade. */
+@keyframes hero-rise {
+  from {
+    opacity: 0.001;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0.001;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy3 > h1 {
+    animation: hero-rise 0.8s cubic-bezier(0.44, 0, 0, 1) 0.3s both;
+  }
+  .copy3 > .lab,
+  .copy3 > p {
+    animation: hero-rise 0.8s cubic-bezier(0.44, 0, 0, 1) 0.4s both;
+  }
+  .copy3 > .ctas,
+  .copy3 > ul {
+    animation: hero-fade 0.5s cubic-bezier(0.44, 0, 0.2, 0.99) 0.2s both;
+  }
+}
