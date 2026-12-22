@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   description:
     "Viber, WhatsApp, SMS, email, phone and photo orders become draft sales orders in SoftOne. Your team approves. Order Inbox does the typing.",
 };
+
+// Matches the top edge of the hero painting, so the browser bar and the pulled-down page blend into it.
+export const viewport: Viewport = { themeColor: "#25272e" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

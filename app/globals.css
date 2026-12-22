@@ -1,7 +1,9 @@
 /* Order Inbox landing page. Layout lives inline in the components; this file holds the shared classes and motion. */
 
+/* The colour behind the page, seen when it is pulled past its top: the top edge of the hero painting. */
 html {
   scroll-behavior: smooth;
+  background: #25272e;
 }
 body {
   margin: 0;
