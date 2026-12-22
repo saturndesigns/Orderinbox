@@ -158,23 +158,23 @@ export default function LiveFeed() {
       // 1. it leaves the phone
       setCourier({ key: n, channel: next.channel });
       // 2. it lands in the queue and is read
-      later(1000, () => {
+      later(800, () => {
         setOrders((list) =>
           [{ ...next, id: n, status: "reading" as Status, fresh: true }, ...list].slice(0, 6),
         );
         setTotal((t) => t + 1);
       });
       // 3. matched, or one line held for a person
-      later(2700, () => setStatus(n, next.check ? "review" : "ready"));
+      later(1900, () => setStatus(n, next.check ? "review" : "ready"));
       // 4. approved on the desk and sent to SoftOne
-      later(next.check ? 4900 : 4400, () => {
+      later(next.check ? 3300 : 3000, () => {
         setStatus(n, "sent");
         setSent((s) => s + 1);
       });
-      later(6200, () => arrive(n + 1));
+      later(4300, () => arrive(n + 1));
     }
 
-    later(1400, () => arrive(0));
+    later(900, () => arrive(0));
     return () => {
       timers.current.forEach((t) => window.clearTimeout(t));
       timers.current = [];

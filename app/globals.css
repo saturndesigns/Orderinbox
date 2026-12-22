@@ -252,14 +252,14 @@ a:hover {
     transform: translateY(10px);
   }
   3%,
-  24% {
+  28% {
     opacity: 1;
     transform: none;
   }
-  27%,
+  31%,
   100% {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: none;
   }
 }
 .t4 {
@@ -886,7 +886,7 @@ section[id] {
   top: var(--sy);
   opacity: 0;
   pointer-events: none;
-  animation: oi-courier 1.1s cubic-bezier(0.45, 0, 0.25, 1) both;
+  animation: oi-courier 0.9s cubic-bezier(0.45, 0, 0.25, 1) both;
 }
 .courier > * {
   display: block;
@@ -973,5 +973,33 @@ section[id] {
   }
   .feed-bar {
     transition: none;
+  }
+}
+
+/* Before/after slider on phones: the queue card stays inside the frame and the captions get room */
+@media (max-width: 899px) {
+  .ba {
+    min-height: 640px !important;
+  }
+  .ba-q {
+    padding: 60px 14px 176px !important;
+    align-items: flex-start !important;
+  }
+  .ba-qi {
+    margin-right: 0 !important;
+  }
+  .ba-cap {
+    max-width: 45% !important;
+    bottom: 20px !important;
+  }
+  .ba-cap.l {
+    left: 16px !important;
+  }
+  .ba-cap.r {
+    right: 16px !important;
+  }
+  .ba-capt {
+    font-size: 19px !important;
+    line-height: 1.15 !important;
   }
 }

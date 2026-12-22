@@ -99,6 +99,7 @@ export default function BeforeAfter() {
           }}
         ></div>
         <div
+          className="ba-q"
           style={{
             position: "absolute",
             inset: "0",
@@ -109,7 +110,10 @@ export default function BeforeAfter() {
             alignItems: "center",
           }}
         >
-          <div style={{ width: "100%", maxWidth: "560px", marginRight: "clamp(0px, 6vw, 96px)" }}>
+          <div
+            className="ba-qi"
+            style={{ width: "100%", maxWidth: "560px", marginRight: "clamp(0px, 6vw, 96px)" }}
+          >
             <div
               className="float"
               style={{
@@ -530,6 +534,7 @@ export default function BeforeAfter() {
           With Order Inbox
         </span>
         <div
+          className="ba-cap r"
           style={{
             position: "absolute",
             right: "28px",
@@ -546,6 +551,7 @@ export default function BeforeAfter() {
             // After
           </div>
           <div
+            className="ba-capt"
             style={{
               fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
               fontSize: "clamp(24px, 2.6vw, 36px)",
@@ -1244,6 +1250,7 @@ export default function BeforeAfter() {
             Today
           </span>
           <div
+            className="ba-cap l"
             style={{
               position: "absolute",
               left: "28px",
@@ -1260,6 +1267,7 @@ export default function BeforeAfter() {
               // Before
             </div>
             <div
+              className="ba-capt"
               style={{
                 fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
                 fontSize: "clamp(24px, 2.6vw, 36px)",
