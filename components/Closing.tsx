@@ -53,7 +53,7 @@ export default function Closing({ lang }: { lang: Lang }) {
                 letterSpacing: "-0.02em",
               }}
             >
-              <Lines text={t("Stop typing orders.\nLet Hermes carry them.")} />
+              <Lines text={t("Stop typing orders.\nLet Order Inbox do it.")} />
             </h2>
           </div>
           <div

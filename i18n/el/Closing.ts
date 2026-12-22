@@ -3,7 +3,7 @@ import type { Dict } from "@/lib/i18n";
 // Greek for components/Closing.tsx, keyed by the English text.
 const el: Dict = {
   "// Get started": "// Ξεκινήστε",
-  "Stop typing orders.\nLet Hermes carry them.": "Αναθέστε την καταχώριση\nστον Ερμή.",
+  "Stop typing orders.\nLet Order Inbox do it.": "Αναθέστε την καταχώριση\nστο Order Inbox.",
   "Send us a day of your real orders. We will show you how they look as drafts in SoftOne.":
     "Στείλτε μας τις παραγγελίες μίας ημέρας. Θα σας παρουσιάσουμε πώς εμφανίζονται ως προσχέδια στο SoftOne.",
   "Book a demo": "Ζητήστε demo",
