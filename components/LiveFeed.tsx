@@ -162,7 +162,10 @@ export default function LiveFeed() {
         setOrders((list) =>
           [{ ...next, id: n, status: "reading" as Status, fresh: true }, ...list].slice(0, 6),
         );
-        setTotal((t) => t + 1);
+        // The count runs for one pass through the sample orders (up to 24 / 30), then starts the day again.
+        const again = n > 0 && n % POOL.length === 0;
+        if (again) setSent(SENT_AT_START);
+        setTotal((t) => (again ? TOTAL_AT_START : t) + 1);
       });
       // 3. matched, or one line held for a person
       later(1900, () => setStatus(n, next.check ? "review" : "ready"));
