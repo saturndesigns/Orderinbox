@@ -1,4 +1,5 @@
 import ChannelMark from "@/components/ChannelMark";
+import NumbersMotion from "@/components/NumbersMotion";
 import { tr, type Lang, type T } from "@/lib/i18n";
 import el from "@/i18n/el/Numbers";
 
@@ -17,6 +18,7 @@ export default function Numbers({ lang }: { lang: Lang }) {
       }}
     >
       <div
+        className="nums"
         style={{
           borderRadius: "20px",
           overflow: "hidden",
@@ -68,6 +70,7 @@ export default function Numbers({ lang }: { lang: Lang }) {
           style={{ position: "absolute", display: "block", right: "4%", bottom: "0", height: "96%" }}
         />
         <div
+          className="nums-head"
           style={{
             position: "relative",
             display: "flex",
@@ -93,13 +96,14 @@ export default function Numbers({ lang }: { lang: Lang }) {
           </h2>
         </div>
         <div
+          className="nums-stats"
           style={{ position: "relative", display: "flex", flexWrap: "wrap", gap: "28px", maxWidth: "760px" }}
         >
           <div
+            className="stat"
             style={{
               flex: "1 1 180px",
               minWidth: "0",
-              borderTop: "1px solid #ffffffb3",
               paddingTop: "14px",
               display: "flex",
               flexDirection: "column",
@@ -113,6 +117,7 @@ export default function Numbers({ lang }: { lang: Lang }) {
                 lineHeight: ".9",
                 letterSpacing: "-0.03em",
               }}
+              data-count="6"
             >
               6
             </div>
@@ -125,10 +130,10 @@ export default function Numbers({ lang }: { lang: Lang }) {
             <ChannelRow t={t} />
           </div>
           <div
+            className="stat"
             style={{
               flex: "1 1 180px",
               minWidth: "0",
-              borderTop: "1px solid #ffffffb3",
               paddingTop: "14px",
               display: "flex",
               flexDirection: "column",
@@ -151,10 +156,10 @@ export default function Numbers({ lang }: { lang: Lang }) {
             <div style={{ fontSize: "14px", color: "#F1EEE6" }}>{t("One queue for the whole desk.")}</div>
           </div>
           <div
+            className="stat"
             style={{
               flex: "1 1 180px",
               minWidth: "0",
-              borderTop: "1px solid #ffffffb3",
               paddingTop: "14px",
               display: "flex",
               flexDirection: "column",
@@ -177,6 +182,7 @@ export default function Numbers({ lang }: { lang: Lang }) {
             <div style={{ fontSize: "14px", color: "#F1EEE6" }}>{t("A person signs off every order.")}</div>
           </div>
         </div>
+        <NumbersMotion />
       </div>
     </section>
   );
@@ -220,7 +226,7 @@ function Chip({ color, label, children }: { color: string; label: string; childr
 /** The six channels as marks. Viber and WhatsApp use their official logos when the files are in public/brand. */
 function ChannelRow({ t }: { t: T }) {
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
+    <div className="chan" style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
       <ChannelMark channel="viber" size={28} radius={9}>
         <Chip color="#7C5CE0" label="Viber">
           {CHAT}

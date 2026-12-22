@@ -1364,3 +1364,99 @@ html[lang="el"] #start h2 {
   display: block;
   flex: none;
 }
+
+/* Numbers card. Each stat's rule is drawn by ::before so it can grow from the left. */
+.stat {
+  position: relative;
+  border-top: 1px solid transparent;
+}
+.stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: #ffffffb3;
+  transform-origin: left center;
+}
+.stat:nth-child(2) {
+  --i: 1;
+}
+.stat:nth-child(3) {
+  --i: 2;
+}
+
+/* Entrance on scroll. NumbersMotion adds .nums-wait, then .nums-in (heading, column) and .stats-in (the three stats). */
+.nums-wait .nums-head > *,
+.nums-wait .stat > :not(.chan) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.nums-wait .colm {
+  opacity: 0;
+  transform: translateY(40px);
+}
+.nums-wait .stat::before {
+  transform: scaleX(0);
+}
+.nums-wait .chan > * {
+  opacity: 0;
+  transform: scale(0.55);
+}
+.nums-in .nums-head > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nums-in .nums-head > :nth-child(2) {
+  transition-delay: 0.12s;
+}
+.nums-in .colm {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s ease 0.15s,
+    transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s;
+}
+.stats-in .stat::before {
+  transform: none;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 0.4s);
+}
+.stats-in .stat > :not(.chan) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s ease calc(var(--i, 0) * 0.4s + var(--d, 0.1s)),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 0.4s + var(--d, 0.1s));
+}
+.stats-in .stat > :nth-child(2) {
+  --d: 0.2s;
+}
+.stats-in .stat > :nth-child(3) {
+  --d: 0.28s;
+}
+.stats-in .chan > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.25s ease calc(0.55s + var(--k, 0) * 0.13s),
+    transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.55s + var(--k, 0) * 0.13s);
+}
+.chan > :nth-child(2) {
+  --k: 1;
+}
+.chan > :nth-child(3) {
+  --k: 2;
+}
+.chan > :nth-child(4) {
+  --k: 3;
+}
+.chan > :nth-child(5) {
+  --k: 4;
+}
+.chan > :nth-child(6) {
+  --k: 5;
+}
