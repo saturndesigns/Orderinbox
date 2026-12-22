@@ -444,26 +444,6 @@ a:hover {
   .navl {
     display: none !important;
   }
-  .stage {
-    min-height: 560px !important;
-  }
-  .herm {
-    right: -22% !important;
-    width: 108% !important;
-    max-width: 470px !important;
-  }
-  .ui-a {
-    left: 16px !important;
-    top: 8px !important;
-    width: 60% !important;
-    max-width: 250px !important;
-  }
-  .ui-b {
-    left: 16px !important;
-    bottom: 20px !important;
-    width: 70% !important;
-    max-width: 270px !important;
-  }
   .tabs {
     display: grid !important;
     grid-template-columns: 1fr 1fr;
@@ -697,5 +677,106 @@ section[id] {
   .stickycta {
     transition: opacity 0.2s;
     transform: none;
+  }
+}
+
+/* Hero: Hermes with the order card in front of him */
+.copy3 {
+  position: relative;
+  flex: 1 1 480px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: clamp(24px, 5vw, 72px) clamp(24px, 5vw, 72px) clamp(40px, 6vw, 88px) clamp(32px, 7vw, 120px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 26px;
+}
+.stage3 {
+  position: relative;
+  flex: 1 1 460px;
+  min-width: 0;
+  min-height: 660px;
+}
+.stage3 .herm3 {
+  position: absolute;
+  display: block;
+  left: -12%;
+  bottom: 0;
+  width: 90%;
+  max-width: 620px;
+}
+.stage3 .card {
+  right: 0;
+  top: 132px;
+  width: 380px;
+}
+@media (min-width: 900px) and (max-width: 1239px) {
+  .stage3 .herm3 {
+    left: -14%;
+    width: 74%;
+  }
+  .stage3 .card {
+    width: 330px;
+    top: 150px;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+  .stage3 .card .big {
+    font-size: 34px !important;
+  }
+  .stage3 .fly {
+    display: none !important;
+  }
+}
+@keyframes oi-pulse {
+  0% {
+    box-shadow: 0 0 0 0 #17a86666;
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px #17a86600;
+  }
+}
+.pulse {
+  animation: oi-pulse 2s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+@media (max-width: 899px) {
+  .copy3 {
+    padding: 28px 20px 12px;
+    gap: 20px;
+    justify-content: flex-start;
+  }
+  .copy3 .ctas .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 52px;
+  }
+  .stage3 {
+    flex: 1 1 100%;
+    min-height: 0;
+    height: 668px;
+  }
+  .stage3 .herm3 {
+    left: auto;
+    right: -19%;
+    top: 0;
+    bottom: auto;
+    width: 112%;
+    max-width: 440px;
+  }
+  .stage3 .card {
+    left: 16px;
+    right: 16px;
+    top: 236px;
+    width: auto;
+  }
+  .row-x {
+    display: none !important;
   }
 }

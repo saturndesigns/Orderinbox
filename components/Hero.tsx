@@ -1,7 +1,7 @@
-import ChannelMark from "@/components/ChannelMark";
 import type { CSSProperties } from "react";
+import ChannelMark from "@/components/ChannelMark";
 
-/** Full-bleed painted hero: headline, Hermes and the floating order UI. The menu sits over it (SiteNav). */
+/** Full-bleed painted hero: headline, Hermes, and the order card in front of him. The menu sits over it (SiteNav). */
 export default function Hero() {
   return (
     <section
@@ -40,19 +40,7 @@ export default function Hero() {
           alignItems: "stretch",
         }}
       >
-        <div
-          style={{
-            position: "relative",
-            flex: "1 1 480px",
-            minWidth: "0",
-            boxSizing: "border-box",
-            padding: "clamp(24px, 5vw, 72px) clamp(32px, 7vw, 120px) clamp(40px, 6vw, 88px)",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "flex-end",
-            gap: "26px",
-          }}
-        >
+        <div className="copy3">
           <div className="lab" style={{ color: "#fff" }}>
             // Order Inbox for food wholesalers
           </div>
@@ -75,7 +63,7 @@ export default function Hero() {
             Viber, WhatsApp, SMS, email, phone and photo orders become draft sales orders in SoftOne. Your
             team approves. Order Inbox does the typing.
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+          <div className="ctas" style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
             <a id="cta-hero" className="btn w" href="#start">
               Book a demo{" "}
               <svg
@@ -162,53 +150,42 @@ export default function Hero() {
             </li>
           </ul>
         </div>
-        <div
-          className="stage"
-          style={{ position: "relative", flex: "1 1 460px", minWidth: "0", minHeight: "640px" }}
-        >
+        <div className="stage3">
           <img
-            className="herm"
+            className="herm3"
             src="/img/hermes.webp"
             alt="Marble statue of Hermes in a winged helmet, reading a phone and carrying a crate of fruit"
-            style={{
-              position: "absolute",
-              display: "block",
-              right: "0",
-              bottom: "0",
-              width: "88%",
-              maxWidth: "560px",
-            }}
           />
           <span
-            className="fly float hide-sm"
+            className="fly float d-only"
             role="img"
             aria-label="Viber"
             style={
               {
                 position: "absolute",
-                left: "19.5%",
-                top: "49.7%",
-                width: "46px",
-                height: "46px",
-                margin: "-23px 0 0 -23px",
-                borderRadius: "14px",
+                left: "15.5%",
+                top: "67.0%",
+                width: "42px",
+                height: "42px",
+                margin: "-21px 0 0 -21px",
+                borderRadius: "13px",
                 background: "#7C5CE0",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 transform: "rotate(-8deg)",
-                "--dx": "36px",
-                "--dy": "47px",
+                "--dx": "-72px",
+                "--dy": "-66px",
                 "--r": "-8deg",
                 animationDelay: "0.00s",
               } as CSSProperties
             }
           >
-            <ChannelMark channel="viber" size={46} radius={14} decorative>
+            <ChannelMark channel="viber" size={42} radius={13} decorative>
               <svg
                 aria-hidden="true"
-                width="24"
-                height="24"
+                width="22"
+                height="22"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="#fff"
@@ -222,35 +199,35 @@ export default function Hero() {
             </ChannelMark>
           </span>
           <span
-            className="fly float hide-sm"
+            className="fly float d-only"
             role="img"
             aria-label="WhatsApp"
             style={
               {
                 position: "absolute",
-                left: "12.8%",
-                top: "43.1%",
-                width: "46px",
-                height: "46px",
-                margin: "-23px 0 0 -23px",
-                borderRadius: "14px",
+                left: "23.5%",
+                top: "61.0%",
+                width: "42px",
+                height: "42px",
+                margin: "-21px 0 0 -21px",
+                borderRadius: "13px",
                 background: "#25A862",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 transform: "rotate(6deg)",
-                "--dx": "80px",
-                "--dy": "89px",
+                "--dx": "-127px",
+                "--dy": "-26px",
                 "--r": "6deg",
                 animationDelay: "0.28s",
               } as CSSProperties
             }
           >
-            <ChannelMark channel="whatsapp" size={46} radius={14} decorative>
+            <ChannelMark channel="whatsapp" size={42} radius={13} decorative>
               <svg
                 aria-hidden="true"
-                width="24"
-                height="24"
+                width="22"
+                height="22"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="#fff"
@@ -259,30 +236,30 @@ export default function Hero() {
                 strokeLinejoin="round"
                 style={{ flex: "none" }}
               >
-                <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+                <path d="M4 5h16v11H9l-5 4z" />
               </svg>
             </ChannelMark>
           </span>
           <span
-            className="fly float hide-sm"
+            className="fly float d-only"
             role="img"
             aria-label="SMS"
             style={
               {
                 position: "absolute",
-                left: "5.2%",
-                top: "38.4%",
-                width: "46px",
-                height: "46px",
-                margin: "-23px 0 0 -23px",
-                borderRadius: "14px",
+                left: "31.5%",
+                top: "65.5%",
+                width: "42px",
+                height: "42px",
+                margin: "-21px 0 0 -21px",
+                borderRadius: "13px",
                 background: "#3B82F6",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 transform: "rotate(-5deg)",
-                "--dx": "130px",
-                "--dy": "119px",
+                "--dx": "-182px",
+                "--dy": "-56px",
                 "--r": "-5deg",
                 animationDelay: "0.56s",
               } as CSSProperties
@@ -290,8 +267,8 @@ export default function Hero() {
           >
             <svg
               aria-hidden="true"
-              width="24"
-              height="24"
+              width="22"
+              height="22"
               viewBox="0 0 24 24"
               fill="none"
               stroke="#fff"
@@ -305,25 +282,25 @@ export default function Hero() {
             </svg>
           </span>
           <span
-            className="fly float hide-sm"
+            className="fly float d-only"
             role="img"
             aria-label="Email"
             style={
               {
                 position: "absolute",
-                left: "-3.0%",
-                top: "36.2%",
-                width: "46px",
-                height: "46px",
-                margin: "-23px 0 0 -23px",
-                borderRadius: "14px",
+                left: "39.5%",
+                top: "59.5%",
+                width: "42px",
+                height: "42px",
+                margin: "-21px 0 0 -21px",
+                borderRadius: "13px",
                 background: "#E0523A",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 transform: "rotate(8deg)",
-                "--dx": "184px",
-                "--dy": "133px",
+                "--dx": "-237px",
+                "--dy": "-16px",
                 "--r": "8deg",
                 animationDelay: "0.84s",
               } as CSSProperties
@@ -331,8 +308,8 @@ export default function Hero() {
           >
             <svg
               aria-hidden="true"
-              width="24"
-              height="24"
+              width="22"
+              height="22"
               viewBox="0 0 24 24"
               fill="none"
               stroke="#fff"
@@ -346,267 +323,144 @@ export default function Hero() {
             </svg>
           </span>
           <div
-            className="float ui-a"
+            className="float card"
             style={{
               position: "absolute",
-              left: "-6%",
-              top: "12%",
-              width: "290px",
-              maxWidth: "80%",
               boxSizing: "border-box",
               background: "#fff",
-              borderRadius: "16px 16px 16px 4px",
-              padding: "14px 16px",
-              fontFamily: "Inter, system-ui, sans-serif",
-              color: "#16150F",
+              borderRadius: "20px",
+              padding: "20px 22px 12px",
               display: "flex",
               flexDirection: "column",
-              gap: "8px",
+              gap: "14px",
+              fontFamily: "Inter, system-ui, sans-serif",
+              color: "#16150F",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <ChannelMark channel="viber" size={28} radius={8}>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "flex-end",
+                justifyContent: "space-between",
+                gap: "4px 12px",
+              }}
+            >
+              <div>
+                <div className="lab" style={{ color: "#5B584F", whiteSpace: "nowrap" }}>
+                  Sent to SoftOne today
+                </div>
+                <div
+                  className="big"
+                  style={{
+                    fontSize: "42px",
+                    fontWeight: "500",
+                    letterSpacing: "-0.04em",
+                    lineHeight: "1.1",
+                    color: "#16150F",
+                    fontVariantNumeric: "tabular-nums",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  18<span style={{ color: "#A3A19A" }}> / 24</span>
+                </div>
+              </div>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "7px",
+                  marginBottom: "8px",
+                  fontSize: "12px",
+                  fontWeight: "500",
+                  color: "#0F6B46",
+                  background: "#DDF3E6",
+                  borderRadius: "999px",
+                  padding: "4px 10px",
+                  whiteSpace: "nowrap",
+                }}
+              >
                 <span
                   aria-hidden="true"
-                  style={{
-                    flex: "none",
-                    width: "28px",
-                    height: "28px",
-                    borderRadius: "8px",
-                    background: "#7C5CE0",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <svg
-                    aria-hidden="true"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#fff"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    style={{ flex: "none" }}
-                  >
-                    <path d="M4 5h16v11H9l-5 4z" />
-                  </svg>
-                </span>
-              </ChannelMark>
-              <span style={{ flex: "1 1 auto", minWidth: "0" }}>
-                <span style={{ display: "block", fontSize: "13px", fontWeight: "600" }}>
-                  Platanos Taverna
-                </span>
-                <span
-                  style={{
-                    display: "block",
-                    fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-                    fontSize: "10px",
-                    color: "#5B584F",
-                  }}
-                >
-                  Viber · 08:42
-                </span>
+                  className="pulse"
+                  style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#17A866" }}
+                ></span>
+                SoftOne connected
               </span>
             </div>
-            <p style={{ margin: "0", fontSize: "14px", lineHeight: "1.4" }}>
-              Morning, I need 2 cs feta, 5 kg tomatoes and 3 olive oil 5l. Thanks!
-            </p>
-          </div>
-          <div
-            className="float ui-b"
-            style={{
-              position: "absolute",
-              left: "-15%",
-              bottom: "4%",
-              width: "290px",
-              maxWidth: "88%",
-              boxSizing: "border-box",
-              background: "#fff",
-              borderRadius: "16px",
-              padding: "16px",
-              fontFamily: "Inter, system-ui, sans-serif",
-              color: "#16150F",
-              display: "flex",
-              flexDirection: "column",
-              gap: "10px",
-            }}
-          >
-            <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+            <div aria-hidden="true" style={{ height: "8px", borderRadius: "999px", background: "#EEEEF1" }}>
               <div
+                style={{ width: "75%", height: "8px", borderRadius: "999px", background: "#2563EB" }}
+              ></div>
+            </div>
+            <ul style={{ listStyle: "none", margin: "0", padding: "0" }}>
+              <li
+                className=""
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "10px",
-                  padding: "8px 10px",
-                  borderRadius: "10px",
-                  background: "#F7F7F8",
+                  gap: "12px",
+                  padding: "11px 0",
+                  borderTop: "1px solid #E6E6EA",
                 }}
               >
-                <span
-                  style={{
-                    flex: "none",
-                    minWidth: "50px",
-                    boxSizing: "border-box",
-                    textAlign: "center",
-                    padding: "3px 6px",
-                    borderRadius: "7px",
-                    background: "#fff",
-                    boxShadow: "inset 0 0 0 1px #E6E6EA",
-                    fontWeight: "600",
-                    fontSize: "13px",
-                  }}
-                >
-                  2 <span style={{ fontWeight: "400", color: "#5B584F", fontSize: "11px" }}>cs</span>
-                </span>
-                <span
-                  style={{
-                    flex: "1 1 auto",
-                    minWidth: "0",
-                    fontSize: "13px",
-                    fontWeight: "500",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                >
-                  Feta PDO 2 kg
-                </span>
-                <span
-                  style={{
-                    flex: "none",
-                    width: "18px",
-                    height: "18px",
-                    borderRadius: "50%",
-                    background: "#10B981",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <svg
+                <ChannelMark channel="viber" size={32} radius={10}>
+                  <span
                     aria-hidden="true"
-                    width="11"
-                    height="11"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#fff"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    style={{ flex: "none" }}
+                    style={{
+                      flex: "none",
+                      width: "32px",
+                      height: "32px",
+                      borderRadius: "10px",
+                      background: "#7C5CE0",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
                   >
-                    <path d="m5 12.5 4.5 4.5L19 7.5" />
-                  </svg>
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  padding: "8px 10px",
-                  borderRadius: "10px",
-                  background: "#F7F7F8",
-                }}
-              >
-                <span
-                  style={{
-                    flex: "none",
-                    minWidth: "50px",
-                    boxSizing: "border-box",
-                    textAlign: "center",
-                    padding: "3px 6px",
-                    borderRadius: "7px",
-                    background: "#fff",
-                    boxShadow: "inset 0 0 0 1px #E6E6EA",
-                    fontWeight: "600",
-                    fontSize: "13px",
-                  }}
-                >
-                  5 <span style={{ fontWeight: "400", color: "#5B584F", fontSize: "11px" }}>kg</span>
-                </span>
-                <span
-                  style={{
-                    flex: "1 1 auto",
-                    minWidth: "0",
-                    fontSize: "13px",
-                    fontWeight: "500",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                >
-                  Tomatoes, class A
-                </span>
-                <span
-                  style={{
-                    flex: "none",
-                    width: "18px",
-                    height: "18px",
-                    borderRadius: "50%",
-                    background: "#10B981",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <svg
-                    aria-hidden="true"
-                    width="11"
-                    height="11"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#fff"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    style={{ flex: "none" }}
+                    <svg
+                      aria-hidden="true"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ flex: "none" }}
+                    >
+                      <path d="M4 5h16v11H9l-5 4z" />
+                    </svg>
+                  </span>
+                </ChannelMark>
+                <span style={{ flex: "1 1 auto", minWidth: "0" }}>
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      color: "#16150F",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
                   >
-                    <path d="m5 12.5 4.5 4.5L19 7.5" />
-                  </svg>
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  padding: "8px 10px",
-                  borderRadius: "10px",
-                  background: "#F7F7F8",
-                }}
-              >
-                <span
-                  style={{
-                    flex: "none",
-                    minWidth: "50px",
-                    boxSizing: "border-box",
-                    textAlign: "center",
-                    padding: "3px 6px",
-                    borderRadius: "7px",
-                    background: "#fff",
-                    boxShadow: "inset 0 0 0 1px #E8792B",
-                    fontWeight: "600",
-                    fontSize: "13px",
-                  }}
-                >
-                  3 <span style={{ fontWeight: "400", color: "#5B584F", fontSize: "11px" }}>pcs</span>
-                </span>
-                <span
-                  style={{
-                    flex: "1 1 auto",
-                    minWidth: "0",
-                    fontSize: "13px",
-                    fontWeight: "500",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                >
-                  Olive oil 5 L
+                    Platanos Taverna
+                  </span>
+                  <span
+                    style={{
+                      display: "block",
+                      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                      fontSize: "11px",
+                      color: "#5B584F",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Viber · 3 lines · 08:42
+                  </span>
                 </span>
                 <span
                   style={{
@@ -620,85 +474,338 @@ export default function Hero() {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  Review
+                  Needs review
                 </span>
-              </div>
-            </div>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "8px",
-                minHeight: "38px",
-                borderRadius: "10px",
-                background: "#2563EB",
-                color: "#fff",
-                fontSize: "13px",
-                fontWeight: "500",
-              }}
-            >
-              <svg
-                aria-hidden="true"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#fff"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                style={{ flex: "none", transform: "rotate(-90deg)" }}
+              </li>
+              <li
+                className=""
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  padding: "11px 0",
+                  borderTop: "1px solid #E6E6EA",
+                }}
               >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-              Approve and send
-            </span>
-          </div>
-          <div
-            className="float hide-sm"
-            style={{
-              position: "absolute",
-              right: "4%",
-              top: "7%",
-              background: "#fff",
-              borderRadius: "999px",
-              padding: "8px 14px 8px 8px",
-              fontFamily: "Inter, system-ui, sans-serif",
-              color: "#16150F",
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-            }}
-          >
-            <span
-              style={{
-                width: "24px",
-                height: "24px",
-                borderRadius: "50%",
-                background: "#10B981",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <svg
-                aria-hidden="true"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#fff"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                style={{ flex: "none" }}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    flex: "none",
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "10px",
+                    background: "#2FA866",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ flex: "none" }}
+                  >
+                    <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+                  </svg>
+                </span>
+                <span style={{ flex: "1 1 auto", minWidth: "0" }}>
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      color: "#16150F",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Café Aigli
+                  </span>
+                  <span
+                    style={{
+                      display: "block",
+                      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                      fontSize: "11px",
+                      color: "#5B584F",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Phone · 6 lines · 08:15
+                  </span>
+                </span>
+                <span
+                  style={{
+                    flex: "none",
+                    fontSize: "12px",
+                    fontWeight: "500",
+                    color: "#0F6B46",
+                    background: "#DDF3E6",
+                    borderRadius: "999px",
+                    padding: "3px 9px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Sent
+                </span>
+              </li>
+              <li
+                className=""
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  padding: "11px 0",
+                  borderTop: "1px solid #E6E6EA",
+                }}
               >
-                <path d="m5 12.5 4.5 4.5L19 7.5" />
-              </svg>
-            </span>
-            <span style={{ fontSize: "13px", fontWeight: "500", whiteSpace: "nowrap" }}>Sent to SoftOne</span>
-            <span style={{ fontSize: "12px", color: "#5B584F", whiteSpace: "nowrap" }}>Café Aigli</span>
+                <ChannelMark channel="whatsapp" size={32} radius={10}>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      flex: "none",
+                      width: "32px",
+                      height: "32px",
+                      borderRadius: "10px",
+                      background: "#25A862",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ flex: "none" }}
+                    >
+                      <path d="M4 5h16v11H9l-5 4z" />
+                    </svg>
+                  </span>
+                </ChannelMark>
+                <span style={{ flex: "1 1 auto", minWidth: "0" }}>
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      color: "#16150F",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Nikos Grill
+                  </span>
+                  <span
+                    style={{
+                      display: "block",
+                      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                      fontSize: "11px",
+                      color: "#5B584F",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    WhatsApp · 4 lines · 07:58
+                  </span>
+                </span>
+                <span
+                  style={{
+                    flex: "none",
+                    fontSize: "12px",
+                    fontWeight: "500",
+                    color: "#0F6B46",
+                    background: "#DDF3E6",
+                    borderRadius: "999px",
+                    padding: "3px 9px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Sent
+                </span>
+              </li>
+              <li
+                className=""
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  padding: "11px 0",
+                  borderTop: "1px solid #E6E6EA",
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    flex: "none",
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "10px",
+                    background: "#D9981A",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ flex: "none" }}
+                  >
+                    <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                    <circle cx="12" cy="13" r="3.5" />
+                  </svg>
+                </span>
+                <span style={{ flex: "1 1 auto", minWidth: "0" }}>
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      color: "#16150F",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Thalassa Meze
+                  </span>
+                  <span
+                    style={{
+                      display: "block",
+                      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                      fontSize: "11px",
+                      color: "#5B584F",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Photo · 11 lines · 07:40
+                  </span>
+                </span>
+                <span
+                  style={{
+                    flex: "none",
+                    fontSize: "12px",
+                    fontWeight: "500",
+                    color: "#1D4ED8",
+                    background: "#E3ECFE",
+                    borderRadius: "999px",
+                    padding: "3px 9px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Ready
+                </span>
+              </li>
+              <li
+                className="row-x"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  padding: "11px 0",
+                  borderTop: "1px solid #E6E6EA",
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    flex: "none",
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "10px",
+                    background: "#3B82F6",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ flex: "none" }}
+                  >
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="m3 7 9 6 9-6" />
+                  </svg>
+                </span>
+                <span style={{ flex: "1 1 auto", minWidth: "0" }}>
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      color: "#16150F",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Akti Hotel
+                  </span>
+                  <span
+                    style={{
+                      display: "block",
+                      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                      fontSize: "11px",
+                      color: "#5B584F",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Email · 18 lines · 07:22
+                  </span>
+                </span>
+                <span
+                  style={{
+                    flex: "none",
+                    fontSize: "12px",
+                    fontWeight: "500",
+                    color: "#0F6B46",
+                    background: "#DDF3E6",
+                    borderRadius: "999px",
+                    padding: "3px 9px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Sent
+                </span>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
