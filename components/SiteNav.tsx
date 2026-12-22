@@ -53,7 +53,7 @@ export default function SiteNav({ lang }: { lang: Lang }) {
     <nav className="sitenav" aria-label={t("Main")}>
       <div className="sitenav-in">
         <a className="brand" href="#" onClick={toTop} translate="no">
-          <Mark size={22} />
+          <Mark size={17} />
           Order Inbox
         </a>
         <div className="links d-only">

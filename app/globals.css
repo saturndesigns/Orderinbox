@@ -628,31 +628,15 @@ section[id] {
   color: inherit;
   text-decoration: none;
   font-family: "Noto Serif Display", "EB Garamond", Georgia, serif;
-  font-size: 24px;
+  font-size: 19px;
   letter-spacing: -0.01em;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   white-space: nowrap;
 }
-/* The logo is full size over the hero and a step smaller once the page has scrolled.
-   It is scaled in place, so the links beside it never move. */
-.sitenav .brand {
-  transform-origin: left center;
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-/* Narrow phones: the logo starts a little smaller so "Log in" stays on screen. */
-@media (max-width: 379px) {
-  .sitenav .brand {
-    font-size: 22px;
-    gap: 7px;
-  }
-  .sitenav .mark {
-    width: 20px;
-    height: 20px;
-  }
-}
+/* Narrowest phones: tighter spacing so "Log in" stays on screen. */
 @media (max-width: 350px) {
   .sitenav {
     padding-left: 14px !important;
@@ -662,17 +646,7 @@ section[id] {
     gap: 8px !important;
   }
   .sitenav .brand {
-    font-size: 19px;
     gap: 6px;
-  }
-  .sitenav .mark {
-    width: 17px;
-    height: 17px;
-  }
-}
-@media (min-width: 380px) {
-  .sitenav[data-scrolled] .brand {
-    transform: scale(0.8);
   }
 }
 .sitenav .links {
@@ -885,17 +859,13 @@ section[id] {
 }
 .sitenav[data-settling],
 .sitenav[data-settling] .sitenav-in,
-.sitenav[data-settling] .btn,
-.sitenav[data-settling] .brand,
-.sitenav[data-settling] .mark {
+.sitenav[data-settling] .btn {
   transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .sitenav,
   .sitenav-in,
-  .sitenav .btn,
-  .sitenav .brand,
-  .sitenav .mark {
+  .sitenav .btn {
     transition: none !important;
   }
   .stickycta {
