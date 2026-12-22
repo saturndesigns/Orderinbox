@@ -1,6 +1,6 @@
 import ChannelMark from "@/components/ChannelMark";
 
-/** Three plain statements about the product, on the sea at dusk. */
+/** Three product facts on the sea at dusk. */
 export default function Numbers() {
   return (
     <section
@@ -66,7 +66,7 @@ export default function Numbers() {
           }}
         >
           <div className="lab" style={{ color: "#fff" }}>
-            // The basics
+            // Order Inbox in numbers
           </div>
           <h2
             style={{
@@ -78,7 +78,7 @@ export default function Numbers() {
               lineHeight: "1.12",
             }}
           >
-            The idea is simple, and it stays that way.
+            A small set of numbers, because the idea is simple.
           </h2>
         </div>
         <div
@@ -98,12 +98,15 @@ export default function Numbers() {
             <div
               style={{
                 fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-                fontSize: "clamp(26px, 2.6vw, 34px)",
-                lineHeight: "1.1",
-                letterSpacing: "-0.01em",
+                fontSize: "clamp(72px, 9vw, 128px)",
+                lineHeight: ".9",
+                letterSpacing: "-0.03em",
               }}
             >
-              Every channel
+              6
+            </div>
+            <div className="lab" style={{ color: "#fff" }}>
+              Channels
             </div>
             <div style={{ fontSize: "14px", color: "#F1EEE6" }}>
               Viber, WhatsApp, SMS, email, phone and photo.
@@ -124,14 +127,17 @@ export default function Numbers() {
             <div
               style={{
                 fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-                fontSize: "clamp(26px, 2.6vw, 34px)",
-                lineHeight: "1.1",
-                letterSpacing: "-0.01em",
+                fontSize: "clamp(72px, 9vw, 128px)",
+                lineHeight: ".9",
+                letterSpacing: "-0.03em",
               }}
             >
-              A single queue
+              1
             </div>
-            <div style={{ fontSize: "14px", color: "#F1EEE6" }}>The whole desk works from the same list.</div>
+            <div className="lab" style={{ color: "#fff" }}>
+              Inbox
+            </div>
+            <div style={{ fontSize: "14px", color: "#F1EEE6" }}>One queue for the whole desk.</div>
           </div>
           <div
             style={{
@@ -147,16 +153,17 @@ export default function Numbers() {
             <div
               style={{
                 fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-                fontSize: "clamp(26px, 2.6vw, 34px)",
-                lineHeight: "1.1",
-                letterSpacing: "-0.01em",
+                fontSize: "clamp(72px, 9vw, 128px)",
+                lineHeight: ".9",
+                letterSpacing: "-0.03em",
               }}
             >
-              Your approval
+              0
             </div>
-            <div style={{ fontSize: "14px", color: "#F1EEE6" }}>
-              A person signs off every order before it reaches SoftOne.
+            <div className="lab" style={{ color: "#fff" }}>
+              Sent unapproved
             </div>
+            <div style={{ fontSize: "14px", color: "#F1EEE6" }}>A person signs off every order.</div>
           </div>
         </div>
       </div>

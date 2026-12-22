@@ -152,7 +152,7 @@ export default function Questions() {
               Which ERP does it work with?
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
-              SoftOne and Pylon. [OTHER ERPS, IF PLANNED]
+              SoftOne and Pylon.
             </dd>
           </div>
           <div
