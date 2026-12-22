@@ -771,16 +771,17 @@ section[id] {
     justify-content: center;
     width: 100%;
     min-height: 52px;
-    box-shadow: 0 12px 30px #16150f40;
   }
-  /* iPhone Safari (iOS 26) tints the strip behind its address bar with the background colour of whatever is
-     pinned to the foot of the screen. So the pinned button's background colour is the page's colour, and its
-     black fill is painted over it as an image, which Safari does not read. */
+  /* iPhone Safari (iOS 26) fills the strip behind its address bar with the colour of whatever is pinned to the
+     foot of the screen. A black button made that strip black, so the pinned button is the page's own colour,
+     with a dark outline. Do not give it a dark fill, as a colour or as an image. */
   .stickycta .btn.k,
   .stickycta .btn.k:hover {
-    background-color: #f5f3ee;
-    background-image: linear-gradient(#16150f, #16150f);
-    color: #f5f3ee;
+    background: #f5f3ee;
+    color: #16150f;
+    box-shadow:
+      inset 0 0 0 1.5px #16150f,
+      0 12px 30px #16150f40;
   }
   .stickycta[data-show] {
     transform: none;
@@ -881,10 +882,13 @@ section[id] {
     justify-content: center;
     min-height: 52px;
   }
+  /* The card sets the height here, so a taller card (a longer heading, a narrow screen) is never cut off
+     at the bottom of the hero: it starts 236px down, over Hermes, and keeps 26px beneath it. */
   .stage3 {
     flex: 1 1 100%;
     min-height: 0;
-    height: 668px;
+    padding: 236px 16px 26px;
+    box-sizing: border-box;
   }
   .stage3 .herm3 {
     left: auto;
@@ -895,9 +899,10 @@ section[id] {
     max-width: 440px;
   }
   .stage3 .card {
-    left: 16px;
-    right: 16px;
-    top: 236px;
+    position: relative !important;
+    top: auto;
+    left: auto;
+    right: auto;
     width: auto;
   }
 }

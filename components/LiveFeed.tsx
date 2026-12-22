@@ -144,6 +144,23 @@ function meta(o: Order, t: T) {
 
 export default function LiveFeed({ lang }: { lang: Lang }) {
   const t = tr(lang, el);
+  // Where each new order lands: the first row of the list. Measured, not fixed, because the card's heading is
+  // taller in some languages and on narrow screens, which moves the list down.
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const stage = list?.closest<HTMLElement>(".stage3");
+    if (!list || !stage) return;
+    const place = () => {
+      const top = list.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+      stage.style.setProperty("--ey", `${Math.round(top + 26)}px`);
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(stage);
+    if (list.parentElement) watch.observe(list.parentElement);
+    return () => watch.disconnect();
+  }, []);
   const [orders, setOrders] = useState<Order[]>(START);
   const [sent, setSent] = useState(SENT_AT_START);
   const [total, setTotal] = useState(TOTAL_AT_START);
@@ -281,7 +298,11 @@ export default function LiveFeed({ lang }: { lang: Lang }) {
             }}
           ></div>
         </div>
-        <ul className="feed-list" style={{ listStyle: "none", margin: 0, padding: 0, overflow: "hidden" }}>
+        <ul
+          ref={listRef}
+          className="feed-list"
+          style={{ listStyle: "none", margin: 0, padding: 0, overflow: "hidden" }}
+        >
           {orders.map((o) => (
             <li
               key={o.id}
