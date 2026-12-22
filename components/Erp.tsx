@@ -1,4 +1,6 @@
-/** ERP band on the harbour painting. Replace the two name tiles with the official logos. */
+import BrandLogo from "@/components/BrandLogo";
+
+/** ERP band on the harbour painting. The two tiles show the official logos once the files are in public/brand. */
 export default function Erp() {
   return (
     <section
@@ -102,7 +104,9 @@ export default function Erp() {
               color: "#16150F",
             }}
           >
-            SoftOne
+            <BrandLogo brand="softone" name="SoftOne">
+              SoftOne
+            </BrandLogo>
           </div>
           <div
             style={{
@@ -122,44 +126,17 @@ export default function Erp() {
               color: "#16150F",
             }}
           >
-            Pylon
+            <BrandLogo brand="pylon" name="Pylon">
+              Pylon
+            </BrandLogo>
           </div>
-          <div
-            style={{
-              flex: "1 1 150px",
-              maxWidth: "220px",
-              aspectRatio: "3 / 2",
-              boxSizing: "border-box",
-              borderRadius: "14px",
-              background: "#0b122080",
-              boxShadow: "inset 0 0 0 1px #ffffffb3",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "4px",
-              textAlign: "center",
-              padding: "12px",
-            }}
-          >
-            <span
-              style={{ fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif", fontSize: "21px" }}
-            >
-              Another ERP?
-            </span>
-            <a
-              href="#"
-              style={{
-                color: "#fff",
-                fontSize: "14px",
-                minHeight: "44px",
-                display: "inline-flex",
-                alignItems: "center",
-              }}
-            >
+          <p style={{ flex: "1 1 100%", margin: "0", fontSize: "13px", color: "#ffffffb3" }}>
+            On another ERP?{" "}
+            <a href="#start" style={{ color: "#ffffffd9" }}>
               Ask us
             </a>
-          </div>
+            .
+          </p>
         </div>
       </div>
     </section>

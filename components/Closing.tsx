@@ -129,10 +129,10 @@ export default function Closing() {
             <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
               Product
             </div>
-            <a href="#product">Overview</a>
-            <a href="#product">Order queue</a>
-            <a href="#how">Product matching</a>
-            <a href="#erp">SoftOne connection</a>
+            <a href="#how">How it works</a>
+            <a href="#wholesalers">Who it’s for</a>
+            <a href="#erp">SoftOne and Pylon</a>
+            <a href="#faq">Questions</a>
           </nav>
           <nav aria-label="Company" style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>

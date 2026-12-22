@@ -1,5 +1,7 @@
 import ChannelMark from "@/components/ChannelMark";
-/** Four tabs that play by themselves, each with a product screen: understands, matches, checks, posts.
+import TabsControl from "@/components/TabsControl";
+/** Four tabs, each with a product screen: understands, matches, checks, posts. TabsControl runs them:
+ * slow autoplay while on screen, pause under the pointer, and a chosen tab stays put.
  * Each caption splits the work in two: what Order Inbox handles and what you decide.
  * In each, a statue stands in the painting beside the screen (hidden on phones). */
 export default function HowItWorks() {
@@ -17,6 +19,7 @@ export default function HowItWorks() {
         gap: "40px",
       }}
     >
+      <TabsControl />
       <div
         style={{
           maxWidth: "1200px",
@@ -71,7 +74,7 @@ export default function HowItWorks() {
           }}
         >
           <li
-            className="tab"
+            className="tab on"
             style={{
               flex: "1 1 150px",
               position: "relative",
@@ -81,9 +84,6 @@ export default function HowItWorks() {
               flexDirection: "column",
               gap: "4px",
               borderRight: "1px solid #DBD7CC",
-              background: "#16150F",
-              color: "#F5F3EE",
-              animationDelay: "-16s",
             }}
           >
             <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: "11px" }}>
@@ -110,8 +110,6 @@ export default function HowItWorks() {
                 height: "3px",
                 background: "#1E4FA3",
                 transformOrigin: "left",
-                transform: "scaleX(0)",
-                animationDelay: "-16s",
               }}
             ></span>
           </li>
@@ -126,9 +124,6 @@ export default function HowItWorks() {
               flexDirection: "column",
               gap: "4px",
               borderRight: "1px solid #DBD7CC",
-              background: "transparent",
-              color: "#5B584F",
-              animationDelay: "-12s",
             }}
           >
             <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: "11px" }}>
@@ -155,8 +150,6 @@ export default function HowItWorks() {
                 height: "3px",
                 background: "#1E4FA3",
                 transformOrigin: "left",
-                transform: "scaleX(0)",
-                animationDelay: "-12s",
               }}
             ></span>
           </li>
@@ -171,9 +164,6 @@ export default function HowItWorks() {
               flexDirection: "column",
               gap: "4px",
               borderRight: "1px solid #DBD7CC",
-              background: "transparent",
-              color: "#5B584F",
-              animationDelay: "-8s",
             }}
           >
             <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: "11px" }}>
@@ -200,8 +190,6 @@ export default function HowItWorks() {
                 height: "3px",
                 background: "#1E4FA3",
                 transformOrigin: "left",
-                transform: "scaleX(0)",
-                animationDelay: "-8s",
               }}
             ></span>
           </li>
@@ -216,9 +204,6 @@ export default function HowItWorks() {
               flexDirection: "column",
               gap: "4px",
               borderRight: "1px solid #DBD7CC",
-              background: "transparent",
-              color: "#5B584F",
-              animationDelay: "-4s",
             }}
           >
             <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: "11px" }}>
@@ -245,8 +230,6 @@ export default function HowItWorks() {
                 height: "3px",
                 background: "#1E4FA3",
                 transformOrigin: "left",
-                transform: "scaleX(0)",
-                animationDelay: "-4s",
               }}
             ></span>
           </li>
@@ -262,14 +245,12 @@ export default function HowItWorks() {
           }}
         >
           <div
-            className="t4"
+            className="t4 on"
             style={{
               position: "absolute",
               inset: "0",
               overflow: "hidden",
               background: "#4F7F87",
-              opacity: "1",
-              animationDelay: "-16s",
             }}
           >
             <img
@@ -1281,8 +1262,6 @@ export default function HowItWorks() {
               inset: "0",
               overflow: "hidden",
               background: "#7C8152",
-              opacity: "0",
-              animationDelay: "-12s",
             }}
           >
             <img
@@ -2089,8 +2068,6 @@ export default function HowItWorks() {
               inset: "0",
               overflow: "hidden",
               background: "#6B5847",
-              opacity: "0",
-              animationDelay: "-8s",
             }}
           >
             <img
@@ -3149,8 +3126,6 @@ export default function HowItWorks() {
               inset: "0",
               overflow: "hidden",
               background: "#A8845A",
-              opacity: "0",
-              animationDelay: "-4s",
             }}
           >
             <img

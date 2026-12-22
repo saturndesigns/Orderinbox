@@ -246,54 +246,64 @@ a:hover {
   }
 }
 
-@keyframes oi-t4 {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  3%,
-  28% {
-    opacity: 1;
-    transform: none;
-  }
-  31%,
-  100% {
-    opacity: 0;
-    transform: none;
-  }
-}
+/* How it works tabs: TabsControl sets .on on the current tab and screen */
 .t4 {
-  animation: oi-t4 16s ease-in-out infinite both;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s 0.45s;
 }
-@keyframes oi-tab {
-  0%,
-  25% {
-    background: #16150f;
-    color: #f5f3ee;
-  }
-  25.01%,
-  100% {
-    background: transparent;
-    color: #5b584f;
-  }
+.t4.on {
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
+  transition: opacity 0.45s ease;
+}
+.t4.was {
+  opacity: 1;
+  visibility: visible;
+  z-index: 1;
 }
 .tab {
-  animation: oi-tab 16s linear infinite both;
+  cursor: pointer;
+  background: transparent;
+  color: #5b584f;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.tab:hover {
+  color: #16150f;
+}
+.tab.on {
+  background: #16150f;
+  color: #f5f3ee;
+}
+.tab:focus-visible {
+  outline: 2px solid #1e4fa3;
+  outline-offset: -2px;
 }
 @keyframes oi-bar {
-  0% {
+  from {
     transform: scaleX(0);
   }
-  25% {
+  to {
     transform: scaleX(1);
-  }
-  25.01%,
-  100% {
-    transform: scaleX(0);
   }
 }
 .bar {
-  animation: oi-bar 16s linear infinite both;
+  transform: scaleX(0);
+}
+.tab.on .bar {
+  animation: oi-bar var(--tab-stay, 10s) linear forwards;
+}
+.tabs-paused .tab.on .bar {
+  animation-play-state: paused;
+}
+.tabs-stopped .tab.on .bar {
+  animation: none;
+  transform: scaleX(1);
 }
 @property --pos {
   syntax: "<percentage>";
@@ -428,8 +438,10 @@ a:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .t4,
-  .tab,
-  .bar,
+  .t4.on,
+  .tab {
+    transition: none;
+  }
   .ba,
   .t2a,
   .t2b {
@@ -648,7 +660,7 @@ section[id] {
   }
 }
 @media (min-width: 900px) and (max-width: 1039px) {
-  .sitenav .links a[href="#wholesalers"] {
+  .sitenav .links a[href="#faq"] {
     display: none;
   }
 }

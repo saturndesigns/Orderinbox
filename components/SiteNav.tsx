@@ -44,9 +44,10 @@ export default function SiteNav() {
           Order Inbox
         </a>
         <div className="links d-only">
-          <a href="#product">Product</a>
           <a href="#how">How it works</a>
-          <a href="#wholesalers">For wholesalers</a>
+          <a href="#wholesalers">Who it’s for</a>
+          <a href="#erp">SoftOne and Pylon</a>
+          <a href="#faq">Questions</a>
         </div>
         <span className="sp" />
         <a className="btn login" href="#">

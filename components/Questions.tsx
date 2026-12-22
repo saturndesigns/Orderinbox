@@ -1,7 +1,7 @@
 /** Questions wholesalers ask first. */
 export default function Questions() {
   return (
-    <section style={{ background: "#FFFFFF", borderTop: "1px solid #DBD7CC" }}>
+    <section id="faq" style={{ background: "#FFFFFF", borderTop: "1px solid #DBD7CC", overflow: "hidden" }}>
       <div
         style={{
           maxWidth: "1200px",
@@ -32,10 +32,10 @@ export default function Questions() {
             What wholesalers ask first.
           </h2>
           <img
-            className="bob hide-sm"
+            className="hide-sm"
             src="/img/owl.webp"
             alt="Marble owl of Athena"
-            style={{ display: "block", width: "200px", marginTop: "24px" }}
+            style={{ display: "block", width: "300px", margin: "auto 0 -121px -88px", paddingTop: "8px" }}
           />
         </div>
         <dl style={{ flex: "2 1 520px", minWidth: "0", margin: "0" }}>
