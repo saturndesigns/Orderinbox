@@ -1,4 +1,5 @@
 import ChannelMark from "@/components/ChannelMark";
+import { Mark } from "@/components/Mark";
 import TabsControl from "@/components/TabsControl";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/HowItWorks";
@@ -378,8 +379,20 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
               >
                 <span
                   aria-hidden="true"
-                  style={{ width: "20px", height: "20px", borderRadius: "6px", background: "#2563EB" }}
-                ></span>
+                  style={{
+                    flex: "none",
+                    width: "20px",
+                    height: "20px",
+                    borderRadius: "6px",
+                    background: "#16150F",
+                    color: "#F5F3EE",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Mark size={12} />
+                </span>
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
                 <span style={{ color: "#5B584F" }}>{t("/ Order")}</span>
                 <span
@@ -1413,8 +1426,20 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
               >
                 <span
                   aria-hidden="true"
-                  style={{ width: "20px", height: "20px", borderRadius: "6px", background: "#2563EB" }}
-                ></span>
+                  style={{
+                    flex: "none",
+                    width: "20px",
+                    height: "20px",
+                    borderRadius: "6px",
+                    background: "#16150F",
+                    color: "#F5F3EE",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Mark size={12} />
+                </span>
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
                 <span style={{ color: "#5B584F" }}>{t("/ Match product")}</span>
                 <span
@@ -2239,8 +2264,20 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
               >
                 <span
                   aria-hidden="true"
-                  style={{ width: "20px", height: "20px", borderRadius: "6px", background: "#2563EB" }}
-                ></span>
+                  style={{
+                    flex: "none",
+                    width: "20px",
+                    height: "20px",
+                    borderRadius: "6px",
+                    background: "#16150F",
+                    color: "#F5F3EE",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Mark size={12} />
+                </span>
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
                 <span style={{ color: "#5B584F" }}>{t("/ Queue")}</span>
                 <span
@@ -3310,8 +3347,20 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
               >
                 <span
                   aria-hidden="true"
-                  style={{ width: "20px", height: "20px", borderRadius: "6px", background: "#2563EB" }}
-                ></span>
+                  style={{
+                    flex: "none",
+                    width: "20px",
+                    height: "20px",
+                    borderRadius: "6px",
+                    background: "#16150F",
+                    color: "#F5F3EE",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Mark size={12} />
+                </span>
                 <span style={{ fontWeight: "600" }}>Order Inbox</span>
                 <span style={{ color: "#5B584F" }}>{t("/ Order")}</span>
                 <span
