@@ -1,0 +1,438 @@
+/* Order Inbox landing page. Layout lives inline in the components; this file holds the shared classes and motion. */
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: #f5f3ee;
+  color: #16150f;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+img {
+  max-width: none;
+}
+
+a {
+  color: #16150f;
+}
+a:hover {
+  color: #1e4fa3;
+}
+.lab {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5b584f;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+.btn.k {
+  background: #16150f;
+  color: #f5f3ee;
+}
+.btn.k:hover {
+  background: #1e4fa3;
+  color: #fff;
+}
+.btn.o {
+  box-shadow: inset 0 0 0 1px #16150f;
+  color: #16150f;
+}
+.btn.o:hover {
+  box-shadow: inset 0 0 0 1px #1e4fa3;
+  color: #1e4fa3;
+}
+.btn.w {
+  background: #f5f3ee;
+  color: #16150f;
+}
+.btn.w:hover {
+  background: #fff;
+  color: #1e4fa3;
+}
+.nav a {
+  color: #5b584f;
+  text-decoration: none;
+  font-size: 14px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.nav a:hover {
+  color: #16150f;
+}
+@media (max-width: 900px) {
+  .ledger {
+    display: none !important;
+  }
+}
+.foot a {
+  color: #c9c5b9;
+  text-decoration: none;
+  font-size: 14px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.foot a:hover {
+  color: #fff;
+}
+
+.navl a {
+  color: #f1eee6;
+}
+.navl a:hover {
+  color: #fff;
+}
+.float {
+  box-shadow:
+    0 1px 2px #0000001f,
+    0 12px 28px -8px #00000059,
+    0 28px 56px -24px #00000066;
+}
+@keyframes oi-marq {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marq {
+  animation: oi-marq 38s linear infinite;
+}
+@keyframes oi-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.bob {
+  animation: oi-bob 5s ease-in-out infinite;
+}
+@keyframes oi-run {
+  0% {
+    left: 0%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+.run {
+  animation: oi-run 6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+@keyframes oi-ping {
+  0% {
+    box-shadow: 0 0 0 0 #2563eb66;
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px #2563eb00;
+  }
+}
+.ping {
+  animation: oi-ping 1.8s ease-out infinite;
+}
+@keyframes oi-in {
+  0%,
+  8% {
+    opacity: 0.25;
+    transform: translateY(4px);
+  }
+  20%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.seq {
+  animation: oi-in 6s ease-out infinite both;
+}
+.lift {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s;
+}
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 0 1px #16150f,
+    0 18px 30px -18px #16150f55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marq,
+  .bob,
+  .run,
+  .ping,
+  .seq {
+    animation: none;
+  }
+  .lift {
+    transition: none;
+  }
+}
+@keyframes oi-fly {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(0deg);
+  }
+  13% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(var(--r));
+  }
+  50% {
+    opacity: 1;
+    transform: translate(0, -7px) scale(1) rotate(var(--r));
+  }
+  87% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(var(--r));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-8px, -16px) scale(0.9) rotate(var(--r));
+  }
+}
+.fly {
+  animation: oi-fly 7s cubic-bezier(0.3, 0.7, 0.2, 1) infinite both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fly {
+    animation: none;
+  }
+}
+@media (max-width: 900px) {
+  .hide-sm {
+    display: none !important;
+  }
+  .stage {
+    min-height: 420px !important;
+  }
+  .ui-a {
+    left: 4% !important;
+    width: 74% !important;
+  }
+  .ui-b {
+    left: 4% !important;
+  }
+  .dash {
+    width: 100% !important;
+  }
+  .colm {
+    display: none !important;
+  }
+}
+
+@keyframes oi-t4 {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  3%,
+  24% {
+    opacity: 1;
+    transform: none;
+  }
+  27%,
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.t4 {
+  animation: oi-t4 16s ease-in-out infinite both;
+}
+@keyframes oi-tab {
+  0%,
+  25% {
+    background: #16150f;
+    color: #f5f3ee;
+  }
+  25.01%,
+  100% {
+    background: transparent;
+    color: #5b584f;
+  }
+}
+.tab {
+  animation: oi-tab 16s linear infinite both;
+}
+@keyframes oi-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  25% {
+    transform: scaleX(1);
+  }
+  25.01%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+.bar {
+  animation: oi-bar 16s linear infinite both;
+}
+@property --pos {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@keyframes oi-pos {
+  0%,
+  12% {
+    --pos: 88%;
+  }
+  44%,
+  62% {
+    --pos: 12%;
+  }
+  94%,
+  100% {
+    --pos: 88%;
+  }
+}
+.ba {
+  --pos: 50%;
+  animation: oi-pos 11s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  touch-action: pan-y;
+}
+.ba.held {
+  animation: none;
+}
+.ba .bw {
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+.ba .bk {
+  left: var(--pos);
+}
+.ba .br {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.ba .br:focus-visible + .bf {
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 6px #1e4fa3;
+}
+.ba .bf {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  pointer-events: none;
+}
+@keyframes oi-t5 {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  2.5%,
+  19% {
+    opacity: 1;
+    transform: none;
+  }
+  21.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.t5 {
+  animation: oi-t5 20s ease-in-out infinite both;
+}
+@keyframes oi-ci {
+  0%,
+  20% {
+    background: #16150f;
+    color: #f5f3ee;
+    box-shadow: inset 0 0 0 1px #16150f;
+  }
+  20.01%,
+  100% {
+    background: #fbfaf7;
+    color: #1e4fa3;
+    box-shadow: inset 0 0 0 1px #dbd7cc;
+  }
+}
+.ci {
+  animation: oi-ci 20s linear infinite both;
+}
+@keyframes oi-stem {
+  0%,
+  20% {
+    background: #1e4fa3;
+  }
+  20.01%,
+  100% {
+    background: #dbd7cc;
+  }
+}
+.stem {
+  animation: oi-stem 20s linear infinite both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t5,
+  .ci,
+  .stem {
+    animation: none;
+  }
+}
+@keyframes oi-t2 {
+  0%,
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+  50%,
+  95% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.t2a {
+  animation: oi-t2 6s ease-in-out infinite both;
+}
+.t2b {
+  animation: oi-t2 6s ease-in-out -3s infinite both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t4,
+  .tab,
+  .bar,
+  .ba,
+  .t2a,
+  .t2b {
+    animation: none;
+  }
+}

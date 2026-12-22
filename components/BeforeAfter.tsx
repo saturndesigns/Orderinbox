@@ -1,0 +1,1310 @@
+"use client";
+
+import type { FormEvent } from "react";
+
+/** The same morning twice. The line sweeps by itself until the visitor drags it (or uses the arrow keys). */
+export default function BeforeAfter() {
+  // Taking hold of the slider stops the automatic sweep; the line then follows the hand.
+  function slide(event: FormEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const frame = input.closest<HTMLElement>(".ba");
+    if (!frame) return;
+    frame.classList.add("held");
+    frame.style.setProperty("--pos", `${input.value}%`);
+  }
+
+  return (
+    <section
+      style={{
+        margin: "0 auto",
+        padding: "0 32px",
+        boxSizing: "border-box",
+        maxWidth: "1376px",
+        paddingTop: "112px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "40px",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: "1200px",
+          margin: "0 auto",
+          boxSizing: "border-box",
+          width: "100%",
+          padding: "0",
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "24px 64px",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+        }}
+      >
+        <div
+          style={{ flex: "2 1 480px", minWidth: "0", display: "flex", flexDirection: "column", gap: "20px" }}
+        >
+          <div className="lab" style={{}}>
+            // The morning
+          </div>
+          <h2
+            style={{
+              margin: "0",
+              fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
+              fontWeight: "400",
+              fontSize: "clamp(34px, 4vw, 52px)",
+              letterSpacing: "-0.02em",
+              lineHeight: "1.1",
+            }}
+          >
+            Start the day with one queue.
+          </h2>
+        </div>
+        <p style={{ flex: "1 1 280px", margin: "0", fontSize: "16px", color: "#5B584F" }}>
+          Everything that came in overnight is already read, sorted by delivery cut-off and waiting for a
+          look. Drag the line to compare.
+        </p>
+      </div>
+      <div
+        className="ba"
+        style={{
+          borderRadius: "20px",
+          overflow: "hidden",
+          position: "relative",
+          minHeight: "600px",
+          background: "#8A6A3E",
+          fontFamily: "Inter, system-ui, sans-serif",
+        }}
+      >
+        <img
+          src="/img/ruins.jpg"
+          alt=""
+          style={{
+            position: "absolute",
+            inset: "0",
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center 30%",
+            display: "block",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: "0",
+            background: "linear-gradient(180deg, #14130f33 0%, #14130f00 40%, #14130fb3 100%)",
+          }}
+        ></div>
+        <div
+          style={{
+            position: "absolute",
+            inset: "0",
+            boxSizing: "border-box",
+            padding: "72px clamp(16px, 4vw, 56px) 120px",
+            display: "flex",
+            justifyContent: "flex-end",
+            alignItems: "center",
+          }}
+        >
+          <div style={{ width: "100%", maxWidth: "560px", marginRight: "clamp(0px, 6vw, 96px)" }}>
+            <div
+              className="float"
+              style={{
+                width: "100%",
+                maxWidth: "560px",
+                boxSizing: "border-box",
+                background: "#fff",
+                borderRadius: "18px",
+                padding: "20px 22px",
+                fontFamily: "Inter, system-ui, sans-serif",
+                color: "#16150F",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  marginBottom: "10px",
+                }}
+              >
+                <span style={{ fontSize: "16px", fontWeight: "600" }}>Order queue</span>
+                <span style={{ fontSize: "12px", color: "#5B584F" }}>sorted by delivery cut-off</span>
+              </div>
+              <ul style={{ listStyle: "none", margin: "0", padding: "0" }}>
+                <li
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    padding: "10px 0",
+                    borderTop: "1px solid #ECECEE",
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      flex: "none",
+                      width: "26px",
+                      height: "26px",
+                      borderRadius: "8px",
+                      background: "#7C5CE0",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ flex: "none" }}
+                    >
+                      <path d="M4 5h16v11H9l-5 4z" />
+                    </svg>
+                  </span>
+                  <span
+                    style={{
+                      flex: "1 1 auto",
+                      minWidth: "0",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Platanos Taverna
+                  </span>
+                  <span
+                    className="hide-sm"
+                    style={{ fontSize: "13px", color: "#5B584F", whiteSpace: "nowrap" }}
+                  >
+                    3 lines · Wed 07:00
+                  </span>
+                  <span
+                    style={{
+                      flex: "none",
+                      fontSize: "12px",
+                      fontWeight: "500",
+                      color: "#9A3D06",
+                      background: "#FCEBDD",
+                      borderRadius: "999px",
+                      padding: "3px 9px",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Needs review
+                  </span>
+                </li>
+                <li
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    padding: "10px 0",
+                    borderTop: "1px solid #ECECEE",
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      flex: "none",
+                      width: "26px",
+                      height: "26px",
+                      borderRadius: "8px",
+                      background: "#2FA866",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ flex: "none" }}
+                    >
+                      <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+                    </svg>
+                  </span>
+                  <span
+                    style={{
+                      flex: "1 1 auto",
+                      minWidth: "0",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Café Aigli
+                  </span>
+                  <span
+                    className="hide-sm"
+                    style={{ fontSize: "13px", color: "#5B584F", whiteSpace: "nowrap" }}
+                  >
+                    6 lines · Wed 07:00
+                  </span>
+                  <span
+                    style={{
+                      flex: "none",
+                      fontSize: "12px",
+                      fontWeight: "500",
+                      color: "#0F6B46",
+                      background: "#DDF3E6",
+                      borderRadius: "999px",
+                      padding: "3px 9px",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Sent
+                  </span>
+                </li>
+                <li
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    padding: "10px 0",
+                    borderTop: "1px solid #ECECEE",
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      flex: "none",
+                      width: "26px",
+                      height: "26px",
+                      borderRadius: "8px",
+                      background: "#1E9E98",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ flex: "none" }}
+                    >
+                      <rect x="9" y="3" width="6" height="11" rx="3" />
+                      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                    </svg>
+                  </span>
+                  <span
+                    style={{
+                      flex: "1 1 auto",
+                      minWidth: "0",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Nikos Grill
+                  </span>
+                  <span
+                    className="hide-sm"
+                    style={{ fontSize: "13px", color: "#5B584F", whiteSpace: "nowrap" }}
+                  >
+                    4 lines · Wed 09:30
+                  </span>
+                  <span
+                    style={{
+                      flex: "none",
+                      fontSize: "12px",
+                      fontWeight: "500",
+                      color: "#0F6B46",
+                      background: "#DDF3E6",
+                      borderRadius: "999px",
+                      padding: "3px 9px",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Sent
+                  </span>
+                </li>
+                <li
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    padding: "10px 0",
+                    borderTop: "1px solid #ECECEE",
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      flex: "none",
+                      width: "26px",
+                      height: "26px",
+                      borderRadius: "8px",
+                      background: "#D9981A",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ flex: "none" }}
+                    >
+                      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                      <circle cx="12" cy="13" r="3.5" />
+                    </svg>
+                  </span>
+                  <span
+                    style={{
+                      flex: "1 1 auto",
+                      minWidth: "0",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Thalassa Meze
+                  </span>
+                  <span
+                    className="hide-sm"
+                    style={{ fontSize: "13px", color: "#5B584F", whiteSpace: "nowrap" }}
+                  >
+                    11 lines · Wed 11:00
+                  </span>
+                  <span
+                    style={{
+                      flex: "none",
+                      fontSize: "12px",
+                      fontWeight: "500",
+                      color: "#1D4ED8",
+                      background: "#E3ECFE",
+                      borderRadius: "999px",
+                      padding: "3px 9px",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Ready
+                  </span>
+                </li>
+                <li
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    padding: "10px 0",
+                    borderTop: "1px solid #ECECEE",
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      flex: "none",
+                      width: "26px",
+                      height: "26px",
+                      borderRadius: "8px",
+                      background: "#3B82F6",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ flex: "none" }}
+                    >
+                      <rect x="3" y="5" width="18" height="14" rx="2" />
+                      <path d="m3 7 9 6 9-6" />
+                    </svg>
+                  </span>
+                  <span
+                    style={{
+                      flex: "1 1 auto",
+                      minWidth: "0",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    Akti Hotel
+                  </span>
+                  <span
+                    className="hide-sm"
+                    style={{ fontSize: "13px", color: "#5B584F", whiteSpace: "nowrap" }}
+                  >
+                    18 lines · Thu 07:00
+                  </span>
+                  <span
+                    style={{
+                      flex: "none",
+                      fontSize: "12px",
+                      fontWeight: "500",
+                      color: "#0F6B46",
+                      background: "#DDF3E6",
+                      borderRadius: "999px",
+                      padding: "3px 9px",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Sent
+                  </span>
+                </li>
+              </ul>
+              <div
+                style={{
+                  borderTop: "1px solid #ECECEE",
+                  paddingTop: "12px",
+                  fontSize: "13px",
+                  color: "#5B584F",
+                }}
+              >
+                18 sent · 5 to check · 1 ready
+              </div>
+            </div>
+          </div>
+        </div>
+        <span
+          style={{
+            position: "absolute",
+            right: "20px",
+            top: "20px",
+            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            fontSize: "11px",
+            letterSpacing: ".08em",
+            textTransform: "uppercase",
+            color: "#16150F",
+            background: "#fff",
+            borderRadius: "999px",
+            padding: "6px 12px",
+          }}
+        >
+          With Order Inbox
+        </span>
+        <div
+          style={{
+            position: "absolute",
+            right: "28px",
+            bottom: "26px",
+            textAlign: "right",
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+            color: "#fff",
+            maxWidth: "44%",
+          }}
+        >
+          <div className="lab" style={{ color: "#fff" }}>
+            // 07:05 · after
+          </div>
+          <div
+            style={{
+              fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
+              fontSize: "clamp(24px, 2.6vw, 36px)",
+              lineHeight: "1.1",
+            }}
+          >
+            One queue. Five lines to check.
+          </div>
+        </div>
+        <div className="bw" style={{ position: "absolute", inset: "0", background: "#1B2433" }}>
+          <img
+            src="/img/sky.jpg"
+            alt=""
+            style={{
+              position: "absolute",
+              inset: "0",
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center top",
+              filter: "brightness(.5) saturate(.8)",
+            }}
+          />
+          <div
+            className="float"
+            style={{
+              position: "absolute",
+              left: "4%",
+              top: "12%",
+              width: "240px",
+              boxSizing: "border-box",
+              background: "#fff",
+              borderRadius: "14px 14px 14px 4px",
+              padding: "10px 12px",
+              transform: "rotate(-4deg)",
+              color: "#16150F",
+            }}
+          >
+            <span
+              style={{
+                position: "absolute",
+                right: "-8px",
+                top: "-8px",
+                minWidth: "22px",
+                height: "22px",
+                boxSizing: "border-box",
+                padding: "0 6px",
+                borderRadius: "999px",
+                background: "#E0523A",
+                color: "#fff",
+                fontSize: "11px",
+                fontWeight: "600",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              3
+            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  flex: "none",
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "7px",
+                  background: "#7C5CE0",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ flex: "none" }}
+                >
+                  <path d="M4 5h16v11H9l-5 4z" />
+                </svg>
+              </span>
+              <span
+                style={{
+                  fontSize: "12px",
+                  fontWeight: "600",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Platanos Taverna
+              </span>
+              <span
+                style={{
+                  marginLeft: "auto",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontSize: "10px",
+                  color: "#5B584F",
+                }}
+              >
+                23:40
+              </span>
+            </div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>
+              2 cs feta, the usual oil, tomatoes if good
+            </div>
+          </div>
+          <div
+            className="float"
+            style={{
+              position: "absolute",
+              left: "27%",
+              top: "8%",
+              width: "210px",
+              boxSizing: "border-box",
+              background: "#fff",
+              borderRadius: "14px 14px 14px 4px",
+              padding: "10px 12px",
+              transform: "rotate(3deg)",
+              color: "#16150F",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  flex: "none",
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "7px",
+                  background: "#2FA866",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ flex: "none" }}
+                >
+                  <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+                </svg>
+              </span>
+              <span
+                style={{
+                  fontSize: "12px",
+                  fontWeight: "600",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Missed call
+              </span>
+              <span
+                style={{
+                  marginLeft: "auto",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontSize: "10px",
+                  color: "#5B584F",
+                }}
+              >
+                23:52
+              </span>
+            </div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>Café Aigli · no voicemail</div>
+          </div>
+          <div
+            className="float"
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "14%",
+              width: "200px",
+              boxSizing: "border-box",
+              background: "#fff",
+              borderRadius: "14px 14px 14px 4px",
+              padding: "10px 12px",
+              transform: "rotate(-2deg)",
+              color: "#16150F",
+            }}
+          >
+            <span
+              style={{
+                position: "absolute",
+                right: "-8px",
+                top: "-8px",
+                minWidth: "22px",
+                height: "22px",
+                boxSizing: "border-box",
+                padding: "0 6px",
+                borderRadius: "999px",
+                background: "#E0523A",
+                color: "#fff",
+                fontSize: "11px",
+                fontWeight: "600",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              1
+            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  flex: "none",
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "7px",
+                  background: "#1E9E98",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ flex: "none" }}
+                >
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                </svg>
+              </span>
+              <span
+                style={{
+                  fontSize: "12px",
+                  fontWeight: "600",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Nikos Grill
+              </span>
+              <span
+                style={{
+                  marginLeft: "auto",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontSize: "10px",
+                  color: "#5B584F",
+                }}
+              >
+                05:58
+              </span>
+            </div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>Voice note · 1:12</div>
+          </div>
+          <div
+            className="float"
+            style={{
+              position: "absolute",
+              left: "70%",
+              top: "9%",
+              width: "240px",
+              boxSizing: "border-box",
+              background: "#fff",
+              borderRadius: "14px 14px 14px 4px",
+              padding: "10px 12px",
+              transform: "rotate(4deg)",
+              color: "#16150F",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  flex: "none",
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "7px",
+                  background: "#3B82F6",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ flex: "none" }}
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3 7 9 6 9-6" />
+                </svg>
+              </span>
+              <span
+                style={{
+                  fontSize: "12px",
+                  fontWeight: "600",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Akti Hotel
+              </span>
+              <span
+                style={{
+                  marginLeft: "auto",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontSize: "10px",
+                  color: "#5B584F",
+                }}
+              >
+                06:10
+              </span>
+            </div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>FW: FW: order weds (see pdf)</div>
+          </div>
+          <div
+            className="float"
+            style={{
+              position: "absolute",
+              left: "12%",
+              top: "40%",
+              width: "190px",
+              boxSizing: "border-box",
+              background: "#fff",
+              borderRadius: "14px 14px 14px 4px",
+              padding: "10px 12px",
+              transform: "rotate(3deg)",
+              color: "#16150F",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  flex: "none",
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "7px",
+                  background: "#D9981A",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ flex: "none" }}
+                >
+                  <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                  <circle cx="12" cy="13" r="3.5" />
+                </svg>
+              </span>
+              <span
+                style={{
+                  fontSize: "12px",
+                  fontWeight: "600",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Thalassa Meze
+              </span>
+              <span
+                style={{
+                  marginLeft: "auto",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontSize: "10px",
+                  color: "#5B584F",
+                }}
+              >
+                06:31
+              </span>
+            </div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>IMG_2291.jpg</div>
+          </div>
+          <div
+            className="float"
+            style={{
+              position: "absolute",
+              left: "33%",
+              top: "38%",
+              width: "210px",
+              boxSizing: "border-box",
+              background: "#fff",
+              borderRadius: "14px 14px 14px 4px",
+              padding: "10px 12px",
+              transform: "rotate(-3deg)",
+              color: "#16150F",
+            }}
+          >
+            <span
+              style={{
+                position: "absolute",
+                right: "-8px",
+                top: "-8px",
+                minWidth: "22px",
+                height: "22px",
+                boxSizing: "border-box",
+                padding: "0 6px",
+                borderRadius: "999px",
+                background: "#E0523A",
+                color: "#fff",
+                fontSize: "11px",
+                fontWeight: "600",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              1
+            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  flex: "none",
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "7px",
+                  background: "#7C5CE0",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ flex: "none" }}
+                >
+                  <path d="M4 5h16v11H9l-5 4z" />
+                </svg>
+              </span>
+              <span
+                style={{
+                  fontSize: "12px",
+                  fontWeight: "600",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Platanos Taverna
+              </span>
+              <span
+                style={{
+                  marginLeft: "auto",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontSize: "10px",
+                  color: "#5B584F",
+                }}
+              >
+                06:40
+              </span>
+            </div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>sorry cancel the oil</div>
+          </div>
+          <div
+            className="float"
+            style={{
+              position: "absolute",
+              left: "55%",
+              top: "42%",
+              width: "210px",
+              boxSizing: "border-box",
+              background: "#fff",
+              borderRadius: "14px 14px 14px 4px",
+              padding: "10px 12px",
+              transform: "rotate(2deg)",
+              color: "#16150F",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  flex: "none",
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "7px",
+                  background: "#2FA866",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ flex: "none" }}
+                >
+                  <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+                </svg>
+              </span>
+              <span
+                style={{
+                  fontSize: "12px",
+                  fontWeight: "600",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Voicemail
+              </span>
+              <span
+                style={{
+                  marginLeft: "auto",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontSize: "10px",
+                  color: "#5B584F",
+                }}
+              >
+                06:44
+              </span>
+            </div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>Unknown number · 0:41</div>
+          </div>
+          <div
+            className="float"
+            style={{
+              position: "absolute",
+              left: "76%",
+              top: "38%",
+              width: "230px",
+              boxSizing: "border-box",
+              background: "#fff",
+              borderRadius: "14px 14px 14px 4px",
+              padding: "10px 12px",
+              transform: "rotate(-4deg)",
+              color: "#16150F",
+            }}
+          >
+            <span
+              style={{
+                position: "absolute",
+                right: "-8px",
+                top: "-8px",
+                minWidth: "22px",
+                height: "22px",
+                boxSizing: "border-box",
+                padding: "0 6px",
+                borderRadius: "999px",
+                background: "#E0523A",
+                color: "#fff",
+                fontSize: "11px",
+                fontWeight: "600",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              2
+            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  flex: "none",
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "7px",
+                  background: "#3B82F6",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ flex: "none" }}
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3 7 9 6 9-6" />
+                </svg>
+              </span>
+              <span
+                style={{
+                  fontSize: "12px",
+                  fontWeight: "600",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Order desk
+              </span>
+              <span
+                style={{
+                  marginLeft: "auto",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontSize: "10px",
+                  color: "#5B584F",
+                }}
+              >
+                06:52
+              </span>
+            </div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>RE: did you get our order??</div>
+          </div>
+          <div
+            className="float"
+            style={{
+              position: "absolute",
+              left: "43%",
+              top: "62%",
+              width: "150px",
+              padding: "12px",
+              background: "#F6E27A",
+              color: "#3D3508",
+              fontSize: "14px",
+              lineHeight: "1.3",
+              transform: "rotate(5deg)",
+            }}
+          >
+            Call Platanos back!! which oil?
+          </div>
+          <span
+            style={{
+              position: "absolute",
+              left: "20px",
+              top: "20px",
+              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              fontSize: "11px",
+              letterSpacing: ".08em",
+              textTransform: "uppercase",
+              color: "#16150F",
+              background: "#fff",
+              borderRadius: "999px",
+              padding: "6px 12px",
+            }}
+          >
+            Today
+          </span>
+          <div
+            style={{
+              position: "absolute",
+              left: "28px",
+              bottom: "26px",
+              textAlign: "left",
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+              color: "#fff",
+              maxWidth: "44%",
+            }}
+          >
+            <div className="lab" style={{ color: "#fff" }}>
+              // 07:00 · before
+            </div>
+            <div
+              style={{
+                fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
+                fontSize: "clamp(24px, 2.6vw, 36px)",
+                lineHeight: "1.1",
+              }}
+            >
+              24 orders, five apps, one tired desk.
+            </div>
+          </div>
+        </div>
+        <div
+          aria-hidden="true"
+          className="bk"
+          style={{
+            position: "absolute",
+            top: "0",
+            bottom: "0",
+            width: "3px",
+            marginLeft: "-1.5px",
+            background: "#fff",
+            boxShadow: "0 0 0 1px #14130f33",
+          }}
+        >
+          <span
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              width: "30px",
+              height: "64px",
+              margin: "-32px 0 0 -15px",
+              borderRadius: "999px",
+              background: "#fff",
+              boxShadow: "0 8px 22px -6px #000000b3",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "4px",
+            }}
+          >
+            <i style={{ width: "2px", height: "20px", borderRadius: "2px", background: "#5B584F" }}></i>
+            <i style={{ width: "2px", height: "20px", borderRadius: "2px", background: "#5B584F" }}></i>
+          </span>
+        </div>
+        <input
+          className="br"
+          type="range"
+          min="4"
+          max="96"
+          step="0.5"
+          defaultValue="50"
+          aria-label="Drag to compare before and after"
+          onInput={slide}
+          onChange={slide}
+        />
+        <span className="bf" aria-hidden="true"></span>
+      </div>
+    </section>
+  );
+}
