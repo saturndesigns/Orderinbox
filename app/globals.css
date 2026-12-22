@@ -636,6 +636,53 @@ section[id] {
   gap: 9px;
   white-space: nowrap;
 }
+/* The logo is full size over the hero and a step smaller once the page has scrolled. */
+.sitenav .brand {
+  transition:
+    font-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    gap 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sitenav .mark {
+  transition:
+    width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Narrow phones: the logo starts a little smaller so "Log in" stays on screen. */
+@media (max-width: 379px) {
+  .sitenav .brand {
+    font-size: 22px;
+    gap: 7px;
+  }
+  .sitenav .mark {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (max-width: 350px) {
+  .sitenav {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .sitenav-in {
+    gap: 8px !important;
+  }
+  .sitenav .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .sitenav .mark {
+    width: 17px;
+    height: 17px;
+  }
+}
+.sitenav[data-scrolled] .brand {
+  font-size: 19px;
+  gap: 7px;
+}
+.sitenav[data-scrolled] .mark {
+  width: 17px;
+  height: 17px;
+}
 .sitenav .links {
   display: flex;
   gap: 28px;
@@ -849,13 +896,17 @@ section[id] {
 }
 .sitenav[data-settling],
 .sitenav[data-settling] .sitenav-in,
-.sitenav[data-settling] .btn {
+.sitenav[data-settling] .btn,
+.sitenav[data-settling] .brand,
+.sitenav[data-settling] .mark {
   transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .sitenav,
   .sitenav-in,
-  .sitenav .btn {
+  .sitenav .btn,
+  .sitenav .brand,
+  .sitenav .mark {
     transition: none !important;
   }
   .stickycta {
