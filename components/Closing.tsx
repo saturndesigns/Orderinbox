@@ -48,12 +48,12 @@ export default function Closing({ lang }: { lang: Lang }) {
                 margin: "0",
                 fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
                 fontWeight: "400",
-                fontSize: "clamp(38px, 4.6vw, 65px)",
+                fontSize: "clamp(38px, 4.6vw, 60px)",
                 lineHeight: "1.04",
                 letterSpacing: "-0.02em",
               }}
             >
-              <Lines text={t("Stop typing orders.\nLet Order Inbox do it.")} />
+              <Lines text={t("Order entry, automated.\nYou just approve.")} />
             </h2>
           </div>
           <div
@@ -78,7 +78,9 @@ export default function Closing({ lang }: { lang: Lang }) {
               alt=""
             />
             <p style={{ margin: "0", fontSize: "17px", color: "#C9C5B9" }}>
-              {t("Send us a day of your real orders. We will show you how they look as drafts in SoftOne.")}
+              {t(
+                "Order Inbox reads every message and builds the draft in SoftOne by itself. Send us a day of your orders and watch it work.",
+              )}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
               <a id="cta-close" className="btn w" href="#">
@@ -127,7 +129,7 @@ export default function Closing({ lang }: { lang: Lang }) {
               Order Inbox
             </span>
             <span style={{ fontSize: "14px", color: "#C9C5B9" }}>
-              {t("Every order, in one place, ready for SoftOne.")}
+              {t("Orders entered automatically, approved by you.")}
             </span>
           </div>
           <nav aria-label={t("Product")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>

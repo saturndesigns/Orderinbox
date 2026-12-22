@@ -1351,7 +1351,7 @@ html[lang="el"] .hero h1 {
 }
 @media (min-width: 960px) {
   #start > div {
-    padding-top: 136px !important;
+    padding-top: 152px !important;
   }
 }
 /* Greek: the first line of the closing headline is longer, so it is set a little smaller to stay on one line. */
