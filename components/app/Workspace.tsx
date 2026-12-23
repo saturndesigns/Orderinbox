@@ -747,27 +747,29 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
       </div>
 
       <nav className="oi-tabbar" aria-label={t("Main")}>
-        <button type="button" aria-current="page" onClick={() => window.scrollTo({ top: 0 })}>
-          <Icon name="grid" size={18} />
-          {t("Overview")}
-        </button>
-        <button type="button" onClick={soon}>
-          <Icon name="inbox" size={18} />
-          {t("Queue")}
-          {count.review > 0 && <i aria-hidden="true" />}
-        </button>
-        <button type="button" onClick={soon}>
-          <Icon name="up" size={18} />
-          {t("Sent")}
-        </button>
-        <button type="button" onClick={soon}>
-          <Icon name="people" size={18} />
-          {t("Customers")}
-        </button>
-        <button type="button" onClick={soon}>
-          <Icon name="dots" size={18} />
-          {t("More")}
-        </button>
+        {(
+          [
+            ["grid", t("Overview"), true, false],
+            ["inbox", t("Queue"), false, count.review > 0],
+            ["up", t("Sent"), false, false],
+            ["people", t("Customers"), false, false],
+            ["dots", t("More"), false, false],
+          ] as [IconName, string, boolean, boolean][]
+        ).map(([icon, name, here, dot]) => (
+          <button
+            key={name}
+            type="button"
+            aria-current={here ? "page" : undefined}
+            onClick={here ? () => window.scrollTo({ top: 0 }) : soon}
+          >
+            {/* The pill behind the icon is what marks the screen you are on, and it darkens under a press. */}
+            <span className="oi-tabicon">
+              <Icon name={icon} size={18} stroke={here ? 2.2 : 2} />
+              {dot && <i aria-hidden="true" />}
+            </span>
+            {name}
+          </button>
+        ))}
       </nav>
 
       <OrderDrawer

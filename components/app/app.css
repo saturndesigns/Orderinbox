@@ -2017,12 +2017,11 @@ body {
     z-index: 6;
     border-top: 1px solid var(--line);
     background: var(--surface);
-    padding: 4px 6px calc(10px + env(safe-area-inset-bottom));
+    padding: 4px 6px calc(8px + env(safe-area-inset-bottom));
   }
   .oi-tabbar button {
-    position: relative;
     flex: 1;
-    min-height: 48px;
+    min-height: 52px;
     border: 0;
     background: none;
     display: flex;
@@ -2034,14 +2033,32 @@ body {
     font-weight: 500;
     color: var(--muted);
   }
+  .oi-tabicon {
+    position: relative;
+    width: 52px;
+    height: 28px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 160ms;
+  }
+  /* The screen you are on: a filled pill behind the icon, and the name in ink and heavier. */
   .oi .oi-tabbar button[aria-current="page"] {
     color: var(--ink);
+    font-weight: 600;
   }
-  .oi-tabbar i {
+  .oi-tabbar button[aria-current="page"] .oi-tabicon {
+    background: var(--fill);
+  }
+  /* A press shows at once, before anything else on the screen answers. */
+  .oi-tabbar button:active .oi-tabicon {
+    background: var(--track);
+  }
+  .oi-tabicon i {
     position: absolute;
-    top: 6px;
-    left: 50%;
-    margin-left: 6px;
+    top: 3px;
+    right: 12px;
     width: 7px;
     height: 7px;
     border-radius: 999px;
