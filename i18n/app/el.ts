@@ -174,8 +174,6 @@ const el: Dict = {
   "Select the address to copy it": "Επίλεξε τη διεύθυνση για να την αντιγράψεις",
   "Forward order emails to your own Order Inbox address.":
     "Προώθησε τα email με παραγγελίες στη δική σου διεύθυνση Order Inbox.",
-  "Your address": "Η διεύθυνσή σου",
-  Sample: "Δείγμα",
   "Not linked yet": "Δεν έχει συνδεθεί ακόμη",
   "Open Order Inbox in the app you use": "Άνοιξε το Order Inbox στην εφαρμογή που χρησιμοποιείς",
   "Scan a code with your phone. The chat opens and your account is linked, with nothing to type.":
@@ -213,12 +211,21 @@ const el: Dict = {
   "Delivery day": "Ημέρα παράδοσης",
   "Any delivery day": "Παράδοση: όλες",
   "Clear filters": "Καθαρισμός φίλτρων",
+  "Copy your Order Inbox address": "Αντίγραψε τη διεύθυνσή σου στο Order Inbox",
+  "Every order email that reaches this address becomes an order here.":
+    "Κάθε email παραγγελίας που φτάνει σε αυτή τη διεύθυνση γίνεται παραγγελία εδώ.",
+  "Sample address. It reaches no one yet.": "Δείγμα διεύθυνσης. Δεν λειτουργεί ακόμη.",
+  "Forward an order email": "Προώθησε ένα email παραγγελίας",
+  "An example of an email": "Παράδειγμα email",
+  From: "Από",
+  To: "Προς",
+  "Order for tomorrow": "Παραγγελία για αύριο",
+  "Order ready to send": "Παραγγελία έτοιμη για αποστολή",
   Copy: "Αντιγραφή",
   "Forward an order email here, or set your mailbox to forward them all.":
     "Προώθησε εδώ ένα email με παραγγελία ή ρύθμισε το γραμματοκιβώτιό σου να τα προωθεί όλα.",
   "The customer is recognised from the original sender.": "Ο πελάτης αναγνωρίζεται από τον αρχικό αποστολέα.",
   "Attached PDFs and photos are read too.": "Διαβάζονται και τα συνημμένα PDF και οι φωτογραφίες.",
-  "Today by email": "Σήμερα με email",
   "Where customers and products come from, and where approved orders go.":
     "Από εδώ έρχονται οι πελάτες και τα προϊόντα, και εδώ πηγαίνουν οι εγκεκριμένες παραγγελίες.",
   Connection: "Σύνδεση",

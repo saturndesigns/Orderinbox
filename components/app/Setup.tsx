@@ -8,18 +8,15 @@ import {
   INTAKE_EMAIL,
   LINK_CODE,
   LINK_QR,
+  SAMPLE_ORDERS,
   UNITS,
   USER,
   product,
-  type Order,
 } from "@/lib/app/data";
 import { PageHead, useApp } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
-import OrderList from "@/components/app/OrderList";
 import { Logo, SourceTile } from "@/components/app/parts";
-import { fill } from "@/lib/app/logic";
-
-const fromEmail = (o: Order) => o.source === "email";
+import { fill, lineName, messageParts, qtyText } from "@/lib/app/logic";
 
 export function Chat() {
   const { lang, t, say, soon } = useApp();
@@ -200,7 +197,7 @@ function Qr({ rows, label }: { rows: string[]; label: string }) {
 }
 
 export function Email() {
-  const { t, say } = useApp();
+  const { lang, t, say } = useApp();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -214,34 +211,88 @@ export function Email() {
       say(t("Select the address to copy it"));
     }
   };
+  // One of the day's sample orders that came by email, shown as the email it was and the order it became.
+  const sample = SAMPLE_ORDERS.find((o) => o.id === "ORD-2238")!;
   return (
     <>
       <PageHead title="Email" note={t("Forward order emails to your own Order Inbox address.")} />
-      <div className="oi-split">
-        <section className="oi-card oi-panel" aria-labelledby="oi-address-title">
-          <div className="oi-panel-head">
-            <h2 id="oi-address-title">{t("Your address")}</h2>
-            <span className="oi-badge is-idle">
-              <span className="oi-dot" aria-hidden="true" />
-              {t("Sample")}
+      <div className="oi-guide">
+        <div className="oi-guide-steps">
+          <section className="oi-card oi-link-step is-now" aria-labelledby="oi-mail-1">
+            <i className="oi-num" aria-hidden="true">
+              1
+            </i>
+            <div>
+              <h2 id="oi-mail-1">{t("Copy your Order Inbox address")}</h2>
+              <p>{t("Every order email that reaches this address becomes an order here.")}</p>
+              <div className="oi-address">
+                <span className="oi-mono">{INTAKE_EMAIL}</span>
+                <button type="button" className="oi-btn is-small" onClick={copy}>
+                  {copied ? t("Copied") : t("Copy")}
+                </button>
+              </div>
+              <span className="oi-sub">{t("Sample address. It reaches no one yet.")}</span>
+            </div>
+          </section>
+          <section className="oi-card oi-link-step" aria-labelledby="oi-mail-2">
+            <i className="oi-num" aria-hidden="true">
+              2
+            </i>
+            <div>
+              <h2 id="oi-mail-2">{t("Forward an order email")}</h2>
+              <p>{t("Forward an order email here, or set your mailbox to forward them all.")}</p>
+            </div>
+          </section>
+          <Notes
+            points={[
+              ["check", t("The customer is recognised from the original sender.")],
+              ["check", t("Attached PDFs and photos are read too.")],
+              ["check", t("Nothing reaches SoftOne until someone approves the order.")],
+            ]}
+          />
+        </div>
+
+        {/* The same picture as on the chat page: what arrives, and the order it turns into. */}
+        <figure className="oi-phone">
+          <figcaption>
+            <Logo mark={14} />
+            <span>
+              <b>Order Inbox</b>
+              <span className="oi-sub">{t("An example of an email")}</span>
             </span>
+          </figcaption>
+          <div className="oi-chat">
+            <div className="oi-mail">
+              <span>
+                <span className="oi-sub">{t("From")}</span>
+                {sample.customer.name[lang]}
+              </span>
+              <span>
+                <span className="oi-sub">{t("To")}</span>
+                <span className="oi-mono">{INTAKE_EMAIL}</span>
+              </span>
+              <b>{t("Order for tomorrow")}</b>
+              <p>
+                {messageParts(sample, lang)
+                  .map((part) => part.text)
+                  .join("")}
+              </p>
+            </div>
+            <div className="oi-msg is-wide">
+              <b>{t("Order ready to send")}</b>
+              {sample.lines.map((line) => (
+                <span className="oi-msg-row" key={line.id}>
+                  <span>{lineName(line, lang)}</span>
+                  <span className="oi-num">
+                    {qtyText(line.qty, lang)} {UNITS[line.unit].short[lang]}
+                  </span>
+                </span>
+              ))}
+              <span className="oi-sub">{sample.customer.name[lang]}</span>
+            </div>
           </div>
-          <div className="oi-address">
-            <span className="oi-mono">{INTAKE_EMAIL}</span>
-            <button type="button" className="oi-btn is-small" onClick={copy}>
-              {copied ? t("Copied") : t("Copy")}
-            </button>
-          </div>
-          <p>{t("Forward an order email here, or set your mailbox to forward them all.")}</p>
-        </section>
-        <Notes
-          points={[
-            ["check", t("The customer is recognised from the original sender.")],
-            ["check", t("Attached PDFs and photos are read too.")],
-          ]}
-        />
+        </figure>
       </div>
-      <OrderList title={t("Today by email")} perPage={5} only={fromEmail} />
     </>
   );
 }

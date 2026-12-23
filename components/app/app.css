@@ -2242,6 +2242,47 @@ a.oi-kpi:active .oi-card {
   justify-content: space-between;
   gap: 12px;
 }
+.oi-msg.is-wide {
+  max-width: none;
+  align-self: stretch;
+}
+/* An email, as it arrives: who it is from and to, its subject, and what it says. */
+.oi-mail {
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--ring-in);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+}
+.oi-mail > span {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+}
+.oi-mail > span .oi-sub {
+  width: 34px;
+  flex: none;
+}
+.oi-mail .oi-mono {
+  font-size: 11.5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.oi-mail b {
+  font-weight: 600;
+  margin-top: 6px;
+}
+.oi-mail p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.oi-link-step .oi-address {
+  max-width: 420px;
+}
 .oi-note-icon {
   width: 22px;
   height: 22px;
