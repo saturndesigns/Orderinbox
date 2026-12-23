@@ -7,6 +7,7 @@ import type { Order, Source } from "@/lib/app/data";
 import { SOURCE_ORDER, byDelivery, fill, matchedTenths, needsYou, statusOf, when } from "@/lib/app/logic";
 import { Empty, ListSearch, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
 import Icon from "@/components/app/Icon";
+import Picker from "@/components/app/Picker";
 import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
 
 type Filter = "all" | "review" | "ready" | "sent";
@@ -118,30 +119,35 @@ export default function OrderList({
 
       {more && base.length > 0 && (
         <div className="oi-filters" role="group" aria-label={t("Filters")}>
-          <label className={`oi-field oi-pick${channel ? " is-on" : ""}`}>
-            <span className="oi-sr">{t("Channel")}</span>
-            <select value={channel ?? ""} onChange={(e) => setParam("channel", e.target.value || null)}>
-              <option value="">{t("All channels")}</option>
-              {SOURCE_ORDER.filter((s) => base.some((o) => o.source === s)).map((s) => (
-                <option key={s} value={s}>
-                  {sourceName(s, t)} ({base.filter(onDay).filter((o) => o.source === s).length})
-                </option>
-              ))}
-            </select>
-            <Icon name="down" size={13} stroke={2.2} />
-          </label>
-          <label className={`oi-field oi-pick${day ? " is-on" : ""}`}>
-            <span className="oi-sr">{t("Delivery day")}</span>
-            <select value={day ?? ""} onChange={(e) => setParam("day", e.target.value || null)}>
-              <option value="">{t("Any delivery day")}</option>
-              {days.map((d) => (
-                <option key={d} value={d}>
-                  {dayName(d)} ({base.filter(inChannel).filter((o) => o.delivery.startsWith(d)).length})
-                </option>
-              ))}
-            </select>
-            <Icon name="down" size={13} stroke={2.2} />
-          </label>
+          <Picker
+            label={t("Channel")}
+            value={channel ?? ""}
+            on={channel !== null}
+            onChange={(v) => setParam("channel", v || null)}
+            choices={[
+              { value: "", name: t("All channels"), meta: String(base.filter(onDay).length) },
+              ...SOURCE_ORDER.filter((s) => base.some((o) => o.source === s)).map((s) => ({
+                value: s as string,
+                name: sourceName(s, t),
+                meta: String(base.filter(onDay).filter((o) => o.source === s).length),
+                lead: <SourceTile source={s} />,
+              })),
+            ]}
+          />
+          <Picker
+            label={t("Delivery day")}
+            value={day ?? ""}
+            on={day !== null}
+            onChange={(v) => setParam("day", v || null)}
+            choices={[
+              { value: "", name: t("Any delivery day"), meta: String(base.filter(inChannel).length) },
+              ...days.map((d) => ({
+                value: d,
+                name: dayName(d),
+                meta: String(base.filter(inChannel).filter((o) => o.delivery.startsWith(d)).length),
+              })),
+            ]}
+          />
           {(channel || day) && (
             <button type="button" className="oi-btn is-quiet is-small" onClick={clearMore}>
               {t("Clear filters")}

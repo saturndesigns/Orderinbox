@@ -383,8 +383,10 @@ body {
 }
 
 /* Side menu */
+/* The side panel sits on the soft grey of v2's panel, so the white page beside it reads as the work surface. */
 .oi-side {
-  border-right: 1px solid var(--line);
+  background: var(--wash);
+  border-right: 1px solid var(--line-soft);
   position: sticky;
   top: 0;
   height: 100dvh;
@@ -445,7 +447,7 @@ body {
 }
 @media (hover: hover) {
   .oi-nav:hover:not([aria-current="page"]) {
-    background: var(--wash);
+    background: var(--fill);
   }
 }
 .oi-count {
@@ -1033,21 +1035,102 @@ a.oi-kpi:active .oi-card {
   gap: 8px;
   padding: 0 14px 12px;
 }
-.oi-pick {
-  height: 30px;
+/* A dropdown: a field-shaped button and, when open, the design system's menu. */
+.oi button.oi-pick {
+  border: 0;
   gap: 6px;
   cursor: pointer;
-}
-.oi-pick select {
-  width: auto;
-  flex-grow: 0;
   font-weight: 500;
+  color: var(--ink);
+  flex: none;
+  max-width: 100%;
+}
+.oi-pick svg {
+  color: var(--muted);
+  flex: none;
 }
 .oi-pick.is-on {
   box-shadow: inset 0 0 0 var(--strong) var(--ink);
 }
-.oi-pick.is-on:focus-within {
+.oi .oi-pick:focus-visible {
+  outline: none;
   box-shadow: var(--focus);
+}
+/* In a form it is a field like the others: full width, the field's height, the arrow at the far end. */
+.oi-filters .oi-pick {
+  height: 30px;
+}
+.oi button.oi-pick.is-wide {
+  width: 100%;
+  font-weight: 400;
+  justify-content: space-between;
+}
+.oi-pop {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px #18181b0f,
+    0 8px 24px #18181b14;
+  max-height: min(320px, calc(100dvh - 24px));
+  overflow-y: auto;
+  outline: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out),
+    overlay 120ms allow-discrete,
+    display 120ms allow-discrete;
+}
+.oi-pop:popover-open {
+  display: flex;
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .oi-pop:popover-open {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.oi-pop [role="option"] {
+  height: 30px;
+  border-radius: 8px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.oi-pop [role="option"].is-active {
+  background: var(--fill);
+}
+.oi-pop [role="option"] > span:not(.oi-sub):not(.oi-tile) {
+  flex-grow: 1;
+}
+.oi-pop [role="option"][aria-selected="true"] > span:not(.oi-sub):not(.oi-tile) {
+  font-weight: 500;
+}
+.oi-pop .oi-sub {
+  font-size: 11.5px;
+}
+.oi-pop .oi-tile {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+.oi-pop .oi-tile svg {
+  width: 11px;
+  height: 11px;
 }
 .oi-tablewrap {
   overflow-x: auto;
@@ -2403,12 +2486,16 @@ a.oi-kpi:active .oi-card {
   .oi-filters {
     padding: 0 12px 12px;
   }
-  .oi-pick {
-    flex: 1 1 150px;
+  .oi-filters .oi-pick,
+  .oi button.oi-pick.is-wide {
     height: 44px;
   }
-  .oi-pick select {
-    flex-grow: 1;
+  .oi .oi-filters .oi-pick {
+    flex: 1 1 150px;
+    justify-content: space-between;
+  }
+  .oi-pop [role="option"] {
+    height: 44px;
   }
   .oi-not-phone,
   .oi-qr {

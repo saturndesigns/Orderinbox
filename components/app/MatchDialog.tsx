@@ -6,6 +6,7 @@ import type { Lang, T } from "@/lib/i18n";
 import { PRODUCTS, UNITS, product, type Line, type Order, type UnitId } from "@/lib/app/data";
 import { fill, parseQty, qtyText, searchProducts } from "@/lib/app/logic";
 import Icon from "@/components/app/Icon";
+import Picker from "@/components/app/Picker";
 import { useLast, useModal } from "@/components/app/OrderDrawer";
 
 export type Choice = {
@@ -182,19 +183,16 @@ function Form({
               />
             </span>
           </label>
-          <label>
+          <div>
             <span className="oi-label">{t("Unit")}</span>
-            <span className="oi-field">
-              <select value={unit} onChange={(e) => setUnit(e.target.value as UnitId)}>
-                {(Object.keys(UNITS) as UnitId[]).map((u) => (
-                  <option key={u} value={u}>
-                    {UNITS[u].long[lang]}
-                  </option>
-                ))}
-              </select>
-              <Icon name="down" size={13} stroke={2.2} />
-            </span>
-          </label>
+            <Picker
+              label={t("Unit")}
+              value={unit}
+              wide
+              onChange={setUnit}
+              choices={(Object.keys(UNITS) as UnitId[]).map((u) => ({ value: u, name: UNITS[u].long[lang] }))}
+            />
+          </div>
         </div>
         {wrong && (
           <span id="oi-qty-wrong" className="oi-wrong" role="alert">
