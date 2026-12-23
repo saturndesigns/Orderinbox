@@ -405,6 +405,9 @@ body {
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.2px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 9px;
 }
 .oi-navlabel {
   font-size: 11px;
@@ -2215,10 +2218,20 @@ a.oi-kpi:active .oi-card {
     height: 28px;
     border-radius: 8px;
   }
+  /* Logo and name together are one link home; it takes the spare room so the buttons sit on the right. */
+  .oi-mobbrand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-right: auto;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 9px;
+  }
   .oi-mobhead b {
     font-size: 15px;
     font-weight: 600;
-    flex-grow: 1;
   }
   .oi-mobhead .oi-iconbtn {
     width: 44px;

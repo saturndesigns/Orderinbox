@@ -260,10 +260,11 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
       <div className="oi">
         <aside className="oi-side">
           <nav aria-label={t("Main")}>
-            <span className="oi-brand">
+            {/* The logo and name are the way back to the dashboard from anywhere. */}
+            <ViewLink to="overview" current={false} className="oi-brand">
               <Logo />
               <span>Order Inbox</span>
-            </span>
+            </ViewLink>
             <span className="oi-navlabel">{t("Main menu")}</span>
             {(["overview", "queue", "sent", "customers", "products"] as View[]).map(navItem)}
             <span className="oi-navlabel">{t("Channels")}</span>
@@ -289,8 +290,10 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
 
         <div className="oi-main">
           <header className="oi-mobhead">
-            <Logo mark={16} />
-            <b>Order Inbox</b>
+            <ViewLink to="overview" current={false} className="oi-mobbrand">
+              <Logo mark={16} />
+              <b>Order Inbox</b>
+            </ViewLink>
             {searchable && (
               <button type="button" className="oi-iconbtn" aria-label={t("Search")} onClick={focusSearch}>
                 <Icon name="search" />
