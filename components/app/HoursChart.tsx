@@ -1,9 +1,9 @@
 "use client";
 
-// Orders by half hour, drawn with Recharts. Loaded on its own (see Overview) so the library only
+// Orders by half hour or by day, drawn with Recharts. Loaded on its own (see Overview) so the library only
 // arrives with the screen that shows a chart.
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
-import type { HalfHour } from "@/lib/app/logic";
+import type { Slot } from "@/lib/app/logic";
 
 /** Axis text wears the same muted ink as other small print. Recharts sets the colour inline, so it is passed in. */
 const INK = { fill: "var(--muted)" };
@@ -14,7 +14,7 @@ const HOVER = { fill: "var(--ink)", fillOpacity: 0.035, stroke: "none" };
 type Names = { received: string; sent: string };
 
 /** Round axis steps: 1, 2 or 4 orders apart, so the scale never shows a fraction of an order. */
-function scale(rows: HalfHour[]) {
+function scale(rows: Slot[]) {
   const most = Math.max(1, ...rows.map((r) => Math.max(r.received, r.sent)));
   const step = most <= 4 ? 1 : most <= 8 ? 2 : 4 * Math.ceil(most / 16);
   const top = Math.ceil(most / step) * step;
@@ -22,13 +22,11 @@ function scale(rows: HalfHour[]) {
 }
 
 /** One readout for the half hour under the pointer: the figure first, then what it counts. */
-function Readout({ row, names }: { row: HalfHour | undefined; names: Names }) {
+function Readout({ row, names }: { row: Slot | undefined; names: Names }) {
   if (!row) return null;
   return (
     <div className="oi-tip">
-      <span className="oi-tip-when oi-num">
-        {row.start}–{row.end}
-      </span>
+      <span className="oi-tip-when oi-num">{row.span}</span>
       <span>
         <i className="is-received" />
         <b className="oi-num">{row.received}</b>
@@ -43,7 +41,7 @@ function Readout({ row, names }: { row: HalfHour | undefined; names: Names }) {
   );
 }
 
-export default function HoursChart({ rows, names }: { rows: HalfHour[]; names: Names }) {
+export default function HoursChart({ rows, names }: { rows: Slot[]; names: Names }) {
   const ticks = scale(rows);
   return (
     <BarChart
@@ -61,7 +59,7 @@ export default function HoursChart({ rows, names }: { rows: HalfHour[]; names: N
         </linearGradient>
       </defs>
       <CartesianGrid vertical={false} />
-      <XAxis dataKey="start" tickLine={false} tickMargin={8} minTickGap={6} tick={INK} />
+      <XAxis dataKey="label" tickLine={false} tickMargin={8} minTickGap={6} tick={INK} />
       <YAxis
         width={30}
         tickLine={false}
@@ -75,7 +73,7 @@ export default function HoursChart({ rows, names }: { rows: HalfHour[]; names: N
         cursor={HOVER}
         isAnimationActive={false}
         content={({ active, payload }) => (
-          <Readout row={active ? (payload?.[0]?.payload as HalfHour | undefined) : undefined} names={names} />
+          <Readout row={active ? (payload?.[0]?.payload as Slot | undefined) : undefined} names={names} />
         )}
       />
       <Bar

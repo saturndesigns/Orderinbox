@@ -6,6 +6,143 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Icon from "@/components/app/Icon";
 
+/** The parts every menu shares: a button, a popover placed under it, and closing when the page moves. */
+export function usePop() {
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const hide = () => {
+    if (menu.current?.matches(":popover-open")) menu.current.hidePopover();
+  };
+  const show = () => {
+    const m = menu.current;
+    const b = button.current;
+    if (!m || !b) return;
+    m.showPopover();
+    // Under the button and at least as wide; above it when there is no room below; never off the screen.
+    const at = b.getBoundingClientRect();
+    m.style.minWidth = `${at.width}px`;
+    const below = at.bottom + 6;
+    const above = at.top - 6 - m.offsetHeight;
+    m.style.top = `${below + m.offsetHeight > window.innerHeight - 12 && above > 12 ? above : below}px`;
+    m.style.left = `${Math.max(12, Math.min(at.left, window.innerWidth - m.offsetWidth - 12))}px`;
+    m.focus();
+  };
+  // The menu is placed once, when it opens. If the page moves under it, it closes instead of drifting.
+  useEffect(() => {
+    if (!open) return;
+    const moved = (e: Event) => {
+      if (e.target instanceof Node && menu.current?.contains(e.target)) return;
+      hide();
+    };
+    window.addEventListener("resize", moved);
+    window.addEventListener("scroll", moved, true);
+    return () => {
+      window.removeEventListener("resize", moved);
+      window.removeEventListener("scroll", moved, true);
+    };
+  }, [open]);
+  return { button, menu, open, setOpen, show, hide };
+}
+
+export type Action = {
+  name: string;
+  /** A second line under the name. */
+  note?: string;
+  lead?: React.ReactNode;
+  run: () => void;
+};
+
+/** A menu of things to do, opened from a button of its own: a row's actions, or what needs a look. */
+export function Menu({
+  label,
+  className,
+  children,
+  heading,
+  actions,
+  empty,
+  onClick,
+}: {
+  /** The button's name, read out; its `children` are what it shows. */
+  label: string;
+  className: string;
+  children: React.ReactNode;
+  heading?: string;
+  actions: Action[];
+  /** What to say when there is nothing to do. */
+  empty?: string;
+  onClick?: (e: React.MouseEvent) => void;
+}) {
+  const { button, menu, open, setOpen, show, hide } = usePop();
+  const move = (e: React.KeyboardEvent) => {
+    const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const to =
+      e.key === "ArrowDown"
+        ? Math.min(items.length - 1, at + 1)
+        : e.key === "ArrowUp"
+          ? Math.max(0, at - 1)
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? items.length - 1
+              : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    items[to]?.focus();
+  };
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        className={className}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={(e) => {
+          onClick?.(e);
+          if (open) hide();
+          else show();
+        }}
+      >
+        {children}
+      </button>
+      <div
+        ref={menu}
+        popover="auto"
+        role="menu"
+        aria-label={label}
+        tabIndex={-1}
+        className="oi-pop"
+        onToggle={(e) => setOpen(e.newState === "open")}
+        onKeyDown={move}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {heading && <span className="oi-pop-head">{heading}</span>}
+        {actions.map((a) => (
+          <button
+            key={a.name + (a.note ?? "")}
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              hide();
+              a.run();
+            }}
+          >
+            {a.lead}
+            <span>
+              {a.name}
+              {a.note && <span className="oi-sub">{a.note}</span>}
+            </span>
+          </button>
+        ))}
+        {actions.length === 0 && empty && <span className="oi-pop-empty">{empty}</span>}
+      </div>
+    </>
+  );
+}
+
 export type Choice<V extends string> = {
   value: V;
   name: string;
@@ -22,6 +159,9 @@ export default function Picker<V extends string>({
   onChange,
   on = false,
   wide = false,
+  heading,
+  face,
+  faceClass,
 }: {
   /** What is being chosen. Read out with the current choice; not shown. */
   label: string;
@@ -32,55 +172,29 @@ export default function Picker<V extends string>({
   on?: boolean;
   /** Fill the width on offer, as a form field does. */
   wide?: boolean;
+  /** A small title over the choices, such as "Quick ranges". */
+  heading?: string;
+  /** What the button shows, when it is more than the chosen name. */
+  face?: React.ReactNode;
+  /** The button's own class, when it is not drawn as a field. */
+  faceClass?: string;
 }) {
   const id = useId();
-  const button = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const { button, menu, open, setOpen, show: place, hide } = usePop();
   const [active, setActive] = useState(0);
   const chosen = Math.max(
     0,
     choices.findIndex((c) => c.value === value),
   );
-
-  const hide = () => {
-    if (menu.current?.matches(":popover-open")) menu.current.hidePopover();
-  };
   const show = () => {
-    const m = menu.current;
-    const b = button.current;
-    if (!m || !b) return;
     setActive(chosen);
-    m.showPopover();
-    // Under the button and at least as wide; above it when there is no room below; never off the screen.
-    const at = b.getBoundingClientRect();
-    m.style.minWidth = `${at.width}px`;
-    const below = at.bottom + 6;
-    const above = at.top - 6 - m.offsetHeight;
-    m.style.top = `${below + m.offsetHeight > window.innerHeight - 12 && above > 12 ? above : below}px`;
-    m.style.left = `${Math.max(12, Math.min(at.left, window.innerWidth - m.offsetWidth - 12))}px`;
-    m.focus();
+    place();
   };
   const pick = (v: V) => {
     hide();
     button.current?.focus();
     if (v !== value) onChange(v);
   };
-
-  // The menu is placed once, when it opens. If the page moves under it, it closes instead of drifting.
-  useEffect(() => {
-    if (!open) return;
-    const moved = (e: Event) => {
-      if (e.target instanceof Node && menu.current?.contains(e.target)) return;
-      hide();
-    };
-    window.addEventListener("resize", moved);
-    window.addEventListener("scroll", moved, true);
-    return () => {
-      window.removeEventListener("resize", moved);
-      window.removeEventListener("scroll", moved, true);
-    };
-  }, [open]);
 
   useEffect(() => {
     if (open) document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: "nearest" });
@@ -112,7 +226,7 @@ export default function Picker<V extends string>({
       <button
         ref={button}
         type="button"
-        className={`oi-field oi-pick${on ? " is-on" : ""}${wide ? " is-wide" : ""}`}
+        className={faceClass ?? `oi-field oi-pick${on ? " is-on" : ""}${wide ? " is-wide" : ""}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => (open ? hide() : show())}
@@ -124,8 +238,12 @@ export default function Picker<V extends string>({
         }}
       >
         <span className="oi-sr">{label}: </span>
-        <span className="oi-clip">{choices[chosen].name}</span>
-        <Icon name="down" size={13} stroke={2.2} />
+        {face ?? (
+          <>
+            <span className="oi-clip">{choices[chosen].name}</span>
+            <Icon name="down" size={13} stroke={2.2} />
+          </>
+        )}
       </button>
       <div
         ref={menu}
@@ -138,6 +256,7 @@ export default function Picker<V extends string>({
         onToggle={(e) => setOpen(e.newState === "open")}
         onKeyDown={keys}
       >
+        {heading && <span className="oi-pop-head">{heading}</span>}
         {choices.map((c, i) => (
           <div
             key={c.value}

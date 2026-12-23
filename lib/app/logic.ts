@@ -159,24 +159,61 @@ export function orderedToday(orders: Order[]) {
 /** When an order happened, for sorting and showing: when it was sent, or when it arrived today. */
 export const momentOf = (o: Order) => o.sentAt ?? `${NOW.slice(0, 10)}T${o.received}`;
 
-export type HalfHour = { start: string; end: string; received: number; sent: number };
+/** The dates the overview can show. */
+export type Range = "today" | "yesterday" | "week" | "month";
+export const RANGES: Range[] = ["today", "yesterday", "week", "month"];
+
+const shift = (day: string, by: number) => {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + by)).toISOString().slice(0, 10);
+};
+/** The first and last day of a range, counted back from today. */
+export function rangeDays(range: Range) {
+  const to = NOW.slice(0, 10);
+  if (range === "yesterday") return { from: shift(to, -1), to: shift(to, -1) };
+  if (range === "week") return { from: shift(to, -6), to };
+  if (range === "month") return { from: `${to.slice(0, 8)}01`, to };
+  return { from: to, to };
+}
+const dm = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+/** A range's dates, written short: 22/12/2026 for one day, 16–22/12 for several in a month. */
+export function rangeDates(range: Range) {
+  const { from, to } = rangeDays(range);
+  if (from === to) return `${dm(to)}/${to.slice(0, 4)}`;
+  return from.slice(5, 7) === to.slice(5, 7) ? `${from.slice(8, 10)}–${dm(to)}` : `${dm(from)}–${dm(to)}`;
+}
+/** The day an order counts for: today, or for an earlier day's order the day it was sent. */
+export const dayOf = (o: Order) => momentOf(o).slice(0, 10);
+
+/** One bar pair of the chart: a half hour of one day, or a whole day. */
+export type Slot = { label: string; span: string; received: number; sent: number };
 
 const clock = (min: number) =>
   `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
-/** Today's orders counted by the half hour they arrived in and the half hour they were sent in, from 06:00
- * (or the first order, if earlier) up to the half hour that holds now. */
-export function byHalfHour(orders: Order[]): HalfHour[] {
-  const day = NOW.slice(0, 10);
+/** Orders counted by when they arrived and when they were sent. One day is cut into half hours, from 06:00
+ * (or the first order, if earlier) to the last one, or to now for today. Several days are counted by day. */
+export function bySlot(orders: Order[], range: Range): Slot[] {
+  const { from, to } = rangeDays(range);
+  if (from !== to) {
+    const days: string[] = [];
+    for (let d = from; d <= to; d = shift(d, 1)) days.push(d);
+    return days.map((d) => ({
+      label: dm(d),
+      span: dm(d),
+      received: orders.filter((o) => dayOf(o) === d).length,
+      sent: orders.filter((o) => o.sentAt?.startsWith(d)).length,
+    }));
+  }
   const slot = (hhmm: string) => Math.floor(minutes(hhmm) / 30);
-  const sentToday = orders.filter((o) => o.sentAt?.startsWith(day)).map((o) => slot(o.sentAt!.slice(11)));
+  const sent = orders.filter((o) => o.sentAt?.startsWith(to)).map((o) => slot(o.sentAt!.slice(11)));
   const arrived = orders.map((o) => slot(o.received));
   const first = Math.min(12, ...arrived);
-  const last = Math.max(slot(NOW.slice(11)), ...arrived, ...sentToday);
+  const last = Math.max(to === NOW.slice(0, 10) ? slot(NOW.slice(11)) : first, ...arrived, ...sent);
   return Array.from({ length: last - first + 1 }, (_, i) => ({
-    start: clock((first + i) * 30),
-    end: clock((first + i + 1) * 30),
+    label: clock((first + i) * 30),
+    span: `${clock((first + i) * 30)}–${clock((first + i + 1) * 30)}`,
     received: arrived.filter((n) => n === first + i).length,
-    sent: sentToday.filter((n) => n === first + i).length,
+    sent: sent.filter((n) => n === first + i).length,
   }));
 }

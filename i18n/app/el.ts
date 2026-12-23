@@ -221,6 +221,48 @@ const el: Dict = {
   To: "Προς",
   "Order for tomorrow": "Παραγγελία για αύριο",
   "Order ready to send": "Παραγγελία έτοιμη για αποστολή",
+  Dates: "Ημερομηνίες",
+  "Quick ranges": "Γρήγορες επιλογές",
+  Yesterday: "Χθες",
+  "Last 7 days": "Τελευταίες 7 ημέρες",
+  "This month": "Αυτός ο μήνας",
+  "Here are the orders for the dates you picked, soonest delivery first.":
+    "Οι παραγγελίες για τις ημερομηνίες που διάλεξες, με πρώτη τη συντομότερη παράδοση.",
+  "Orders by day": "Παραγγελίες ανά ημέρα",
+  "Received against sent, each day.": "Λήψεις και αποστολές, ανά ημέρα.",
+  "Busiest day: {time} ({n} received)": "Πιο φορτωμένη ημέρα: {time} (ελήφθησαν {n})",
+  Day: "Ημέρα",
+  "Where these orders came from.": "Από πού ήρθαν αυτές οι παραγγελίες.",
+  "Yesterday’s orders": "Χθεσινές παραγγελίες",
+  "Orders, last 7 days": "Παραγγελίες, τελευταίες 7 ημέρες",
+  "Orders this month": "Παραγγελίες αυτού του μήνα",
+  "{a} of {b} orders": "{a} από {b} παραγγελίες",
+  "Waiting on you": "Σε περιμένουν",
+  "Nothing is waiting on you.": "Δεν σε περιμένει τίποτα.",
+  "See all {n} in the queue": "Δες και τις {n} στη λίστα",
+  "Open order": "Άνοιγμα παραγγελίας",
+  "See this customer’s orders": "Παραγγελίες αυτού του πελάτη",
+  "Copy order number": "Αντιγραφή αριθμού παραγγελίας",
+  "{id} copied": "Αντιγράφηκε: {id}",
+  "How Order Inbox works, in short.": "Πώς λειτουργεί το Order Inbox, με λίγα λόγια.",
+  "1. Orders come in": "1. Οι παραγγελίες έρχονται",
+  "Forward a customer’s message from Viber or WhatsApp, or forward their email. Order Inbox reads it and builds the order.":
+    "Προώθησε το μήνυμα ενός πελάτη από το Viber ή το WhatsApp, ή προώθησε το email του. Το Order Inbox το διαβάζει και ετοιμάζει την παραγγελία.",
+  "2. Someone checks them": "2. Κάποιος τις ελέγχει",
+  "Open an order to see the message beside its lines. Fix any line that is marked, then approve the order.":
+    "Άνοιξε μια παραγγελία για να δεις το μήνυμα δίπλα στις γραμμές της. Διόρθωσε όποια γραμμή είναι σημειωμένη και μετά έγκρινε την παραγγελία.",
+  "3. They go to SoftOne": "3. Πηγαίνουν στο SoftOne",
+  "An approved order is written to SoftOne. Nothing is sent without a person approving it.":
+    "Μια εγκεκριμένη παραγγελία καταχωρείται στο SoftOne. Τίποτα δεν αποστέλλεται χωρίς έγκριση από άνθρωπο.",
+  "What each status means": "Τι σημαίνει κάθε κατάσταση",
+  "A line was not clear. Someone picks the product or checks the quantity.":
+    "Μια γραμμή δεν ήταν σαφής. Κάποιος διαλέγει το προϊόν ή ελέγχει την ποσότητα.",
+  "A product was not found in your list. Someone picks it, or removes the line.":
+    "Ένα προϊόν δεν βρέθηκε στη λίστα σου. Κάποιος το διαλέγει ή αφαιρεί τη γραμμή.",
+  "Every line matched. It waits for someone to approve and send it.":
+    "Όλες οι γραμμές αντιστοιχίστηκαν. Περιμένει κάποιον να την εγκρίνει και να τη στείλει.",
+  "Approved and written to SoftOne. From here it is changed in SoftOne.":
+    "Εγκρίθηκε και καταχωρήθηκε στο SoftOne. Από εδώ και πέρα αλλάζει στο SoftOne.",
   Copy: "Αντιγραφή",
   "Forward an order email here, or set your mailbox to forward them all.":
     "Προώθησε εδώ ένα email με παραγγελία ή ρύθμισε το γραμματοκιβώτιό σου να τα προωθεί όλα.",

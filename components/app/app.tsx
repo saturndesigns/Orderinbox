@@ -17,6 +17,7 @@ export const VIEWS = [
   "chat",
   "email",
   "softone",
+  "help",
 ] as const;
 export type View = (typeof VIEWS)[number];
 
@@ -42,6 +43,8 @@ export type App = {
   /** "Today · 08:42" for today, "Mon 21 Dec" for an earlier day. */
   dayText: (iso: string) => string;
   sendAllReady: () => void;
+  /** Approves one order and sends it to the ERP. */
+  sendOne: (id: string) => void;
   loadSample: () => void;
   say: (text: string) => void;
   /** For controls whose screen does not exist yet. */

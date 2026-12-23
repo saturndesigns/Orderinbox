@@ -638,6 +638,21 @@ b.oi-crumb {
   white-space: nowrap;
   flex: none;
 }
+/* It is a button: it opens the quick ranges. */
+.oi button.oi-date {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+@media (hover: hover) {
+  .oi button.oi-date:hover {
+    background: var(--wash);
+  }
+}
+.oi-date > span:first-of-type {
+  padding-right: 8px;
+}
 .oi-date > span {
   display: inline-flex;
   align-items: center;
@@ -1123,6 +1138,82 @@ a.oi-kpi:active .oi-card {
 .oi-pop .oi-sub {
   font-size: 11.5px;
 }
+/* The bell carries a dot while an order is waiting on someone. */
+.oi-bell {
+  position: relative;
+}
+.oi-bell > i {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--review-dot);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.oi-meanings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.oi-meanings li {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.oi-meanings .oi-badge {
+  justify-self: start;
+}
+/* A panel's heading is the same size whether or not it sits in a heading row. */
+.oi-panel > h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.oi-meanings li > span:last-child {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.oi-pop-head {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 6px 8px 4px;
+}
+.oi-pop-empty {
+  padding: 10px 8px;
+  color: var(--muted);
+}
+/* A thing to do: a button drawn as a menu row. With a second line it is taller. */
+.oi .oi-pop [role="menuitem"] {
+  min-height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.oi .oi-pop [role="menuitem"] > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.oi .oi-pop [role="menuitem"]:hover,
+.oi .oi-pop [role="menuitem"]:focus-visible {
+  background: var(--fill);
+  outline: none;
+}
+
 .oi-pop .oi-tile {
   width: 20px;
   height: 20px;

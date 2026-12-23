@@ -6,51 +6,87 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { LINK_CODE, STATS, USER } from "@/lib/app/data";
 import {
+  RANGES,
   SOURCE_COLOR,
-  byHalfHour,
+  bySlot,
   channelShares,
+  dayOf,
   decimal,
   duration,
   fill,
+  needsYou,
   oldestWait,
+  rangeDates,
+  rangeDays,
   statusOf,
-  today,
   when,
+  type Range,
 } from "@/lib/app/logic";
 import { PageHead, SendReady, ViewLink, useApp, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import OrderList from "@/components/app/OrderList";
+import Picker from "@/components/app/Picker";
 import { DayTile, StatusBadge, sourceName } from "@/components/app/parts";
 
 // The charting library is fetched with the chart, after the page is up; the space for it is already held.
 const HoursChart = dynamic(() => import("@/components/app/HoursChart"), { ssr: false });
 
 export default function Overview() {
-  const { lang, t, orders, loaded, count, open } = useApp();
+  const { lang, t, orders, history, loaded, open, param, setParam } = useApp();
   if (!loaded) return <FirstSteps />;
+
+  // The dates on show are kept in the address (/app?range=week), like the lists' filters.
+  const asked = param("range") as Range | null;
+  const range: Range = asked && RANGES.includes(asked) ? asked : "today";
+  const isToday = range === "today";
+  const { from, to } = rangeDays(range);
+  const shown = isToday ? orders : [...orders, ...history].filter((o) => dayOf(o) >= from && dayOf(o) <= to);
+  const rangeName: Record<Range, string> = {
+    today: t("Today"),
+    yesterday: t("Yesterday"),
+    week: t("Last 7 days"),
+    month: t("This month"),
+  };
+  const byDay = from !== to;
+  const review = shown.filter(needsYou).length;
 
   const next = [...orders]
     .filter((o) => !o.sent)
     .sort((a, b) => a.delivery.localeCompare(b.delivery))
     .slice(0, 3);
-  const shares = channelShares(orders);
-  const hours = byHalfHour(orders);
+  const shares = channelShares(shown);
+  const hours = bySlot(shown, range);
   const busiest = hours.reduce((a, b) => (b.received > a.received ? b : a));
 
   return (
     <>
       <PageHead
         title={fill(t("Good morning, {name}"), { name: USER.name[lang] })}
-        note={t("Here are today’s orders, soonest delivery first.")}
+        note={
+          isToday
+            ? t("Here are today’s orders, soonest delivery first.")
+            : t("Here are the orders for the dates you picked, soonest delivery first.")
+        }
       >
-        <div className="oi-date">
-          <span>
-            <Icon name="calendar" size={14} />
-            <b>{t("Today")}</b>
-          </span>
-          <i />
-          <span className="oi-num">{today()}</span>
-        </div>
+        <Picker
+          label={t("Dates")}
+          heading={t("Quick ranges")}
+          value={range}
+          onChange={(r) => setParam("range", r === "today" ? null : r)}
+          choices={RANGES.map((r) => ({ value: r, name: rangeName[r], meta: rangeDates(r) }))}
+          faceClass="oi-date"
+          face={
+            <>
+              <span>
+                <Icon name="calendar" size={14} />
+                <b>{rangeName[range]}</b>
+                <Icon name="down" size={12} stroke={2.2} />
+              </span>
+              <i />
+              <span className="oi-num">{rangeDates(range)}</span>
+            </>
+          }
+        />
         <SendReady />
       </PageHead>
 
@@ -59,21 +95,25 @@ export default function Overview() {
         <Kpi
           icon="inbox"
           tone="g-blue"
-          name={t("Orders today")}
-          value={count.all}
-          chip={`${decimal(STATS.ordersVsLastWeek, lang)}%`}
+          name={isToday ? t("Orders today") : t("Orders")}
+          value={shown.length}
+          chip={isToday ? `${decimal(STATS.ordersVsLastWeek, lang)}%` : undefined}
           trend="trendUp"
-          note={t("vs last Tuesday")}
+          note={isToday ? t("vs last Tuesday") : rangeName[range]}
         />
         <Kpi
           icon="alert"
           tone="g-amber"
           name={t("Needs review")}
-          value={count.review}
-          chip={String(Math.abs(STATS.reviewVsYesterday))}
+          value={review}
+          chip={isToday ? String(Math.abs(STATS.reviewVsYesterday)) : undefined}
           trend="trendDown"
           warm
-          note={count.review ? fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) }) : ""}
+          note={
+            review
+              ? fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) })
+              : rangeName[range]
+          }
           to="queue"
           params={{ filter: "review" }}
         />
@@ -81,12 +121,12 @@ export default function Overview() {
           icon="up"
           tone="g-teal"
           name={t("Sent to SoftOne")}
-          value={count.sent}
-          chip={`${decimal(STATS.sentVsLastWeek, lang)}%`}
+          value={shown.filter((o) => o.sent).length}
+          chip={isToday ? `${decimal(STATS.sentVsLastWeek, lang)}%` : undefined}
           trend="trendUp"
-          note={fill(t("{n} without edits"), { n: orders.filter((o) => o.sent && !o.edited).length })}
+          note={fill(t("{n} without edits"), { n: shown.filter((o) => o.sent && !o.edited).length })}
           to="sent"
-          params={{ span: "today" }}
+          params={isToday ? { span: "today" } : range === "yesterday" ? { span: "earlier" } : undefined}
         />
         <Kpi
           icon="clock"
@@ -99,7 +139,7 @@ export default function Overview() {
         />
       </div>
 
-      {next.length > 0 && (
+      {range !== "yesterday" && next.length > 0 && (
         <section className="oi-tray oi-next" aria-labelledby="oi-next-title">
           <div className="oi-next-head">
             <b id="oi-next-title">{t("Up next")}</b>
@@ -132,8 +172,10 @@ export default function Overview() {
         <section className="oi-card oi-panel" aria-labelledby="oi-hours-title">
           <div className="oi-panel-head">
             <div>
-              <h2 id="oi-hours-title">{t("Orders by hour")}</h2>
-              <span className="oi-sub">{t("Received against sent, every half hour.")}</span>
+              <h2 id="oi-hours-title">{byDay ? t("Orders by day") : t("Orders by hour")}</h2>
+              <span className="oi-sub">
+                {byDay ? t("Received against sent, each day.") : t("Received against sent, every half hour.")}
+              </span>
             </div>
           </div>
           <div className="oi-legend">
@@ -154,25 +196,25 @@ export default function Overview() {
           <div className="oi-sr">
             <table>
               <caption>
-                {t("Orders by hour")}.{" "}
-                {fill(t("Busiest half hour: {time} ({n} received)"), {
-                  time: busiest.start,
-                  n: busiest.received,
-                })}
+                {byDay ? t("Orders by day") : t("Orders by hour")}.{" "}
+                {fill(
+                  byDay
+                    ? t("Busiest day: {time} ({n} received)")
+                    : t("Busiest half hour: {time} ({n} received)"),
+                  { time: busiest.label, n: busiest.received },
+                )}
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">{t("Time")}</th>
+                  <th scope="col">{byDay ? t("Day") : t("Time")}</th>
                   <th scope="col">{t("Received")}</th>
                   <th scope="col">{t("Sent")}</th>
                 </tr>
               </thead>
               <tbody>
                 {hours.map((h) => (
-                  <tr key={h.start}>
-                    <th scope="row">
-                      {h.start}–{h.end}
-                    </th>
+                  <tr key={h.label}>
+                    <th scope="row">{h.span}</th>
                     <td>{h.received}</td>
                     <td>{h.sent}</td>
                   </tr>
@@ -186,11 +228,13 @@ export default function Overview() {
           <div className="oi-panel-head">
             <div>
               <h2 id="oi-channel-title">{t("By channel")}</h2>
-              <span className="oi-sub">{t("Where today’s orders came from.")}</span>
+              <span className="oi-sub">
+                {isToday ? t("Where today’s orders came from.") : t("Where these orders came from.")}
+              </span>
             </div>
           </div>
           <div className="oi-total">
-            <b className="oi-num">{count.all}</b>
+            <b className="oi-num">{shown.length}</b>
             <span className="oi-sub">{t("orders")}</span>
           </div>
           <div className="oi-strip" aria-hidden="true">
@@ -217,7 +261,22 @@ export default function Overview() {
       </div>
 
       {/* The whole day, sent orders included. The Order queue screen is the part of it still to do. */}
-      <OrderList title={t("Today’s orders")} perPage={5} tabs={["all", "review", "ready", "sent"]} />
+      {isToday ? (
+        <OrderList title={t("Today’s orders")} perPage={5} tabs={["all", "review", "ready", "sent"]} />
+      ) : (
+        <OrderList
+          title={
+            {
+              yesterday: t("Yesterday’s orders"),
+              week: t("Orders, last 7 days"),
+              month: t("Orders this month"),
+            }[range]
+          }
+          perPage={5}
+          tabs={["all", "review", "ready", "sent"]}
+          from={shown}
+        />
+      )}
     </>
   );
 }
@@ -318,7 +377,8 @@ function Kpi({
   tone: string;
   name: string;
   value: number | string;
-  chip: string;
+  /** A change against an earlier period. Left out when there is nothing to compare with. */
+  chip?: string;
   trend: IconName;
   note: string;
   warm?: boolean;
@@ -344,10 +404,12 @@ function Kpi({
         <span className="oi-kpi-value oi-num">{value}</span>
       </div>
       <div className="oi-kpi-foot">
-        <span className={warm ? "oi-chip is-warm oi-num" : "oi-chip oi-num"}>
-          <Icon name={trend} size={12} stroke={2.4} />
-          {chip}
-        </span>
+        {chip !== undefined && (
+          <span className={warm ? "oi-chip is-warm oi-num" : "oi-chip oi-num"}>
+            <Icon name={trend} size={12} stroke={2.4} />
+            {chip}
+          </span>
+        )}
         <span className="oi-sub oi-clip">{note}</span>
       </div>
     </>

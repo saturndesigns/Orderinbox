@@ -7,7 +7,7 @@ import type { Order, Source } from "@/lib/app/data";
 import { SOURCE_ORDER, byDelivery, fill, matchedTenths, needsYou, statusOf, when } from "@/lib/app/logic";
 import { Empty, ListSearch, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
 import Icon from "@/components/app/Icon";
-import Picker from "@/components/app/Picker";
+import Picker, { Menu } from "@/components/app/Picker";
 import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
 
 type Filter = "all" | "review" | "ready" | "sent";
@@ -20,6 +20,7 @@ export default function OrderList({
   caughtUp = false,
   inAddress = false,
   more = false,
+  from,
 }: {
   title: string;
   perPage: number;
@@ -34,14 +35,17 @@ export default function OrderList({
   inAddress?: boolean;
   /** Offer the channel and delivery-day filters as well. They live in the address, like the status. */
   more?: boolean;
+  /** The orders to list, when they are not today's: the overview shows other dates too. */
+  from?: Order[];
 }) {
-  const { lang, t, orders, count, query, setQuery, open, soon, param, setParam } = useApp();
+  const { lang, t, orders, count, query, setQuery, open, openCustomer, sendOne, say, param, setParam } =
+    useApp();
   const [held, setHeld] = useState<Filter>("all");
   const asked = param("filter") as Filter | null;
   const filter = inAddress ? (asked && tabs?.includes(asked) ? asked : "all") : held;
   const setFilter = (f: Filter) => (inAddress ? setParam("filter", f === "all" ? null : f) : setHeld(f));
 
-  const base = [...orders].sort(byDelivery).filter(only ?? (() => true));
+  const base = [...(from ?? orders)].sort(byDelivery).filter(only ?? (() => true));
   // The two extra filters. Each one's choices are counted with the other applied, so a count is what you get.
   const days = [...new Set(base.map((o) => o.delivery.slice(0, 10)))].sort();
   const askedChannel = more ? (param("channel") as Source | null) : null;
@@ -255,17 +259,32 @@ export default function OrderList({
                       </td>
                       <td className="oi-c5">
                         <div className="oi-end">
-                          <button
-                            type="button"
+                          <Menu
+                            label={t("More actions")}
                             className="oi-iconbtn is-26"
-                            aria-label={t("More actions")}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              soon();
-                            }}
+                            onClick={(e) => e.stopPropagation()}
+                            actions={[
+                              { name: t("Open order"), run: () => open(o.id) },
+                              ...(statusOf(o) === "ready"
+                                ? [{ name: t("Approve and send"), run: () => sendOne(o.id) }]
+                                : []),
+                              {
+                                name: t("See this customer’s orders"),
+                                run: () => openCustomer(o.customer.code),
+                              },
+                              {
+                                name: t("Copy order number"),
+                                run: () => {
+                                  navigator.clipboard?.writeText(o.id).then(
+                                    () => say(fill(t("{id} copied"), { id: o.id })),
+                                    () => say(o.id),
+                                  );
+                                },
+                              },
+                            ]}
                           >
                             <Icon name="dots" />
-                          </button>
+                          </Menu>
                         </div>
                       </td>
                     </tr>
@@ -305,13 +324,19 @@ export default function OrderList({
         <div className="oi-queue-foot">
           <span className="oi-sub oi-num">
             <span className="oi-foot-wide">
-              {fill(t("{a} of {b} orders · {c} sent today"), {
-                a: rows.length,
-                b: listed.length,
-                c: count.sent,
-              })}
+              {from
+                ? fill(t("{a} of {b} orders"), { a: rows.length, b: listed.length })
+                : fill(t("{a} of {b} orders · {c} sent today"), {
+                    a: rows.length,
+                    b: listed.length,
+                    c: count.sent,
+                  })}
             </span>
-            <span className="oi-only-phone">{fill(t("{c} sent today"), { c: count.sent })}</span>
+            <span className="oi-only-phone">
+              {from
+                ? fill(t("{a} of {b}"), { a: rows.length, b: listed.length })
+                : fill(t("{c} sent today"), { c: count.sent })}
+            </span>
           </span>
           <Pager at={at} pages={pages} setPage={setPage} />
         </div>

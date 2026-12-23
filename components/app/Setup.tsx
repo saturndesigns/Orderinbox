@@ -13,10 +13,10 @@ import {
   USER,
   product,
 } from "@/lib/app/data";
-import { PageHead, useApp } from "@/components/app/app";
+import { PageHead, ViewLink, useApp } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
-import { Logo, SourceTile } from "@/components/app/parts";
-import { fill, lineName, messageParts, qtyText } from "@/lib/app/logic";
+import { Logo, SourceTile, StatusBadge } from "@/components/app/parts";
+import { fill, lineName, messageParts, qtyText, type Status } from "@/lib/app/logic";
 
 export function Chat() {
   const { lang, t, say, soon } = useApp();
@@ -349,6 +349,78 @@ export function SoftOne() {
           points={[["up", t("Draft sales orders, only after a person approves them")]]}
         />
       </div>
+    </>
+  );
+}
+
+/** How the product works, in a few lines, with a way into each screen it talks about. */
+export function Help() {
+  const { t } = useApp();
+  const meanings: [Status, string][] = [
+    ["review", t("A line was not clear. Someone picks the product or checks the quantity.")],
+    ["missing", t("A product was not found in your list. Someone picks it, or removes the line.")],
+    ["ready", t("Every line matched. It waits for someone to approve and send it.")],
+    ["sent", t("Approved and written to SoftOne. From here it is changed in SoftOne.")],
+  ];
+  return (
+    <>
+      <PageHead title={t("Help")} note={t("How Order Inbox works, in short.")} />
+      <div className="oi-thirds">
+        <section className="oi-card oi-panel" aria-labelledby="oi-help-1">
+          <h2 id="oi-help-1">{t("1. Orders come in")}</h2>
+          <p>
+            {t(
+              "Forward a customer’s message from Viber or WhatsApp, or forward their email. Order Inbox reads it and builds the order.",
+            )}
+          </p>
+          <span className="oi-step-actions">
+            <ViewLink to="chat" className="oi-btn">
+              Viber · WhatsApp
+            </ViewLink>
+            <ViewLink to="email" className="oi-btn">
+              Email
+            </ViewLink>
+          </span>
+        </section>
+        <section className="oi-card oi-panel" aria-labelledby="oi-help-2">
+          <h2 id="oi-help-2">{t("2. Someone checks them")}</h2>
+          <p>
+            {t(
+              "Open an order to see the message beside its lines. Fix any line that is marked, then approve the order.",
+            )}
+          </p>
+          <span className="oi-step-actions">
+            <ViewLink to="queue" className="oi-btn">
+              {t("Order queue")}
+            </ViewLink>
+          </span>
+        </section>
+        <section className="oi-card oi-panel" aria-labelledby="oi-help-3">
+          <h2 id="oi-help-3">{t("3. They go to SoftOne")}</h2>
+          <p>
+            {t("An approved order is written to SoftOne. Nothing is sent without a person approving it.")}
+          </p>
+          <span className="oi-step-actions">
+            <ViewLink to="sent" className="oi-btn">
+              {t("Sent")}
+            </ViewLink>
+            <ViewLink to="softone" className="oi-btn">
+              SoftOne
+            </ViewLink>
+          </span>
+        </section>
+      </div>
+      <section className="oi-card oi-panel oi-solo" aria-labelledby="oi-help-status">
+        <h2 id="oi-help-status">{t("What each status means")}</h2>
+        <ul className="oi-meanings">
+          {meanings.map(([status, text]) => (
+            <li key={status}>
+              <StatusBadge status={status} t={t} wording="long" />
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

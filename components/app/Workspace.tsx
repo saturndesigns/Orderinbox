@@ -30,8 +30,9 @@ import OrderList from "@/components/app/OrderList";
 import Sent from "@/components/app/Sent";
 import Overview from "@/components/app/Overview";
 import SettingsDialog from "@/components/app/SettingsDialog";
-import { Chat, Email, SoftOne } from "@/components/app/Setup";
-import { Logo } from "@/components/app/parts";
+import { Chat, Email, Help, SoftOne } from "@/components/app/Setup";
+import { Logo, SourceTile } from "@/components/app/parts";
+import { Menu } from "@/components/app/Picker";
 
 /** How long the pretend send takes, so the "Sending…" state can be seen. */
 const SEND_MS = 900;
@@ -179,6 +180,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
         : `${w.weekday} ${w.day} ${w.month}`;
     },
     sendAllReady,
+    sendOne: (id) => send([id], t("Order sent to SoftOne")),
     loadSample,
     say,
     soon,
@@ -204,6 +206,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     chat: "Viber · WhatsApp",
     email: "Email",
     softone: "SoftOne",
+    help: t("Help"),
   };
   const icon: Record<View, IconName> = {
     overview: "grid",
@@ -214,6 +217,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     chat: "chat",
     email: "mail",
     softone: "sync",
+    help: "help",
   };
   // A plain function, not a component: the menu is redrawn with the screen and keeps no state of its own.
   const navItem = (v: View) => (
@@ -228,6 +232,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     chat: t("Channels"),
     email: t("Channels"),
     softone: t("Settings"),
+    help: t("Settings"),
   };
   const narrowed =
     view === "queue"
@@ -236,7 +241,36 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
         ? { today: t("Today"), earlier: t("Earlier") }[search.get("span") ?? ""]
         : undefined;
   const chevron = <Icon name="right" size={12} stroke={2.4} />;
-  const searchable = loaded && view !== "softone";
+  // The bell lists the orders waiting on a person, taken from the orders themselves, so it is never out of date.
+  const waiting = orders.filter(needsYou);
+  const bell = (
+    <Menu
+      label={t("Notifications")}
+      className="oi-iconbtn oi-bell"
+      heading={waiting.length ? t("Waiting on you") : undefined}
+      empty={t("Nothing is waiting on you.")}
+      actions={[
+        ...waiting.slice(0, 6).map((o) => ({
+          name: o.customer.name[lang],
+          note: `${statusOf(o) === "missing" ? t("Not found") : t("Needs review")} · ${o.received}`,
+          lead: <SourceTile source={o.source} />,
+          run: () => setOpenId(o.id),
+        })),
+        ...(waiting.length > 6
+          ? [
+              {
+                name: fill(t("See all {n} in the queue"), { n: waiting.length }),
+                run: () => go("queue", { filter: "review" }),
+              },
+            ]
+          : []),
+      ]}
+    >
+      <Icon name="bell" />
+      {waiting.length > 0 && <i aria-hidden="true" />}
+    </Menu>
+  );
+  const searchable = loaded && view !== "softone" && view !== "help";
   const focusSearch = () => {
     const box = document.querySelector<HTMLInputElement>("[data-list-search]");
     box?.scrollIntoView({ block: "center" });
@@ -273,10 +307,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
             {navItem("email")}
             <span className="oi-navlabel is-last">{t("Settings")}</span>
             {navItem("softone")}
-            <button type="button" className="oi-nav" title={t("Help")} onClick={soon}>
-              <Icon name="help" />
-              <span className="oi-navtext">{t("Help")}</span>
-            </button>
+            {navItem("help")}
             <span className="oi-grow" />
             {/* Says what is true today. When the ERP is connected this card reports the last sync. */}
             <div className="oi-card oi-conn">
@@ -300,9 +331,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
                 <Icon name="search" />
               </button>
             )}
-            <button type="button" className="oi-iconbtn" aria-label={t("Notifications")} onClick={soon}>
-              <Icon name="bell" />
-            </button>
+            {bell}
             {you}
           </header>
           <div className="oi-top">
@@ -374,9 +403,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
                   </button>
                 </>
               )}
-              <button type="button" className="oi-iconbtn" aria-label={t("Notifications")} onClick={soon}>
-                <Icon name="bell" />
-              </button>
+              {bell}
               {you}
             </span>
           </div>
@@ -409,6 +436,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
             {view === "chat" && <Chat />}
             {view === "email" && <Email />}
             {view === "softone" && <SoftOne />}
+            {view === "help" && <Help />}
           </main>
         </div>
 
@@ -440,7 +468,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
         <MoreSheet
           open={moreOpen}
           app={app}
-          links={(["products", "chat", "email", "softone"] as View[]).map((v) => ({
+          links={(["products", "chat", "email", "softone", "help"] as View[]).map((v) => ({
             view: v,
             icon: icon[v],
             name: title[v],
@@ -525,10 +553,6 @@ function MoreSheet({
             <Icon name="right" size={13} />
           </ViewLink>
         ))}
-        <button type="button" className="oi-nav" onClick={app.soon}>
-          <Icon name="help" />
-          <span className="oi-navtext">{app.t("Help")}</span>
-        </button>
         <button type="button" className="oi-nav" onClick={onSettings}>
           <span className="oi-avatar is-small" aria-hidden="true">
             {USER.initial[app.lang]}
