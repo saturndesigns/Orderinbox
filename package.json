@@ -15,7 +15,8 @@
     "@fontsource/noto-serif-display": "^5.1.0",
     "next": "^15.1.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "recharts": "3.11.3"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

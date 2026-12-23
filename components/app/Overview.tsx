@@ -3,9 +3,11 @@
 // The first screen: today's figures, the next trucks, and the start of the order list.
 // A new workspace has none of that yet, so it opens on the three first steps.
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { LINK_CODE, STATS, USER } from "@/lib/app/data";
 import {
   SOURCE_COLOR,
+  byHalfHour,
   channelShares,
   decimal,
   duration,
@@ -20,6 +22,9 @@ import Icon, { type IconName } from "@/components/app/Icon";
 import OrderList from "@/components/app/OrderList";
 import { DayTile, StatusBadge, sourceName } from "@/components/app/parts";
 
+// The charting library is fetched with the chart, after the page is up; the space for it is already held.
+const HoursChart = dynamic(() => import("@/components/app/HoursChart"), { ssr: false });
+
 export default function Overview() {
   const { lang, t, orders, loaded, count, open } = useApp();
   if (!loaded) return <FirstSteps />;
@@ -29,6 +34,8 @@ export default function Overview() {
     .sort((a, b) => a.delivery.localeCompare(b.delivery))
     .slice(0, 3);
   const shares = channelShares(orders);
+  const hours = byHalfHour(orders);
+  const busiest = hours.reduce((a, b) => (b.received > a.received ? b : a));
 
   return (
     <>
@@ -131,36 +138,47 @@ export default function Overview() {
           </div>
           <div className="oi-legend">
             <span>
-              <i />
-              {t("Sent")}
-            </span>
-            <span>
-              <i />
+              <i className="is-received" />
               {t("Received")}
             </span>
+            <span>
+              <i className="is-sent" />
+              {t("Sent")}
+            </span>
           </div>
-          <div className="oi-bars" role="img" aria-label={t("Peak at 08:30 with 12 orders")}>
-            <div className="oi-bars-scale oi-num">
-              <span>12</span>
-              <span>8</span>
-              <span>4</span>
-              <span>0</span>
-            </div>
-            <div className="oi-bars-plot">
-              <div className="oi-bars-area">
-                {STATS.received.map((r, i) => (
-                  <span key={i} style={{ ["--i" as string]: i }}>
-                    <i style={{ height: `${r}%` }} />
-                    <i style={{ height: `${STATS.sent[i]}%` }} />
-                  </span>
+          {/* The picture is for the pointer and the arrow keys; the table under it says the same to a screen reader. */}
+          <div className="oi-plot">
+            <HoursChart rows={hours} names={{ received: t("Received"), sent: t("Sent") }} />
+          </div>
+          {/* A table ignores a set width, so the box around it is what hides it from sight. */}
+          <div className="oi-sr">
+            <table>
+              <caption>
+                {t("Orders by hour")}.{" "}
+                {fill(t("Busiest half hour: {time} ({n} received)"), {
+                  time: busiest.start,
+                  n: busiest.received,
+                })}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{t("Time")}</th>
+                  <th scope="col">{t("Received")}</th>
+                  <th scope="col">{t("Sent")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {hours.map((h) => (
+                  <tr key={h.start}>
+                    <th scope="row">
+                      {h.start}–{h.end}
+                    </th>
+                    <td>{h.received}</td>
+                    <td>{h.sent}</td>
+                  </tr>
                 ))}
-              </div>
-              <div className="oi-bars-hours oi-num">
-                {STATS.hours.map((h) => (
-                  <span key={h}>{h}</span>
-                ))}
-              </div>
-            </div>
+              </tbody>
+            </table>
           </div>
         </section>
 

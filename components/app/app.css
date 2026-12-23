@@ -572,7 +572,8 @@ b.oi-crumb {
   height: 32px;
   border-radius: 10px;
   background: linear-gradient(180deg, #8dbbff55, #3b82f655);
-  box-shadow: inset 0 0 0 1.5px var(--accent-bright);
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent-bright);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -581,7 +582,7 @@ b.oi-crumb {
 }
 /* In the bars the initial is a button: it opens the person's own settings. */
 .oi button.oi-avatar {
-  border: 0;
+  border: 1.5px solid var(--accent-bright);
   padding: 0;
   font-size: 13px;
 }
@@ -862,70 +863,65 @@ a.oi-kpi:active .oi-card {
   width: 8px;
   height: 8px;
   border-radius: 2px;
-  background: var(--accent-bright);
 }
-.oi-legend span:last-child i {
+.oi-legend .is-received,
+.oi-tip .is-received {
   background: #d4d4d8;
 }
-.oi-bars {
-  display: flex;
-  gap: 10px;
+.oi-legend .is-sent,
+.oi-tip .is-sent {
+  background: var(--accent-bright);
 }
-.oi-bars-scale {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 190px;
+/* The chart (Recharts). The box holds the plot and the hours under it, so nothing jumps when it arrives. */
+.oi-plot {
+  height: 216px;
   font-size: 11px;
-  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
-.oi-bars-plot {
-  flex-grow: 1;
-  min-width: 0;
+.oi-plot .recharts-cartesian-grid line,
+.oi-plot .recharts-cartesian-axis-line {
+  stroke: var(--line-soft);
+}
+.oi-plot .recharts-wrapper,
+.oi-plot .recharts-surface {
+  outline: none;
+}
+.oi-plot .recharts-surface:focus-visible {
+  outline: var(--strong) solid var(--accent-bright);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.oi-tip {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow:
+    var(--ring),
+    0 6px 20px #18181b1a;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.oi-tip > span {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 6px;
 }
-.oi-bars-area {
-  height: 190px;
-  display: flex;
-  align-items: flex-end;
-  background-image: linear-gradient(to bottom, var(--line-soft) 1px, transparent 1px);
-  background-size: 100% calc((100% - 1px) / 3);
-  border-bottom: 1px solid var(--line-soft);
-}
-.oi-bars-area > span {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 2px;
-  height: 100%;
-}
-.oi-bars-area i {
-  width: 7px;
-  border-radius: 4px 4px 1px 1px;
-  background: var(--track);
-  transform-origin: bottom;
-  animation: oi-rise 420ms var(--ease-out) backwards;
-  animation-delay: calc(var(--i) * 20ms);
-}
-.oi-bars-area i + i {
-  background: linear-gradient(180deg, #5b9bff, #2f6fed);
-}
-@keyframes oi-rise {
-  from {
-    transform: scaleY(0);
-  }
-}
-.oi-bars-hours {
-  display: flex;
+.oi-tip-when {
   font-size: 11px;
-  color: var(--muted);
 }
-.oi-bars-hours span {
-  flex: 1;
-  text-align: center;
+.oi-tip b {
+  color: var(--ink);
+  font-weight: 600;
+  min-width: 2ch;
+}
+/* A short stroke of the bar's colour keys each row. */
+.oi-tip i {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
 }
 .oi-total {
   display: flex;
@@ -1521,7 +1517,8 @@ a.oi-kpi:active .oi-card {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 1.5px #c4c4cb;
+  box-sizing: border-box;
+  border: 1.5px solid #c4c4cb;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1529,7 +1526,7 @@ a.oi-kpi:active .oi-card {
 }
 .oi-trail-mark::after {
   content: "";
-  width: 1.5px;
+  width: var(--strong);
   flex-grow: 1;
   min-height: 14px;
   background: var(--track);
@@ -1540,16 +1537,15 @@ a.oi-kpi:active .oi-card {
 }
 .oi-trail li.is-done .oi-trail-mark i {
   background: var(--ready-bg);
-  box-shadow: inset 0 0 0 1.5px var(--ready-dot);
+  border-color: var(--ready-dot);
 }
 .oi-trail li.is-done .oi-trail-mark::after {
   background: #a7e6cd;
 }
 .oi-trail li.is-now .oi-trail-mark i {
   background: var(--surface);
-  box-shadow:
-    inset 0 0 0 1.5px var(--accent-bright),
-    0 0 0 3px #3b82f633;
+  border-color: var(--accent-bright);
+  box-shadow: 0 0 0 3px #3b82f633;
 }
 .oi-trail li.is-now .oi-trail-mark i::before {
   content: "";
@@ -1711,8 +1707,11 @@ a.oi-kpi:active .oi-card {
   margin: 0;
   width: 16px;
   height: 16px;
+  box-sizing: border-box;
   background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--ring-ink);
+  /* A border, not an inner shadow: the browser fits a border to whole screen pixels, so the circle is
+     the same weight all the way round on any screen. A 1.5px shadow came out lumpy on standard ones. */
+  border: 1.5px solid var(--ring-ink);
   flex: none;
   cursor: pointer;
 }
@@ -1724,7 +1723,7 @@ a.oi-kpi:active .oi-card {
   outline: none;
 }
 .oi-option input:checked {
-  box-shadow: inset 0 0 0 5px var(--ink);
+  border: 5px solid var(--ink);
 }
 .oi-check {
   display: flex;
@@ -1740,7 +1739,7 @@ a.oi-kpi:active .oi-card {
   background: var(--ink)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
     center / 11px no-repeat;
-  box-shadow: none;
+  border-color: var(--ink);
 }
 .oi-check > span {
   display: flex;
@@ -1791,8 +1790,9 @@ a.oi-kpi:active .oi-card {
   width: 16px;
   height: 16px;
   border-radius: 999px;
+  box-sizing: border-box;
   background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--ring-ink);
+  border: 1.5px solid var(--ring-ink);
   flex: none;
   margin-top: 1px;
 }
@@ -1802,7 +1802,7 @@ a.oi-kpi:active .oi-card {
     0 3px 6px -2px #18181b29;
 }
 .oi-option[aria-current="true"] > span:first-child .oi-radio {
-  box-shadow: inset 0 0 0 5px var(--ink);
+  border: 5px solid var(--ink);
 }
 @media (hover: hover) {
   .oi-option:hover:not([aria-current="true"]):not(:has(input:checked)) {
@@ -2283,12 +2283,8 @@ a.oi-kpi:active .oi-card {
   .oi-kpi-name .oi-tile {
     margin-top: -1px;
   }
-  .oi-bars-scale,
-  .oi-bars-area {
-    height: 130px;
-  }
-  .oi-bars-area i {
-    width: 5px;
+  .oi-plot {
+    height: 160px;
   }
   .oi-queue-head {
     display: flex;

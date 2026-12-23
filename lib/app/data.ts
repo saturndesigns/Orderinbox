@@ -439,10 +439,6 @@ export const STATS = {
   sentVsLastWeek: 11.2,
   timePerOrder: "1:42",
   timeSaved: "0:18",
-  /** Orders per half hour from 06:00, as a share of the busiest half hour. */
-  received: [30, 44, 62, 80, 96, 100, 92, 78, 66, 52, 40, 34, 24, 18, 14, 12],
-  sent: [18, 26, 40, 58, 72, 100, 84, 66, 48, 38, 30, 22, 16, 12, 10, 8],
-  hours: ["06", "07", "08", "09", "10", "11", "12", "13"],
 };
 
 /** What a new person sends once to link their Viber or WhatsApp to their login. A sample value. */

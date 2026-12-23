@@ -158,3 +158,25 @@ export function orderedToday(orders: Order[]) {
 
 /** When an order happened, for sorting and showing: when it was sent, or when it arrived today. */
 export const momentOf = (o: Order) => o.sentAt ?? `${NOW.slice(0, 10)}T${o.received}`;
+
+export type HalfHour = { start: string; end: string; received: number; sent: number };
+
+const clock = (min: number) =>
+  `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+
+/** Today's orders counted by the half hour they arrived in and the half hour they were sent in, from 06:00
+ * (or the first order, if earlier) up to the half hour that holds now. */
+export function byHalfHour(orders: Order[]): HalfHour[] {
+  const day = NOW.slice(0, 10);
+  const slot = (hhmm: string) => Math.floor(minutes(hhmm) / 30);
+  const sentToday = orders.filter((o) => o.sentAt?.startsWith(day)).map((o) => slot(o.sentAt!.slice(11)));
+  const arrived = orders.map((o) => slot(o.received));
+  const first = Math.min(12, ...arrived);
+  const last = Math.max(slot(NOW.slice(11)), ...arrived, ...sentToday);
+  return Array.from({ length: last - first + 1 }, (_, i) => ({
+    start: clock((first + i) * 30),
+    end: clock((first + i + 1) * 30),
+    received: arrived.filter((n) => n === first + i).length,
+    sent: sentToday.filter((n) => n === first + i).length,
+  }));
+}
