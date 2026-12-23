@@ -170,24 +170,49 @@ const el: Dict = {
   "Viber and WhatsApp": "Viber και WhatsApp",
   "Customers keep writing to you. You forward their order to Order Inbox.":
     "Οι πελάτες συνεχίζουν να γράφουν σε εσένα. Εσύ προωθείς την παραγγελία τους στο Order Inbox.",
-  "Link your account": "Σύνδεσε τον λογαριασμό σου",
-  "Not linked": "Χωρίς σύνδεση",
-  "Add the Order Inbox contact on Viber or WhatsApp.":
-    "Πρόσθεσε την επαφή Order Inbox στο Viber ή στο WhatsApp.",
-  "Send it your code, once.": "Στείλε της τον κωδικό σου, μία φορά.",
-  "Forward a customer’s order. It lands here under your name.":
-    "Προώθησε την παραγγελία ενός πελάτη. Έρχεται εδώ στο όνομά σου.",
-  "Viber removes the sender when you forward. Type the customer’s name with the message, or confirm the suggestion here.":
-    "Το Viber αφαιρεί τον αποστολέα όταν προωθείς. Γράψε το όνομα του πελάτη μαζί με το μήνυμα ή επιβεβαίωσε την πρόταση εδώ.",
-  "An order waits on your phone until you forward it.":
-    "Η παραγγελία περιμένει στο κινητό σου μέχρι να την προωθήσεις.",
-  "Today on Viber and WhatsApp": "Σήμερα σε Viber και WhatsApp",
   "Address copied": "Η διεύθυνση αντιγράφηκε",
   "Select the address to copy it": "Επίλεξε τη διεύθυνση για να την αντιγράψεις",
   "Forward order emails to your own Order Inbox address.":
     "Προώθησε τα email με παραγγελίες στη δική σου διεύθυνση Order Inbox.",
   "Your address": "Η διεύθυνσή σου",
   Sample: "Δείγμα",
+  "Not linked yet": "Δεν έχει συνδεθεί ακόμη",
+  "Open Order Inbox in the app you use": "Άνοιξε το Order Inbox στην εφαρμογή που χρησιμοποιείς",
+  "Scan a code with your phone. The chat opens and your account is linked, with nothing to type.":
+    "Σάρωσε έναν κωδικό με το κινητό σου. Η συνομιλία ανοίγει και ο λογαριασμός σου συνδέεται, χωρίς να πληκτρολογήσεις τίποτα.",
+  "Tap your app. The chat opens and your account is linked, with nothing to type.":
+    "Πάτησε την εφαρμογή σου. Η συνομιλία ανοίγει και ο λογαριασμός σου συνδέεται, χωρίς να πληκτρολογήσεις τίποτα.",
+  "QR code that opens Order Inbox on {app}": "Κωδικός QR που ανοίγει το Order Inbox στο {app}",
+  "Open in {app}": "Άνοιγμα στο {app}",
+  "Sample codes. They don’t open a chat yet.": "Δείγματα κωδικών. Δεν ανοίγουν ακόμη συνομιλία.",
+  "It didn’t open?": "Δεν άνοιξε;",
+  "Open the chat with Order Inbox yourself and send this code.":
+    "Άνοιξε μόνος σου τη συνομιλία με το Order Inbox και στείλε αυτόν τον κωδικό.",
+  "Code copied": "Ο κωδικός αντιγράφηκε",
+  "Select the code to copy it": "Επίλεξε τον κωδικό για να τον αντιγράψεις",
+  "Forward a customer’s order": "Προώθησε την παραγγελία ενός πελάτη",
+  "Press and hold the message, choose Forward and pick Order Inbox. The order lands here under your name.":
+    "Πάτησε παρατεταμένα το μήνυμα, επίλεξε Προώθηση και διάλεξε το Order Inbox. Η παραγγελία εμφανίζεται εδώ με το όνομά σου.",
+  "Photos of handwritten orders can be forwarded on both apps. Voice notes can be forwarded on WhatsApp.":
+    "Φωτογραφίες από χειρόγραφες παραγγελίες προωθούνται και από τις δύο εφαρμογές. Τα φωνητικά μηνύματα προωθούνται από το WhatsApp.",
+  "A forwarded message does not say who wrote it, so Order Inbox suggests the customer and you confirm.":
+    "Ένα προωθημένο μήνυμα δεν δείχνει ποιος το έγραψε, γι’ αυτό το Order Inbox προτείνει τον πελάτη και εσύ επιβεβαιώνεις.",
+  "Nothing reaches SoftOne until someone approves the order.":
+    "Τίποτα δεν φτάνει στο SoftOne πριν εγκρίνει κάποιος την παραγγελία.",
+  "An example of the chat": "Παράδειγμα συνομιλίας",
+  "Hello {name}. Your account is linked. Forward me an order whenever you like.":
+    "Γεια σου {name}. Ο λογαριασμός σου συνδέθηκε. Προώθησέ μου μια παραγγελία όποτε θέλεις.",
+  Forwarded: "Προωθήθηκε",
+  "Is this from {customer}?": "Είναι από: {customer};",
+  Yes: "Ναι",
+  "Someone else": "Κάποιος άλλος",
+  "Order ready to review": "Παραγγελία έτοιμη για έλεγχο",
+  Filters: "Φίλτρα",
+  Channel: "Κανάλι",
+  "All channels": "Όλα τα κανάλια",
+  "Delivery day": "Ημέρα παράδοσης",
+  "Any delivery day": "Παράδοση: όλες",
+  "Clear filters": "Καθαρισμός φίλτρων",
   Copy: "Αντιγραφή",
   "Forward an order email here, or set your mailbox to forward them all.":
     "Προώθησε εδώ ένα email με παραγγελία ή ρύθμισε το γραμματοκιβώτιό σου να τα προωθεί όλα.",

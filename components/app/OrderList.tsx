@@ -3,8 +3,8 @@
 // A list of orders, soonest delivery first: a table on wide screens, rows to tap on a phone.
 // The overview, the order queue, the sent list and the channel screens all show it, each with its own slice.
 import { useState } from "react";
-import type { Order } from "@/lib/app/data";
-import { byDelivery, fill, matchedTenths, needsYou, statusOf, when } from "@/lib/app/logic";
+import type { Order, Source } from "@/lib/app/data";
+import { SOURCE_ORDER, byDelivery, fill, matchedTenths, needsYou, statusOf, when } from "@/lib/app/logic";
 import { Empty, ListSearch, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
 import Icon from "@/components/app/Icon";
 import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
@@ -18,6 +18,7 @@ export default function OrderList({
   only,
   caughtUp = false,
   inAddress = false,
+  more = false,
 }: {
   title: string;
   perPage: number;
@@ -30,6 +31,8 @@ export default function OrderList({
   /** Keep the chosen filter in the address (/app?view=queue&filter=review), so a link can ask for it and the
    * trail at the top can name it. For the list that is a screen of its own, not the one on the overview. */
   inAddress?: boolean;
+  /** Offer the channel and delivery-day filters as well. They live in the address, like the status. */
+  more?: boolean;
 }) {
   const { lang, t, orders, count, query, setQuery, open, soon, param, setParam } = useApp();
   const [held, setHeld] = useState<Filter>("all");
@@ -37,7 +40,24 @@ export default function OrderList({
   const filter = inAddress ? (asked && tabs?.includes(asked) ? asked : "all") : held;
   const setFilter = (f: Filter) => (inAddress ? setParam("filter", f === "all" ? null : f) : setHeld(f));
 
-  const mine = [...orders].sort(byDelivery).filter(only ?? (() => true));
+  const base = [...orders].sort(byDelivery).filter(only ?? (() => true));
+  // The two extra filters. Each one's choices are counted with the other applied, so a count is what you get.
+  const days = [...new Set(base.map((o) => o.delivery.slice(0, 10)))].sort();
+  const askedChannel = more ? (param("channel") as Source | null) : null;
+  const channel = askedChannel && SOURCE_ORDER.includes(askedChannel) ? askedChannel : null;
+  const askedDay = more ? param("day") : null;
+  const day = askedDay && days.includes(askedDay) ? askedDay : null;
+  const inChannel = (o: Order) => !channel || o.source === channel;
+  const onDay = (o: Order) => !day || o.delivery.startsWith(day);
+  const clearMore = () => {
+    setParam("channel", null);
+    setParam("day", null);
+  };
+  const dayName = (iso: string) => {
+    const w = when(iso, lang);
+    return `${w.weekday} ${w.day} ${w.month}`;
+  };
+  const mine = base.filter(inChannel).filter(onDay);
   const tally: Record<Filter, number> = {
     all: mine.length,
     review: mine.filter(needsYou).length,
@@ -51,7 +71,7 @@ export default function OrderList({
       (o) =>
         !q || o.customer.name[lang].toLocaleLowerCase(lang).includes(q) || o.id.toLowerCase().includes(q),
     );
-  const { rows, at, pages, setPage } = usePages(listed, perPage, `${filter}/${q}`);
+  const { rows, at, pages, setPage } = usePages(listed, perPage, `${filter}/${channel}/${day}/${q}`);
   const linesText = (n: number) => fill(t(n === 1 ? "{n} line" : "{n} lines"), { n });
 
   return (
@@ -59,7 +79,7 @@ export default function OrderList({
       <div className="oi-queue-head">
         <div>
           <h2>{title}</h2>
-          {mine.length > 0 && (
+          {base.length > 0 && (
             <>
               <span className="oi-sub is-wide oi-num">
                 {fill(t("By delivery time · showing {a} of {b}"), { a: rows.length, b: listed.length })}
@@ -70,7 +90,7 @@ export default function OrderList({
             </>
           )}
         </div>
-        {mine.length > 0 && (
+        {base.length > 0 && (
           <div className="oi-queue-tools">
             {tabs && (
               <div className="oi-tray oi-tabs" role="group" aria-label={t("Status")}>
@@ -96,13 +116,47 @@ export default function OrderList({
         )}
       </div>
 
-      {mine.length === 0 && caughtUp && orders.length > 0 ? (
+      {more && base.length > 0 && (
+        <div className="oi-filters" role="group" aria-label={t("Filters")}>
+          <label className={`oi-field oi-pick${channel ? " is-on" : ""}`}>
+            <span className="oi-sr">{t("Channel")}</span>
+            <select value={channel ?? ""} onChange={(e) => setParam("channel", e.target.value || null)}>
+              <option value="">{t("All channels")}</option>
+              {SOURCE_ORDER.filter((s) => base.some((o) => o.source === s)).map((s) => (
+                <option key={s} value={s}>
+                  {sourceName(s, t)} ({base.filter(onDay).filter((o) => o.source === s).length})
+                </option>
+              ))}
+            </select>
+            <Icon name="down" size={13} stroke={2.2} />
+          </label>
+          <label className={`oi-field oi-pick${day ? " is-on" : ""}`}>
+            <span className="oi-sr">{t("Delivery day")}</span>
+            <select value={day ?? ""} onChange={(e) => setParam("day", e.target.value || null)}>
+              <option value="">{t("Any delivery day")}</option>
+              {days.map((d) => (
+                <option key={d} value={d}>
+                  {dayName(d)} ({base.filter(inChannel).filter((o) => o.delivery.startsWith(d)).length})
+                </option>
+              ))}
+            </select>
+            <Icon name="down" size={13} stroke={2.2} />
+          </label>
+          {(channel || day) && (
+            <button type="button" className="oi-btn is-quiet is-small" onClick={clearMore}>
+              {t("Clear filters")}
+            </button>
+          )}
+        </div>
+      )}
+
+      {base.length === 0 && caughtUp && orders.length > 0 ? (
         <Empty icon="check" title={t("All caught up")} note={t("Every order for today is in SoftOne.")}>
           <ViewLink to="sent" className="oi-btn">
             {t("See sent orders")}
           </ViewLink>
         </Empty>
-      ) : mine.length === 0 ? (
+      ) : base.length === 0 ? (
         <Empty
           icon="inbox"
           title={t("No orders yet")}
@@ -116,6 +170,7 @@ export default function OrderList({
             onClick={() => {
               setQuery("");
               setFilter("all");
+              clearMore();
             }}
           >
             {t("Clear")}
@@ -146,7 +201,7 @@ export default function OrderList({
                 </tr>
               </thead>
               {/* The key replays the rows' entrance when the page or the filter changes. */}
-              <tbody key={`${filter}/${at}`}>
+              <tbody key={`${filter}/${channel}/${day}/${at}`}>
                 {rows.map((o, i) => {
                   const w = when(o.delivery, lang);
                   const tenths = matchedTenths(o);

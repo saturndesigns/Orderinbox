@@ -1025,6 +1025,30 @@ a.oi-kpi:active .oi-card {
   box-shadow: var(--ring);
   color: var(--ink);
 }
+/* More filters, in a row under the list's heading. A filter that is on is outlined in ink. */
+.oi-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+.oi-pick {
+  height: 30px;
+  gap: 6px;
+  cursor: pointer;
+}
+.oi-pick select {
+  width: auto;
+  flex-grow: 0;
+  font-weight: 500;
+}
+.oi-pick.is-on {
+  box-shadow: inset 0 0 0 var(--strong) var(--ink);
+}
+.oi-pick.is-on:focus-within {
+  box-shadow: var(--focus);
+}
 .oi-tablewrap {
   overflow-x: auto;
 }
@@ -1915,7 +1939,6 @@ a.oi-kpi:active .oi-card {
 .oi-panel-head .oi-badge {
   margin-top: -3px;
 }
-.oi-howto,
 .oi-notes {
   list-style: none;
   margin: 0;
@@ -1924,23 +1947,45 @@ a.oi-kpi:active .oi-card {
   flex-direction: column;
   gap: 10px;
 }
-.oi-howto li,
 .oi-notes li {
   display: flex;
   gap: 10px;
   align-items: flex-start;
 }
-.oi-howto li > span,
 .oi-notes li > span:last-child {
   flex-grow: 1;
   min-width: 0;
   padding-top: 2px;
   text-wrap: pretty;
 }
-.oi-howto i {
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
+
+/* Linking a chat app: the steps, and beside them an example of the chat. */
+.oi-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+  max-width: 1120px;
+}
+.oi-guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.oi-link-step {
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.oi-link-step.is-now {
+  box-shadow: inset 0 0 0 var(--strong) var(--ink);
+}
+.oi-link-step > i {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
   background: var(--fill);
   font-style: normal;
   font-size: 12px;
@@ -1950,8 +1995,169 @@ a.oi-kpi:active .oi-card {
   justify-content: center;
   flex: none;
 }
-.oi-howto .oi-code {
+.oi-link-step.is-now > i {
+  background: var(--ink);
+  color: #fff;
+}
+.oi-link-step > div {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.oi-link-step h2 {
+  margin: 0;
+  padding-top: 3px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.oi-link-step p {
+  margin: -6px 0 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.oi-qrs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.oi-qr-card {
+  border-radius: 12px;
+  box-shadow: var(--ring-in);
+  padding: 10px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+/* A code is always dark on white, whatever the page's colours, or a phone cannot read it. */
+.oi-qr {
+  width: 116px;
+  height: 116px;
+  display: block;
+  color: #18181b;
+  background: #fff;
+}
+.oi-qr-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+.oi-qr-name .oi-tile {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+.oi-qr-open {
+  display: none;
+}
+.oi-fallback summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-weight: 500;
+  border-radius: 6px;
+}
+.oi-fallback p {
+  margin: 8px 0 0;
+}
+.oi-fallback .oi-code {
   margin-top: 8px;
+  padding: 6px 6px 6px 12px;
+  max-width: 320px;
+}
+.oi-phone {
+  margin: 0;
+  border-radius: 22px;
+  background: var(--tray);
+  /* A border, so the white heading inside cannot paint over the frame's edge. */
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+/* A status beside a page's heading keeps its own width, also where the heading's buttons stretch. */
+.oi-actions > .oi-badge {
+  flex: none;
+  align-self: flex-start;
+  width: fit-content;
+}
+.oi-phone figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.oi-phone figcaption b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.oi-chat {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.oi-chat-day {
+  align-self: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+.oi-msg {
+  margin: 0;
+  max-width: 244px;
+  align-self: flex-start;
+  padding: 8px 11px;
+  border-radius: 14px 14px 14px 5px;
+  background: var(--surface);
+  box-shadow: var(--ring-in);
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.oi-msg.is-mine {
+  align-self: flex-end;
+  border-radius: 14px 14px 5px 14px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+.oi-msg-fw {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.oi-msg b {
+  font-weight: 600;
+}
+.oi-msg-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.oi-msg-btns span {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  box-shadow: var(--ring-in);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+}
+.oi-msg-btns span:first-child {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+.oi-msg-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }
 .oi-note-icon {
   width: 22px;
@@ -2132,6 +2338,12 @@ a.oi-kpi:active .oi-card {
  * fewer table columns.
  */
 @container page (max-width: 860px) {
+  .oi-guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oi-phone {
+    max-width: 360px;
+  }
   .oi-top .oi-field,
   .oi-date .oi-num,
   .oi-date i,
@@ -2188,6 +2400,26 @@ a.oi-kpi:active .oi-card {
 
 /* Phone: under 700px */
 @media (max-width: 699px) {
+  .oi-filters {
+    padding: 0 12px 12px;
+  }
+  .oi-pick {
+    flex: 1 1 150px;
+    height: 44px;
+  }
+  .oi-pick select {
+    flex-grow: 1;
+  }
+  .oi-not-phone,
+  .oi-qr {
+    display: none;
+  }
+  .oi-qr-open {
+    display: inline-flex;
+  }
+  .oi-qr-card {
+    flex: 1 1 130px;
+  }
   .oi {
     grid-template-columns: minmax(0, 1fr);
   }

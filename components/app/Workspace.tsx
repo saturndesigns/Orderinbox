@@ -186,7 +186,8 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     go,
     param: (name) => search.get(name),
     setParam: (name, value) => {
-      const p = new URLSearchParams(search.toString());
+      // Read from the address itself, not the last render, so two changes in a row both stick.
+      const p = new URLSearchParams(window.location.search);
       if (value === null) p.delete(name);
       else p.set(name, value);
       const text = p.toString();
@@ -398,6 +399,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
                   only={isOpen}
                   caughtUp
                   inAddress
+                  more
                 />
               </>
             )}

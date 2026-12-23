@@ -3,66 +3,199 @@
 // How orders get in (Viber and WhatsApp, email) and where they go (SoftOne).
 // Nothing is connected yet: these screens say what each connection does and hold the place for it.
 import { useState } from "react";
-import { INTAKE_EMAIL, LINK_CODE, type Order } from "@/lib/app/data";
+import {
+  CUSTOMERS,
+  INTAKE_EMAIL,
+  LINK_CODE,
+  LINK_QR,
+  UNITS,
+  USER,
+  product,
+  type Order,
+} from "@/lib/app/data";
 import { PageHead, useApp } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import OrderList from "@/components/app/OrderList";
+import { Logo, SourceTile } from "@/components/app/parts";
+import { fill } from "@/lib/app/logic";
 
-const fromChat = (o: Order) => o.source === "viber" || o.source === "whatsapp" || o.via !== undefined;
 const fromEmail = (o: Order) => o.source === "email";
 
 export function Chat() {
-  const { t } = useApp();
+  const { lang, t, say, soon } = useApp();
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(LINK_CODE);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      say(t("Code copied"));
+    } catch {
+      say(t("Select the code to copy it"));
+    }
+  };
   return (
     <>
       <PageHead
         title={t("Viber and WhatsApp")}
         note={t("Customers keep writing to you. You forward their order to Order Inbox.")}
-      />
-      <div className="oi-split">
-        <section className="oi-card oi-panel" aria-labelledby="oi-link-title">
-          <div className="oi-panel-head">
-            <h2 id="oi-link-title">{t("Link your account")}</h2>
-            <span className="oi-badge is-idle">
-              <span className="oi-dot" aria-hidden="true" />
-              {t("Not linked")}
-            </span>
-          </div>
-          <ol className="oi-howto">
-            <li>
-              <i className="oi-num">1</i>
-              <span>{t("Add the Order Inbox contact on Viber or WhatsApp.")}</span>
-            </li>
-            <li>
-              <i className="oi-num">2</i>
-              <span>
-                {t("Send it your code, once.")}
-                <span className="oi-code">
-                  <span className="oi-sub">{t("Your code")}</span>
+      >
+        <span className="oi-badge is-idle">
+          <span className="oi-dot" aria-hidden="true" />
+          {t("Not linked yet")}
+        </span>
+      </PageHead>
+      <div className="oi-guide">
+        <div className="oi-guide-steps">
+          <section className="oi-card oi-link-step is-now" aria-labelledby="oi-link-1">
+            <i className="oi-num" aria-hidden="true">
+              1
+            </i>
+            <div>
+              <h2 id="oi-link-1">{t("Open Order Inbox in the app you use")}</h2>
+              {/* A code is for a second screen. On the phone itself the same link is a button. */}
+              <p className="oi-not-phone">
+                {t(
+                  "Scan a code with your phone. The chat opens and your account is linked, with nothing to type.",
+                )}
+              </p>
+              <p className="oi-only-phone">
+                {t("Tap your app. The chat opens and your account is linked, with nothing to type.")}
+              </p>
+              <div className="oi-qrs">
+                {(["viber", "whatsapp"] as const).map((app) => {
+                  const name = app === "viber" ? "Viber" : "WhatsApp";
+                  return (
+                    <div className="oi-qr-card" key={app}>
+                      <Qr
+                        rows={LINK_QR[app]}
+                        label={fill(t("QR code that opens Order Inbox on {app}"), { app: name })}
+                      />
+                      <span className="oi-qr-name">
+                        <SourceTile source={app} />
+                        {name}
+                      </span>
+                      <button type="button" className="oi-btn is-small oi-qr-open" onClick={soon}>
+                        {fill(t("Open in {app}"), { app: name })}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+              <span className="oi-sub">{t("Sample codes. They don’t open a chat yet.")}</span>
+              <details className="oi-fallback">
+                <summary>{t("It didn’t open?")}</summary>
+                <p>{t("Open the chat with Order Inbox yourself and send this code.")}</p>
+                <div className="oi-code">
                   <b className="oi-mono oi-num">{LINK_CODE}</b>
-                </span>
+                  <button type="button" className="oi-btn is-small" onClick={copy}>
+                    {copied ? t("Copied") : t("Copy")}
+                  </button>
+                </div>
+              </details>
+            </div>
+          </section>
+          <section className="oi-card oi-link-step" aria-labelledby="oi-link-2">
+            <i className="oi-num" aria-hidden="true">
+              2
+            </i>
+            <div>
+              <h2 id="oi-link-2">{t("Forward a customer’s order")}</h2>
+              <p>
+                {t(
+                  "Press and hold the message, choose Forward and pick Order Inbox. The order lands here under your name.",
+                )}
+              </p>
+            </div>
+          </section>
+          <Notes
+            points={[
+              [
+                "check",
+                t(
+                  "Photos of handwritten orders can be forwarded on both apps. Voice notes can be forwarded on WhatsApp.",
+                ),
+              ],
+              [
+                "check",
+                t(
+                  "A forwarded message does not say who wrote it, so Order Inbox suggests the customer and you confirm.",
+                ),
+              ],
+              ["check", t("Nothing reaches SoftOne until someone approves the order.")],
+            ]}
+          />
+        </div>
+
+        {/* What the chat looks like once the account is linked. A picture of it, so nothing in it can be pressed. */}
+        <figure className="oi-phone">
+          <figcaption>
+            <Logo mark={14} />
+            <span>
+              <b>Order Inbox</b>
+              <span className="oi-sub">{t("An example of the chat")}</span>
+            </span>
+          </figcaption>
+          <div className="oi-chat">
+            <span className="oi-chat-day">{t("Today")}</span>
+            <p className="oi-msg">
+              {fill(t("Hello {name}. Your account is linked. Forward me an order whenever you like."), {
+                name: USER.name[lang],
+              })}
+            </p>
+            {/* Customers write in Greek, so the forwarded message is the same in both languages. */}
+            <p className="oi-msg is-mine" lang="el">
+              <span className="oi-msg-fw" lang={lang}>
+                {t("Forwarded")}
               </span>
-            </li>
-            <li>
-              <i className="oi-num">3</i>
-              <span>{t("Forward a customer’s order. It lands here under your name.")}</span>
-            </li>
-          </ol>
-        </section>
-        <Notes
-          points={[
-            [
-              "alert",
-              t(
-                "Viber removes the sender when you forward. Type the customer’s name with the message, or confirm the suggestion here.",
-              ),
-            ],
-            ["clock", t("An order waits on your phone until you forward it.")],
-          ]}
-        />
+              Καλημέρα, για αύριο 10 κιλά ντομάτες, 2 κιβώτια λεμόνια και φέτα όπως πάντα
+            </p>
+            <div className="oi-msg">
+              <b>{fill(t("Is this from {customer}?"), { customer: CUSTOMERS[0].name[lang] })}</b>
+              <span className="oi-msg-btns" aria-hidden="true">
+                <span>{t("Yes")}</span>
+                <span>{t("Someone else")}</span>
+              </span>
+            </div>
+            <div className="oi-msg">
+              <b>{t("Order ready to review")}</b>
+              {(
+                [
+                  ["TOM-0011", `10 ${UNITS.kg.short[lang]}`],
+                  ["LEM-0007", `2 ${UNITS.cs.short[lang]}`],
+                  ["FET-0042", "?"],
+                ] as const
+              ).map(([id, qty]) => (
+                <span className="oi-msg-row" key={id}>
+                  <span>{product(id)!.name[lang]}</span>
+                  <span className="oi-num">{qty}</span>
+                </span>
+              ))}
+              <span className="oi-sub">{fill(t("{n} line needs you"), { n: 1 })}</span>
+            </div>
+          </div>
+        </figure>
       </div>
-      <OrderList title={t("Today on Viber and WhatsApp")} perPage={5} only={fromChat} />
     </>
+  );
+}
+
+/** A link code, drawn from its pattern of dark squares. */
+function Qr({ rows, label }: { rows: string[]; label: string }) {
+  const d = rows
+    .map((row, y) => [...row].map((c, x) => (c === "1" ? `M${x} ${y}h1v1h-1z` : "")).join(""))
+    .join("");
+  const side = rows.length + 4;
+  return (
+    <svg
+      className="oi-qr"
+      viewBox={`-2 -2 ${side} ${side}`}
+      role="img"
+      aria-label={label}
+      shapeRendering="crispEdges"
+    >
+      <path d={d} fill="currentColor" />
+    </svg>
   );
 }
 
