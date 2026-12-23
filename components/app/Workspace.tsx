@@ -11,7 +11,6 @@ import {
   CUSTOMERS,
   NEXT_ERP_NO,
   NOW,
-  SUPPLIER,
   SAMPLE_ORDERS,
   SENT_HISTORY,
   USER,
@@ -310,12 +309,12 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
                   {view === "overview" ? (
                     <span className="oi-crumb">
                       <Icon name="grid" size={14} />
-                      {SUPPLIER}
+                      {t("Dashboard")}
                     </span>
                   ) : (
                     <ViewLink to="overview" className="oi-crumb">
                       <Icon name="grid" size={14} />
-                      {SUPPLIER}
+                      {t("Dashboard")}
                     </ViewLink>
                   )}
                 </li>

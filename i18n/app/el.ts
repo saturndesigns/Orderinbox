@@ -7,6 +7,7 @@ const el: Dict = {
   Main: "Κύριο μενού",
   "Main menu": "Κύριο μενού",
   Overview: "Επισκόπηση",
+  Dashboard: "Πίνακας ελέγχου",
   "Order queue": "Λίστα παραγγελιών",
   Queue: "Λίστα",
   Sent: "Απεσταλμένα",
