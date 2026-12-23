@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/app/el";
 import {
+  CUSTOMERS,
   NEXT_ERP_NO,
   NOW,
   SAMPLE_ORDERS,
@@ -18,10 +19,11 @@ import {
   type Line,
   type Order,
 } from "@/lib/app/data";
-import { fill, needsYou, statusOf, wordsOnly } from "@/lib/app/logic";
+import { fill, needsYou, statusOf, when, wordsOnly } from "@/lib/app/logic";
 import { AppContext, PageHead, SendReady, VIEWS, ViewLink, type App, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Customers, Products } from "@/components/app/Lists";
+import CustomerDrawer from "@/components/app/CustomerDrawer";
 import MatchDialog, { type Choice } from "@/components/app/MatchDialog";
 import OrderDrawer, { useModal } from "@/components/app/OrderDrawer";
 import OrderList from "@/components/app/OrderList";
@@ -48,6 +50,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [lineId, setLineId] = useState<string | null>(null);
+  const [customerCode, setCustomerCode] = useState<string | null>(null);
   const [sending, setSending] = useState<string[]>([]);
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -75,17 +78,18 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
   const line = open?.lines.find((l) => l.id === lineId) ?? null;
 
   /** A screen's address: the view, and whether this is still a new workspace. */
-  const address = (base: string, v: View, isNew: boolean) => {
+  const address = (base: string, v: View, isNew: boolean, params: Record<string, string> = {}) => {
     const p = new URLSearchParams();
     if (v !== "overview") p.set("view", v);
+    for (const [k, value] of Object.entries(params)) p.set(k, value);
     if (isNew) p.set("new", "1");
     const s = p.toString();
     return s ? `${base}?${s}` : base;
   };
   const home = lang === "el" ? "/el/app" : "/app";
-  const href = (v: View) => address(home, v, !loaded);
-  const go = (v: View) => {
-    window.history.pushState(null, "", href(v));
+  const href = (v: View, params?: Record<string, string>) => address(home, v, !loaded, params);
+  const go = (v: View, params?: Record<string, string>) => {
+    window.history.pushState(null, "", href(v, params));
     setQuery("");
     setMoreOpen(false);
     window.scrollTo({ top: 0 });
@@ -166,6 +170,13 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     query,
     setQuery,
     open: setOpenId,
+    openCustomer: setCustomerCode,
+    dayText: (iso: string) => {
+      const w = when(iso, lang);
+      return iso.slice(0, 10) === NOW.slice(0, 10)
+        ? `${t("Today")} · ${w.time}`
+        : `${w.weekday} ${w.day} ${w.month}`;
+    },
     sendAllReady,
     loadSample,
     say,
@@ -372,6 +383,11 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
             setMoreOpen(false);
             setSettingsOpen(true);
           }}
+        />
+        {/* Before the order drawer, so an order opened from a customer's history sits on top of it. */}
+        <CustomerDrawer
+          customer={CUSTOMERS.find((c) => c.code === customerCode) ?? null}
+          onClose={() => setCustomerCode(null)}
         />
         <OrderDrawer
           order={open}

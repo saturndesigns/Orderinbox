@@ -408,7 +408,7 @@ export const SAMPLE_ORDERS: Order[] = [...featured, ...generated].map((o, i) =>
 );
 
 /** Orders sent on earlier days: what the Sent screen keeps once the day's list has moved on. */
-export const SENT_HISTORY: Order[] = ["21", "20", "19"].flatMap((day, d) =>
+export const SENT_HISTORY: Order[] = ["21", "20", "19", "18", "17", "16", "15", "14"].flatMap((day, d) =>
   Array.from({ length: 6 }, (_, n) => {
     const k = d * 6 + n;
     const source = SOURCES[(k * 5 + 2) % SOURCES.length];

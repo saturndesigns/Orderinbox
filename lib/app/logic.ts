@@ -155,3 +155,6 @@ export function orderedToday(orders: Order[]) {
     }
   return sums;
 }
+
+/** When an order happened, for sorting and showing: when it was sent, or when it arrived today. */
+export const momentOf = (o: Order) => o.sentAt ?? `${NOW.slice(0, 10)}T${o.received}`;

@@ -15,7 +15,7 @@ import {
   today,
   when,
 } from "@/lib/app/logic";
-import { PageHead, SendReady, ViewLink, useApp } from "@/components/app/app";
+import { PageHead, SendReady, ViewLink, useApp, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import OrderList from "@/components/app/OrderList";
 import { DayTile, StatusBadge, sourceName } from "@/components/app/parts";
@@ -47,6 +47,7 @@ export default function Overview() {
         <SendReady />
       </PageHead>
 
+      {/* Three of the four figures have a list behind them and open it, already filtered. The fourth is only a figure. */}
       <div className="oi-kpis">
         <Kpi
           icon="inbox"
@@ -56,6 +57,7 @@ export default function Overview() {
           chip={`${decimal(STATS.ordersVsLastWeek, lang)}%`}
           trend="trendUp"
           note={t("vs last Tuesday")}
+          jumpTo="oi-today"
         />
         <Kpi
           icon="alert"
@@ -66,6 +68,8 @@ export default function Overview() {
           trend="trendDown"
           warm
           note={count.review ? fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) }) : ""}
+          to="queue"
+          params={{ filter: "review" }}
         />
         <Kpi
           icon="up"
@@ -75,6 +79,8 @@ export default function Overview() {
           chip={`${decimal(STATS.sentVsLastWeek, lang)}%`}
           trend="trendUp"
           note={fill(t("{n} without edits"), { n: orders.filter((o) => o.sent && !o.edited).length })}
+          to="sent"
+          params={{ span: "today" }}
         />
         <Kpi
           icon="clock"
@@ -194,7 +200,9 @@ export default function Overview() {
       </div>
 
       {/* The whole day, sent orders included. The Order queue screen is the part of it still to do. */}
-      <OrderList title={t("Today’s orders")} perPage={5} tabs={["all", "review", "ready", "sent"]} />
+      <div id="oi-today" className="oi-anchor">
+        <OrderList title={t("Today’s orders")} perPage={5} tabs={["all", "review", "ready", "sent"]} />
+      </div>
     </>
   );
 }
@@ -288,6 +296,9 @@ function Kpi({
   trend,
   note,
   warm = false,
+  to,
+  params,
+  jumpTo,
 }: {
   icon: IconName;
   tone: string;
@@ -297,15 +308,26 @@ function Kpi({
   trend: IconName;
   note: string;
   warm?: boolean;
+  /** The screen this figure opens, with the filter to start on. */
+  to?: View;
+  params?: Record<string, string>;
+  /** Or the id of the list further down this screen that it jumps to. */
+  jumpTo?: string;
 }) {
-  return (
-    <div className="oi-tray oi-kpi">
+  const inside = (
+    <>
       <div className="oi-card">
         <span className="oi-kpi-name">
           <span className={`oi-tile is-24 ${tone}`} aria-hidden="true">
             <Icon name={icon} size={13} stroke={2.2} />
           </span>
           {name}
+          {/* The arrow is what tells a figure you can open from one you can only read. */}
+          {(to || jumpTo) && (
+            <span className="oi-kpi-go" aria-hidden="true">
+              <Icon name={to ? "right" : "down2"} size={13} stroke={2.2} />
+            </span>
+          )}
         </span>
         <span className="oi-kpi-value oi-num">{value}</span>
       </div>
@@ -316,6 +338,29 @@ function Kpi({
         </span>
         <span className="oi-sub oi-clip">{note}</span>
       </div>
-    </div>
+    </>
   );
+  if (to)
+    return (
+      <ViewLink to={to} params={params} className="oi-tray oi-kpi is-link">
+        {inside}
+      </ViewLink>
+    );
+  if (jumpTo)
+    return (
+      <a
+        href={`#${jumpTo}`}
+        className="oi-tray oi-kpi is-link"
+        onClick={(e) => {
+          e.preventDefault();
+          const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          document
+            .getElementById(jumpTo)
+            ?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+        }}
+      >
+        {inside}
+      </a>
+    );
+  return <div className="oi-tray oi-kpi">{inside}</div>;
 }

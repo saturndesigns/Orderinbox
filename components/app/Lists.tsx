@@ -2,28 +2,34 @@
 
 // Customers and products: what the app knows from the ERP, with what it has learned on top.
 import { CUSTOMERS, PRODUCTS, UNITS, type UnitId } from "@/lib/app/data";
-import { fill, orderedToday, qtyText, statusOf, when } from "@/lib/app/logic";
+import { fill, momentOf, orderedToday, qtyText, statusOf } from "@/lib/app/logic";
 import { Empty, ListSearch, PageHead, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
+import { ordersOf, usualSource } from "@/components/app/CustomerDrawer";
 import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
 
 /** The letter shown beside a name: its first, skipping a leading "The" or Greek article. */
 const initial = (name: string) => (name.replace(/^(the|ο|η|το|οι|τα)\s+/i, "")[0] ?? "").toLocaleUpperCase();
 
 export function Customers() {
-  const { lang, t, orders, loaded, query, setQuery, open } = useApp();
+  const { lang, t, orders, history, loaded, query, setQuery, openCustomer, dayText } = useApp();
   const q = query.trim().toLocaleLowerCase(lang);
   const all = loaded ? [...CUSTOMERS].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang)) : [];
   const listed = all.filter(
     (c) => !q || c.name[lang].toLocaleLowerCase(lang).includes(q) || c.code.toLowerCase().includes(q),
   );
   const { rows, at, pages, setPage } = usePages(listed, 10, q);
-  const orderOf = (code: string) => orders.find((o) => o.customer.code === code);
+  /** What the list shows for a customer: all their orders, the channel they mostly use, and today's order if any. */
+  const facts = (code: string) => {
+    const list = ordersOf(code, orders, history);
+    return { list, usual: usualSource(list), today: orders.find((o) => o.customer.code === code) };
+  };
+  const count = (n: number) => fill(t(n === 1 ? "{n} order" : "{n} orders"), { n });
 
   return (
     <>
       <PageHead
         title={t("Customers")}
-        note={t("The customers Order Inbox can recognise, with today’s order for each.")}
+        note={t("The customers Order Inbox can recognise, with every order each has placed.")}
       />
       <section className="oi-card oi-queue" aria-label={t("Customers")}>
         {all.length === 0 ? (
@@ -53,30 +59,31 @@ export function Customers() {
                   <table className="oi-tb">
                     <thead>
                       <tr>
-                        <th scope="col" style={{ width: "34%" }}>
+                        <th scope="col" style={{ width: "30%" }}>
                           {t("Customer")}
                         </th>
-                        <th scope="col" style={{ width: "22%" }}>
-                          {t("Channel")}
+                        <th scope="col" className="oi-drop" style={{ width: "18%" }}>
+                          {t("Usual channel")}
                         </th>
-                        <th scope="col" style={{ width: "24%" }}>
-                          {t("Next delivery")}
+                        <th scope="col" style={{ width: "12%" }}>
+                          {t("Orders")}
                         </th>
                         <th scope="col" style={{ width: "20%" }}>
-                          {t("Today’s order")}
+                          {t("Last order")}
+                        </th>
+                        <th scope="col" style={{ width: "20%" }}>
+                          {t("Today")}
                         </th>
                       </tr>
                     </thead>
                     <tbody key={`${q}/${at}`}>
                       {rows.map((c, i) => {
-                        const o = orderOf(c.code);
-                        const w = o && when(o.delivery, lang);
+                        const { list, usual, today } = facts(c.code);
                         return (
                           <tr
                             key={c.code}
-                            className={o ? undefined : "is-static"}
                             style={{ ["--i" as string]: i }}
-                            onClick={() => o && open(o.id)}
+                            onClick={() => openCustomer(c.code)}
                           >
                             <td>
                               <div className="oi-who">
@@ -84,34 +91,30 @@ export function Customers() {
                                   {initial(c.name[lang])}
                                 </i>
                                 <span>
-                                  {o ? (
-                                    <button type="button" className="oi-open oi-clip">
-                                      {c.name[lang]}
-                                    </button>
-                                  ) : (
-                                    <b className="oi-open oi-clip">{c.name[lang]}</b>
-                                  )}
+                                  <button type="button" className="oi-open oi-clip">
+                                    {c.name[lang]}
+                                  </button>
                                   <span className="oi-sub oi-num">{c.code}</span>
                                 </span>
                               </div>
                             </td>
-                            <td>
-                              {o && (
+                            <td className="oi-drop">
+                              {usual && (
                                 <div className="oi-who">
-                                  <SourceTile source={o.source} />
-                                  <span>{sourceName(o.source, t)}</span>
+                                  <SourceTile source={usual} />
+                                  <span>{sourceName(usual, t)}</span>
                                 </div>
                               )}
                             </td>
-                            <td className="oi-num">
-                              {w && (
-                                <>
-                                  <span className="oi-weekday">{w.weekday} </span>
-                                  {w.day} {w.month} · {w.time}
-                                </>
+                            <td className="oi-num">{list.length}</td>
+                            <td className="oi-num">{list[0] ? dayText(momentOf(list[0])) : "–"}</td>
+                            <td>
+                              {today ? (
+                                <StatusBadge status={statusOf(today)} t={t} />
+                              ) : (
+                                <span className="oi-sub">–</span>
                               )}
                             </td>
-                            <td>{o && <StatusBadge status={statusOf(o)} t={t} />}</td>
                           </tr>
                         );
                       })}
@@ -120,29 +123,23 @@ export function Customers() {
                 </div>
                 <ul className="oi-rows">
                   {rows.map((c) => {
-                    const o = orderOf(c.code);
-                    const w = o && when(o.delivery, lang);
+                    const { list, today } = facts(c.code);
                     return (
                       <li key={c.code}>
-                        <button
-                          type="button"
-                          className="oi-row"
-                          disabled={!o}
-                          onClick={() => o && open(o.id)}
-                        >
-                          {o && <SourceTile source={o.source} large />}
+                        <button type="button" className="oi-row" onClick={() => openCustomer(c.code)}>
+                          <i className="oi-initial is-32" aria-hidden="true">
+                            {initial(c.name[lang])}
+                          </i>
                           <span>
                             <b className="oi-clip">{c.name[lang]}</b>
-                            <span className="oi-sub oi-num">{c.code}</span>
-                          </span>
-                          {o && w && (
-                            <span>
-                              <StatusBadge status={statusOf(o)} t={t} />
-                              <span className="oi-sub oi-num">
-                                {w.day} {w.month} · {w.time}
-                              </span>
+                            <span className="oi-sub oi-num">
+                              {c.code} · {count(list.length)}
                             </span>
-                          )}
+                          </span>
+                          <span>
+                            {today && <StatusBadge status={statusOf(today)} t={t} />}
+                            <span className="oi-sub oi-num">{list[0] ? dayText(momentOf(list[0])) : ""}</span>
+                          </span>
                         </button>
                       </li>
                     );

@@ -149,15 +149,10 @@ const el: Dict = {
     "Οι παραγγελίες που προωθείς θα εμφανίζονται εδώ, με πρώτη τη συντομότερη παράδοση.",
 
   // The other screens: lists, channels and the ERP.
-  "The customers Order Inbox can recognise, with today’s order for each.":
-    "Οι πελάτες που αναγνωρίζει το Order Inbox, με τη σημερινή παραγγελία του καθενός.",
   "No customers yet": "Κανένας πελάτης ακόμη",
   "Search customers": "Αναζήτηση πελατών",
   "Nothing matches": "Δεν βρέθηκε κάτι",
   "Try other words or clear the search.": "Δοκίμασε άλλες λέξεις ή καθάρισε την αναζήτηση.",
-  Channel: "Κανάλι",
-  "Next delivery": "Επόμενη παράδοση",
-  "Today’s order": "Σημερινή παραγγελία",
   "{n} customers": "{n} πελάτες",
   "Your product list, and the words customers use for each product.":
     "Η λίστα προϊόντων σου και οι λέξεις που χρησιμοποιούν οι πελάτες για κάθε προϊόν.",
@@ -235,6 +230,14 @@ const el: Dict = {
   "Nothing sent yet": "Καμία αποστολή ακόμη",
   "Orders appear here once a person approves them and they reach SoftOne.":
     "Οι παραγγελίες εμφανίζονται εδώ μόλις εγκριθούν και φτάσουν στο SoftOne.",
+  "The customers Order Inbox can recognise, with every order each has placed.":
+    "Οι πελάτες που αναγνωρίζει το Order Inbox, με όλες τις παραγγελίες του καθενός.",
+  "Usual channel": "Συνήθες κανάλι",
+  Orders: "Παραγγελίες",
+  "Last order": "Τελευταία παραγγελία",
+  "Order history": "Ιστορικό παραγγελιών",
+  "{n} orders": "{n} παραγγελίες",
+  "{n} order": "{n} παραγγελία",
 };
 
 export default el;

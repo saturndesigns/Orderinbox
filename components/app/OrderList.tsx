@@ -3,6 +3,7 @@
 // A list of orders, soonest delivery first: a table on wide screens, rows to tap on a phone.
 // The overview, the order queue, the sent list and the channel screens all show it, each with its own slice.
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Order } from "@/lib/app/data";
 import { byDelivery, fill, matchedTenths, needsYou, statusOf, when } from "@/lib/app/logic";
 import { Empty, ListSearch, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
@@ -28,7 +29,9 @@ export default function OrderList({
   caughtUp?: boolean;
 }) {
   const { lang, t, orders, count, query, setQuery, open, soon } = useApp();
-  const [filter, setFilter] = useState<Filter>("all");
+  // A link can name the filter to start on: /app?view=queue&filter=review.
+  const asked = useSearchParams().get("filter") as Filter | null;
+  const [filter, setFilter] = useState<Filter>(asked && tabs?.includes(asked) ? asked : "all");
 
   const mine = [...orders].sort(byDelivery).filter(only ?? (() => true));
   const tally: Record<Filter, number> = {

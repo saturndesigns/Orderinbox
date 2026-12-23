@@ -32,9 +32,18 @@
   --sent-fg: #4338ca;
   --sent-dot: #4f46e5;
   --ring: 0 0 0 1px var(--line);
-  --focus: inset 0 0 0 1.5px var(--accent-bright), 0 0 0 3px #3b82f62e;
+  /* The heavier ring that marks focus, a choice or a line to check. 2px draws evenly on every screen;
+     sharper screens get the finer 1.5px of the design (set below). */
+  --strong: 2px;
+  --ring-in: inset 0 0 0 1px var(--line);
+  --focus: inset 0 0 0 var(--strong) var(--accent-bright), 0 0 0 3px #3b82f62e;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (min-resolution: 1.5dppx) {
+  :root {
+    --strong: 1.5px;
+  }
 }
 html {
   background: var(--surface);
@@ -231,7 +240,8 @@ body {
   height: 32px;
   border-radius: 10px;
   background: var(--surface);
-  box-shadow: var(--ring);
+  /* Drawn inside the box, so the edge lines up with the label above and nothing can cut it off. */
+  box-shadow: var(--ring-in);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -245,7 +255,7 @@ body {
 }
 .oi-field.is-wrong {
   box-shadow:
-    inset 0 0 0 1.5px var(--missing-dot),
+    inset 0 0 0 var(--strong) var(--missing-dot),
     0 0 0 3px #e5484d2e;
 }
 .oi-field input,
@@ -274,7 +284,6 @@ body {
 }
 .oi-field select {
   appearance: none;
-  font-weight: 500;
   cursor: pointer;
 }
 
@@ -656,6 +665,48 @@ body {
 .oi-chip.is-warm {
   background: var(--review-bg);
   color: var(--review-fg);
+}
+
+/* A figure with a list behind it is a link: it has an arrow, and it answers the pointer and a press.
+   A figure that is only a figure has neither. */
+.oi a.oi-kpi {
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 120ms;
+}
+.oi-kpi-go {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    color 120ms,
+    background-color 120ms,
+    transform 160ms var(--ease-out);
+}
+@media (hover: hover) {
+  a.oi-kpi:hover {
+    background: var(--fill);
+  }
+  a.oi-kpi:hover .oi-kpi-go {
+    color: var(--ink);
+    background: var(--fill);
+    transform: translateX(2px);
+  }
+  a.oi-kpi[href^="#"]:hover .oi-kpi-go {
+    transform: translateY(2px);
+  }
+}
+a.oi-kpi:active .oi-card {
+  background: var(--tray);
+}
+/* A list reached by a jump stops clear of the bar that stays at the top. */
+.oi-anchor {
+  scroll-margin-top: 66px;
 }
 
 /* Up next */
@@ -1283,8 +1334,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* Its own 1px ring would be clipped by the scrolling body without this. */
-  margin: 1px;
+  box-shadow: var(--ring-in);
 }
 .oi-said-top {
   display: flex;
@@ -1315,7 +1365,7 @@ body {
   color: var(--ink);
   border-radius: 5px;
   padding: 1px 3px;
-  box-shadow: inset 0 0 0 1.5px var(--review-dot);
+  box-shadow: inset 0 0 0 var(--strong) var(--review-dot);
   white-space: nowrap;
 }
 .oi-lines {
@@ -1370,10 +1420,10 @@ body {
   font-size: 12px;
 }
 .oi-line.is-review .oi-qty {
-  box-shadow: inset 0 0 0 1.5px var(--review-dot);
+  box-shadow: inset 0 0 0 var(--strong) var(--review-dot);
 }
 .oi-line.is-missing .oi-qty {
-  box-shadow: inset 0 0 0 1.5px var(--missing-dot);
+  box-shadow: inset 0 0 0 var(--strong) var(--missing-dot);
 }
 .oi-line-name {
   font-weight: 500;
@@ -1517,7 +1567,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 1px;
+  box-shadow: var(--ring-in);
 }
 .oi-file > span:first-child {
   width: 28px;
@@ -1578,12 +1628,11 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin: 1px;
 }
 .oi-option {
   border-radius: 12px;
   background: var(--surface);
-  box-shadow: var(--ring);
+  box-shadow: var(--ring-in);
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -1611,7 +1660,7 @@ body {
 }
 .oi-option:has(input:checked) {
   box-shadow:
-    inset 0 0 0 1.5px var(--ink),
+    inset 0 0 0 var(--strong) var(--ink),
     0 3px 6px -2px #18181b29;
 }
 .oi-option:has(input:focus-visible) {
@@ -1631,6 +1680,9 @@ body {
 }
 .oi-option input {
   border-radius: 999px;
+}
+/* The card shows the focus ring, so the dot inside it does not draw a second one. */
+.oi .oi-option input:focus-visible {
   outline: none;
 }
 .oi-option input:checked {
@@ -1667,7 +1719,6 @@ body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin: 1px;
 }
 .oi-pair > label,
 .oi-pair > div {
@@ -1680,7 +1731,6 @@ body {
   height: 34px;
 }
 .oi-dialog .oi-sheet-body > .oi-field {
-  margin: 1px;
   flex: none;
 }
 .oi-wrong {
@@ -1710,7 +1760,7 @@ body {
 }
 .oi-option[aria-current="true"] {
   box-shadow:
-    inset 0 0 0 1.5px var(--ink),
+    inset 0 0 0 var(--strong) var(--ink),
     0 3px 6px -2px #18181b29;
 }
 .oi-option[aria-current="true"] > span:first-child .oi-radio {
@@ -1740,6 +1790,25 @@ body {
   align-items: center;
   justify-content: center;
   flex: none;
+}
+.oi-initial.is-32 {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+/* An order in a customer's history: its date over its number, the status at the end. */
+.oi-line.is-order {
+  min-height: 48px;
+  padding: 0 10px 0 8px;
+}
+.oi-line.is-order .oi-line-name {
+  display: flex;
+  flex-direction: column;
+}
+.oi-line.is-order .oi-sub {
+  font-size: 11.5px;
+  font-weight: 400;
 }
 
 .oi-sent-on {

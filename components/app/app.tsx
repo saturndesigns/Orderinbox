@@ -38,13 +38,17 @@ export type App = {
   query: string;
   setQuery: (text: string) => void;
   open: (orderId: string) => void;
+  openCustomer: (code: string) => void;
+  /** "Today · 08:42" for today, "Mon 21 Dec" for an earlier day. */
+  dayText: (iso: string) => string;
   sendAllReady: () => void;
   loadSample: () => void;
   say: (text: string) => void;
   /** For controls whose screen does not exist yet. */
   soon: () => void;
-  href: (view: View) => string;
-  go: (view: View) => void;
+  /** `params` carry a starting filter to the screen, such as { filter: "review" }. */
+  href: (view: View, params?: Record<string, string>) => string;
+  go: (view: View, params?: Record<string, string>) => void;
 };
 
 export const AppContext = createContext<App | null>(null);
@@ -57,20 +61,24 @@ export function useApp() {
 /** A link to another screen. It changes the address without loading the page again, so work in hand is kept. */
 export function ViewLink({
   to,
+  params,
   children,
   ...rest
-}: { to: View; children: React.ReactNode } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+}: { to: View; params?: Record<string, string>; children: React.ReactNode } & Omit<
+  React.AnchorHTMLAttributes<HTMLAnchorElement>,
+  "href"
+>) {
   const { href, go, view } = useApp();
   return (
     <a
       {...rest}
-      href={href(to)}
+      href={href(to, params)}
       aria-current={view === to ? "page" : undefined}
       onClick={(e) => {
         // Leave new-tab and new-window clicks to the browser.
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        go(to);
+        go(to, params);
       }}
     >
       {children}
