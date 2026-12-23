@@ -105,6 +105,7 @@ const el: Dict = {
 
   // Not on the design boards.
   Language: "Γλώσσα",
+  "Your settings": "Οι ρυθμίσεις σου",
   "Sample data": "Δείγμα δεδομένων",
   "Not connected to SoftOne yet": "Χωρίς σύνδεση με το SoftOne ακόμη",
   "This part isn’t built yet": "Αυτό το τμήμα δεν είναι έτοιμο ακόμη",

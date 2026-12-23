@@ -24,6 +24,7 @@ import {
 import Icon, { type IconName } from "@/components/app/Icon";
 import MatchDialog, { type Choice } from "@/components/app/MatchDialog";
 import OrderDrawer from "@/components/app/OrderDrawer";
+import SettingsDialog from "@/components/app/SettingsDialog";
 import { DayTile, Logo, SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
 
 type Filter = "all" | "review" | "ready" | "sent";
@@ -43,6 +44,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
   const [sending, setSending] = useState<string[]>([]);
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const [codeShown, setCodeShown] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -124,17 +126,19 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
   };
 
   const home = lang === "el" ? "/el/app" : "/app";
-  // The language switch keeps a new workspace new.
+  // Changing language keeps a new workspace new.
   const state = empty && fresh ? "?new=1" : "";
-  const langSwitch = (
-    <span className="oi-tray oi-lang" role="group" aria-label={t("Language")}>
-      <a href={`/app${state}`} lang="en" hrefLang="en" aria-current={lang === "en" ? "true" : undefined}>
-        EN
-      </a>
-      <a href={`/el/app${state}`} lang="el" hrefLang="el" aria-current={lang === "el" ? "true" : undefined}>
-        ΕΛ
-      </a>
-    </span>
+  // The person's own settings, language among them, open from their initial.
+  const you = (
+    <button
+      type="button"
+      className="oi-avatar"
+      aria-label={t("Your settings")}
+      title={t("Your settings")}
+      onClick={() => setSettingsOpen(true)}
+    >
+      {USER.initial[lang]}
+    </button>
   );
   const menu: { icon: IconName; name: string; here?: boolean; badge?: number }[] = [
     { icon: "grid", name: t("Overview"), here: true },
@@ -190,7 +194,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
         <header className="oi-mobhead">
           <Logo mark={16} />
           <b>Order Inbox</b>
-          {langSwitch}
+
           {!empty && (
             <button type="button" className="oi-iconbtn" aria-label={t("Search")} onClick={focusSearch}>
               <Icon name="search" />
@@ -199,6 +203,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           <button type="button" className="oi-iconbtn" aria-label={t("Notifications")} onClick={soon}>
             <Icon name="bell" />
           </button>
+          {you}
         </header>
         <div className="oi-top">
           <span className="oi-crumbs">
@@ -233,13 +238,11 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
                 </button>
               </>
             )}
-            {langSwitch}
+
             <button type="button" className="oi-iconbtn" aria-label={t("Notifications")} onClick={soon}>
               <Icon name="bell" />
             </button>
-            <span className="oi-avatar" role="img" aria-label={USER.name[lang]}>
-              {USER.initial[lang]}
-            </span>
+            {you}
           </span>
         </div>
 
@@ -780,6 +783,13 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
         onClose={() => setOpenId(null)}
         onLine={(l) => setLineId(l.id)}
         onSend={() => open && send([open.id], t("Order sent to SoftOne"))}
+      />
+      <SettingsDialog
+        open={settingsOpen}
+        lang={lang}
+        t={t}
+        query={state}
+        onClose={() => setSettingsOpen(false)}
       />
       <MatchDialog
         target={open && line ? { order: open, line } : null}

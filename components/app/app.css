@@ -524,30 +524,11 @@ body {
   justify-content: center;
   flex: none;
 }
-/* Language switch: a two-part control in the top bar. */
-.oi-lang {
-  border-radius: 10px;
-  padding: 3px;
-  display: inline-flex;
-  gap: 2px;
-}
-.oi-lang a {
-  height: 26px;
-  min-width: 30px;
-  padding: 0 7px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.oi-lang a[aria-current="true"] {
-  background: var(--surface);
-  box-shadow: var(--ring);
-  color: var(--ink);
+/* In the bars the initial is a button: it opens the person's own settings. */
+.oi button.oi-avatar {
+  border: 0;
+  padding: 0;
+  font-size: 13px;
 }
 .oi-only-narrow,
 .oi-only-phone,
@@ -1701,6 +1682,40 @@ body {
   font-size: 12px;
 }
 
+/* Your settings: a narrower dialog, and choices that are links (one address per language). */
+.oi-dialog.is-narrow {
+  width: 380px;
+}
+.oi-dialog.is-narrow .oi-sheet-body {
+  padding-bottom: 18px;
+}
+.oi a.oi-option {
+  color: var(--ink);
+  text-decoration: none;
+}
+.oi-option > span:first-child .oi-radio {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--ring-ink);
+  flex: none;
+  margin-top: 1px;
+}
+.oi-option[aria-current="true"] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    0 3px 6px -2px #18181b29;
+}
+.oi-option[aria-current="true"] > span:first-child .oi-radio {
+  box-shadow: inset 0 0 0 5px var(--ink);
+}
+@media (hover: hover) {
+  .oi-option:hover:not([aria-current="true"]):not(:has(input:checked)) {
+    background: var(--wash);
+  }
+}
+
 /* Short message after an action */
 .oi-toast {
   position: fixed;
@@ -1876,9 +1891,9 @@ body {
     width: 44px;
     height: 44px;
   }
-  .oi-mobhead .oi-lang a {
-    height: 38px;
-    min-width: 36px;
+  .oi-mobhead .oi-avatar {
+    width: 44px;
+    height: 44px;
   }
   .oi-page {
     padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
