@@ -147,6 +147,81 @@ const el: Dict = {
   "No orders yet": "Καμία παραγγελία ακόμη",
   "Orders you forward will appear here, soonest delivery first.":
     "Οι παραγγελίες που προωθείς θα εμφανίζονται εδώ, με πρώτη τη συντομότερη παράδοση.",
+
+  // The other screens: lists, channels and the ERP.
+  "All of today’s orders, soonest delivery first.":
+    "Όλες οι σημερινές παραγγελίες, με πρώτη τη συντομότερη παράδοση.",
+  "Orders that are in SoftOne as drafts. From here on, changes are made in SoftOne.":
+    "Οι παραγγελίες που βρίσκονται στο SoftOne ως προσχέδια. Από εδώ και πέρα οι αλλαγές γίνονται στο SoftOne.",
+  "The customers Order Inbox can recognise, with today’s order for each.":
+    "Οι πελάτες που αναγνωρίζει το Order Inbox, με τη σημερινή παραγγελία του καθενός.",
+  "No customers yet": "Κανένας πελάτης ακόμη",
+  "Search customers": "Αναζήτηση πελατών",
+  "Nothing matches": "Δεν βρέθηκε κάτι",
+  "Try other words or clear the search.": "Δοκίμασε άλλες λέξεις ή καθάρισε την αναζήτηση.",
+  Channel: "Κανάλι",
+  "Next delivery": "Επόμενη παράδοση",
+  "Today’s order": "Σημερινή παραγγελία",
+  "{n} customers": "{n} πελάτες",
+  "Your product list, and the words customers use for each product.":
+    "Η λίστα προϊόντων σου και οι λέξεις που χρησιμοποιούν οι πελάτες για κάθε προϊόν.",
+  "No products yet": "Κανένα προϊόν ακόμη",
+  "Search products": "Αναζήτηση προϊόντων",
+  Product: "Προϊόν",
+  Code: "Κωδικός",
+  "Also called": "Λέγεται και",
+  "Ordered today": "Ποσότητα σήμερα",
+  "{n} products": "{n} προϊόντα",
+  "They arrive when you import a file or connect SoftOne.":
+    "Θα εμφανιστούν όταν ανεβάσεις ένα αρχείο ή συνδέσεις το SoftOne.",
+  "Viber and WhatsApp": "Viber και WhatsApp",
+  "Customers keep writing to you. You forward their order to Order Inbox.":
+    "Οι πελάτες συνεχίζουν να γράφουν σε εσένα. Εσύ προωθείς την παραγγελία τους στο Order Inbox.",
+  "Link your account": "Σύνδεσε τον λογαριασμό σου",
+  "Not linked": "Χωρίς σύνδεση",
+  "Add the Order Inbox contact on Viber or WhatsApp.":
+    "Πρόσθεσε την επαφή Order Inbox στο Viber ή στο WhatsApp.",
+  "Send it your code, once.": "Στείλε της τον κωδικό σου, μία φορά.",
+  "Forward a customer’s order. It lands here under your name.":
+    "Προώθησε την παραγγελία ενός πελάτη. Έρχεται εδώ στο όνομά σου.",
+  "Viber removes the sender when you forward. Type the customer’s name with the message, or confirm the suggestion here.":
+    "Το Viber αφαιρεί τον αποστολέα όταν προωθείς. Γράψε το όνομα του πελάτη μαζί με το μήνυμα ή επιβεβαίωσε την πρόταση εδώ.",
+  "An order waits on your phone until you forward it.":
+    "Η παραγγελία περιμένει στο κινητό σου μέχρι να την προωθήσεις.",
+  "Today on Viber and WhatsApp": "Σήμερα σε Viber και WhatsApp",
+  "Address copied": "Η διεύθυνση αντιγράφηκε",
+  "Select the address to copy it": "Επίλεξε τη διεύθυνση για να την αντιγράψεις",
+  "Forward order emails to your own Order Inbox address.":
+    "Προώθησε τα email με παραγγελίες στη δική σου διεύθυνση Order Inbox.",
+  "Your address": "Η διεύθυνσή σου",
+  Sample: "Δείγμα",
+  Copy: "Αντιγραφή",
+  "Forward an order email here, or set your mailbox to forward them all.":
+    "Προώθησε εδώ ένα email με παραγγελία ή ρύθμισε το γραμματοκιβώτιό σου να τα προωθεί όλα.",
+  "The customer is recognised from the original sender.": "Ο πελάτης αναγνωρίζεται από τον αρχικό αποστολέα.",
+  "Attached PDFs and photos are read too.": "Διαβάζονται και τα συνημμένα PDF και οι φωτογραφίες.",
+  "Today by email": "Σήμερα με email",
+  "Where customers and products come from, and where approved orders go.":
+    "Από εδώ έρχονται οι πελάτες και τα προϊόντα, και εδώ πηγαίνουν οι εγκεκριμένες παραγγελίες.",
+  Connection: "Σύνδεση",
+  "Not connected": "Χωρίς σύνδεση",
+  "Connect with a SoftOne web account. Order Inbox then reads your customers and products every 15 minutes, and writes approved orders as drafts.":
+    "Σύνδεση με web account του SoftOne. Το Order Inbox διαβάζει τότε τους πελάτες και τα προϊόντα σου κάθε 15 λεπτά και καταχωρίζει τις εγκεκριμένες παραγγελίες ως προσχέδια.",
+  "What it reads": "Τι διαβάζει",
+  "Customer codes and names": "Κωδικοί και επωνυμίες πελατών",
+  "Phone numbers and emails, to recognise who is ordering":
+    "Τηλέφωνα και email, για να αναγνωρίζει ποιος παραγγέλνει",
+  "Branch codes": "Κωδικοί υποκαταστημάτων",
+  "Products, codes and units": "Προϊόντα, κωδικοί και μονάδες",
+  "What it leaves alone": "Τι δεν αγγίζει",
+  "Street addresses and tax details": "Διευθύνσεις και φορολογικά στοιχεία",
+  "Balances and payment history": "Υπόλοιπα και ιστορικό πληρωμών",
+  "What it writes": "Τι καταχωρίζει",
+  "Draft sales orders, only after a person approves them":
+    "Προσχέδια παραγγελιών πώλησης, μόνο μετά από έγκριση",
+  "Good to know": "Καλό να ξέρεις",
+  "{a} of {b} done": "{a} από {b} έτοιμα",
+  Copied: "Αντιγράφηκε",
 };
 
 export default el;

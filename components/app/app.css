@@ -1716,6 +1716,192 @@ body {
   }
 }
 
+.oi-chip.is-plain {
+  background: var(--fill);
+  color: var(--ink-soft);
+  padding: 0 6px;
+}
+.oi-initial {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--ink-soft);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/* Lists of customers and products */
+.oi-tb tbody tr.is-static {
+  cursor: default;
+}
+@media (hover: hover) {
+  .oi-tb tbody tr.is-static:hover {
+    background: none;
+  }
+}
+.oi-code-cell {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.oi-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 0;
+}
+.oi-word {
+  height: 22px;
+  max-width: 100%;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--fill);
+  font-size: 12px;
+  line-height: 22px;
+}
+
+/* Channel and ERP screens */
+.oi-badge.is-idle {
+  --c: var(--faint);
+  background: var(--fill);
+  color: var(--ink-soft);
+}
+.oi-split,
+.oi-thirds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.oi-thirds {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.oi-panel p {
+  margin: 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.oi-panel-head .oi-badge {
+  margin-top: -3px;
+}
+.oi-howto,
+.oi-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.oi-howto li,
+.oi-notes li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.oi-howto li > span,
+.oi-notes li > span:last-child {
+  flex-grow: 1;
+  min-width: 0;
+  padding-top: 2px;
+  text-wrap: pretty;
+}
+.oi-howto i {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--fill);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.oi-howto .oi-code {
+  margin-top: 8px;
+}
+.oi-note-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--fill);
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.oi-note-icon.is-check,
+.oi-note-icon.is-up {
+  background: var(--ready-bg);
+  color: var(--ready-fg);
+}
+.oi-note-icon.is-alert {
+  background: var(--review-bg);
+  color: var(--review-fg);
+}
+.oi-address {
+  border-radius: 10px;
+  background: var(--fill);
+  padding: 8px 8px 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.oi-address .oi-mono {
+  font-size: 12.5px;
+  font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* The phone's More sheet: a short menu. */
+.oi .oi-menu {
+  gap: 2px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+}
+.oi .oi-menu .oi-nav {
+  width: 100%;
+  height: 48px;
+  padding: 0 10px;
+  border-radius: 10px;
+  justify-content: flex-start;
+  gap: 12px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.oi .oi-menu .oi-navtext {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+.oi .oi-menu .oi-nav[aria-current="page"] {
+  background: var(--fill);
+  box-shadow: none;
+}
+.oi-menu .oi-nav > svg:last-child {
+  color: var(--faint);
+}
+.oi-avatar.is-small {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  font-size: 11px;
+  margin: 0 -3px;
+}
+
 /* Short message after an action */
 .oi-toast {
   position: fixed;
@@ -1845,7 +2031,9 @@ body {
   .oi-c4 {
     width: 22%;
   }
-  .oi-steps {
+  .oi-steps,
+  .oi-split,
+  .oi-thirds {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1997,6 +2185,20 @@ body {
     min-height: 44px;
     text-align: left;
   }
+  .oi-row:disabled {
+    color: inherit;
+    cursor: default;
+  }
+  /* A row with no tile (a product, a customer without an order): its text is the first thing in it. */
+  .oi-row > span:first-child:not(.oi-tile) {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+  }
+  .oi-row > span:first-child:not(.oi-tile) b {
+    font-weight: 500;
+  }
   .oi-row > span:nth-child(2) {
     display: flex;
     flex-direction: column;
@@ -2034,8 +2236,13 @@ body {
     background: var(--surface);
     padding: 4px 6px calc(8px + env(safe-area-inset-bottom));
   }
-  .oi-tabbar button {
-    flex: 1;
+  /* ".oi .oi-tab", so the More button takes this size too and not the one buttons inherit. */
+  .oi .oi-tab {
+    text-decoration: none;
+    /* Five equal tabs, whatever the length of their names. */
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
     min-height: 52px;
     border: 0;
     background: none;
@@ -2059,15 +2266,15 @@ body {
     transition: background-color 160ms;
   }
   /* The screen you are on: a filled pill behind the icon, and the name in ink and heavier. */
-  .oi .oi-tabbar button[aria-current="page"] {
+  .oi .oi-tab[aria-current] {
     color: var(--ink);
     font-weight: 600;
   }
-  .oi-tabbar button[aria-current="page"] .oi-tabicon {
+  .oi-tab[aria-current] .oi-tabicon {
     background: var(--fill);
   }
   /* A press shows at once, before anything else on the screen answers. */
-  .oi-tabbar button:active .oi-tabicon {
+  .oi-tab:active .oi-tabicon {
     background: var(--track);
   }
   .oi-tabicon i {

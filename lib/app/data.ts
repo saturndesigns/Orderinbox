@@ -75,7 +75,7 @@ export const product = (id: string | null) => PRODUCTS.find((x) => x.id === id) 
 
 export type Customer = { code: string; name: L };
 
-const CUSTOMERS: Customer[] = (
+export const CUSTOMERS: Customer[] = (
   [
     ["Platanos Taverna", "Ταβέρνα Ο Πλάτανος"],
     ["Café Aigli", "Καφέ Αίγλη"],
@@ -397,3 +397,9 @@ export const STATS = {
 
 /** What a new person sends once to link their Viber or WhatsApp to their login. A sample value. */
 export const LINK_CODE = "482 913";
+
+/** The private address a supplier forwards order emails to. A sample: .example addresses reach no one. */
+export const INTAKE_EMAIL = "freshfoods@in.orderinbox.example";
+
+/** Words a person has told the app to remember for a product: for one customer, or (customer null) for all. */
+export type Alias = { words: string; productId: string; customer: Customer | null };

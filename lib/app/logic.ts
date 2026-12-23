@@ -138,3 +138,20 @@ export function duration(min: number, lang: Lang) {
   if (lang === "el") return h ? `${h} ώ.${m ? ` ${m}′` : ""}` : `${m}′`;
   return h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`;
 }
+
+/** A line's words without the amount in front: "3 olive oil 5l" → "olive oil 5l". What gets remembered. */
+export const wordsOnly = (said: string) =>
+  said.replace(/^\s*[\d.,]+\s*(cs|kg|pcs|κιβ\.|κιλά|τεμ\.)?\s*/i, "").trim();
+
+/** How much of each product today's orders ask for, by product and unit. */
+export function orderedToday(orders: Order[]) {
+  const sums = new Map<string, Map<string, number>>();
+  for (const o of orders)
+    for (const l of o.lines) {
+      if (!l.productId) continue;
+      const units = sums.get(l.productId) ?? new Map<string, number>();
+      units.set(l.unit, (units.get(l.unit) ?? 0) + l.qty);
+      sums.set(l.productId, units);
+    }
+  return sums;
+}
