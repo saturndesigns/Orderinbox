@@ -47,7 +47,7 @@ export default function Overview() {
         <SendReady />
       </PageHead>
 
-      {/* Three of the four figures have a list behind them and open it, already filtered. The fourth is only a figure. */}
+      {/* Two of the figures have a screen of their own and open it, already filtered. The other two are only figures. */}
       <div className="oi-kpis">
         <Kpi
           icon="inbox"
@@ -57,7 +57,6 @@ export default function Overview() {
           chip={`${decimal(STATS.ordersVsLastWeek, lang)}%`}
           trend="trendUp"
           note={t("vs last Tuesday")}
-          jumpTo="oi-today"
         />
         <Kpi
           icon="alert"
@@ -200,9 +199,7 @@ export default function Overview() {
       </div>
 
       {/* The whole day, sent orders included. The Order queue screen is the part of it still to do. */}
-      <div id="oi-today" className="oi-anchor">
-        <OrderList title={t("Today’s orders")} perPage={5} tabs={["all", "review", "ready", "sent"]} />
-      </div>
+      <OrderList title={t("Today’s orders")} perPage={5} tabs={["all", "review", "ready", "sent"]} />
     </>
   );
 }
@@ -298,7 +295,6 @@ function Kpi({
   warm = false,
   to,
   params,
-  jumpTo,
 }: {
   icon: IconName;
   tone: string;
@@ -311,8 +307,6 @@ function Kpi({
   /** The screen this figure opens, with the filter to start on. */
   to?: View;
   params?: Record<string, string>;
-  /** Or the id of the list further down this screen that it jumps to. */
-  jumpTo?: string;
 }) {
   const inside = (
     <>
@@ -323,9 +317,9 @@ function Kpi({
           </span>
           {name}
           {/* The arrow is what tells a figure you can open from one you can only read. */}
-          {(to || jumpTo) && (
+          {to && (
             <span className="oi-kpi-go" aria-hidden="true">
-              <Icon name={to ? "right" : "down2"} size={13} stroke={2.2} />
+              <Icon name="right" size={13} stroke={2.2} />
             </span>
           )}
         </span>
@@ -345,22 +339,6 @@ function Kpi({
       <ViewLink to={to} params={params} className="oi-tray oi-kpi is-link">
         {inside}
       </ViewLink>
-    );
-  if (jumpTo)
-    return (
-      <a
-        href={`#${jumpTo}`}
-        className="oi-tray oi-kpi is-link"
-        onClick={(e) => {
-          e.preventDefault();
-          const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          document
-            .getElementById(jumpTo)
-            ?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-        }}
-      >
-        {inside}
-      </a>
     );
   return <div className="oi-tray oi-kpi">{inside}</div>;
 }

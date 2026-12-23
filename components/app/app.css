@@ -697,16 +697,9 @@ body {
     background: var(--fill);
     transform: translateX(2px);
   }
-  a.oi-kpi[href^="#"]:hover .oi-kpi-go {
-    transform: translateY(2px);
-  }
 }
 a.oi-kpi:active .oi-card {
   background: var(--tray);
-}
-/* A list reached by a jump stops clear of the bar that stays at the top. */
-.oi-anchor {
-  scroll-margin-top: 66px;
 }
 
 /* Up next */
