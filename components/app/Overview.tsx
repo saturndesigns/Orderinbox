@@ -48,7 +48,8 @@ export default function Overview() {
     month: t("This month"),
   };
   const byDay = from !== to;
-  const review = shown.filter(needsYou).length;
+  // Work waiting on a person is a "right now" figure: it does not move with the dates, like Up next and Send.
+  const review = orders.filter(needsYou).length;
 
   const next = [...orders]
     .filter((o) => !o.sent)
@@ -106,14 +107,10 @@ export default function Overview() {
           tone="g-amber"
           name={t("Needs review")}
           value={review}
-          chip={isToday ? String(Math.abs(STATS.reviewVsYesterday)) : undefined}
+          chip={String(Math.abs(STATS.reviewVsYesterday))}
           trend="trendDown"
           warm
-          note={
-            review
-              ? fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) })
-              : rangeName[range]
-          }
+          note={review ? fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) }) : ""}
           to="queue"
           params={{ filter: "review" }}
         />
