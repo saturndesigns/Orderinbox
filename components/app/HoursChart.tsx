@@ -8,6 +8,9 @@ import type { HalfHour } from "@/lib/app/logic";
 /** Axis text wears the same muted ink as other small print. Recharts sets the colour inline, so it is passed in. */
 const INK = { fill: "var(--muted)" };
 
+/** The band behind the half hour under the pointer: a faint see-through tint, so the grid lines still show. */
+const HOVER = { fill: "var(--ink)", fillOpacity: 0.035, stroke: "none" };
+
 type Names = { received: string; sent: string };
 
 /** Round axis steps: 1, 2 or 4 orders apart, so the scale never shows a fraction of an order. */
@@ -69,7 +72,7 @@ export default function HoursChart({ rows, names }: { rows: HalfHour[]; names: N
         domain={[0, ticks[ticks.length - 1]]}
       />
       <Tooltip
-        cursor={{ fill: "var(--fill)", stroke: "none" }}
+        cursor={HOVER}
         isAnimationActive={false}
         content={({ active, payload }) => (
           <Readout row={active ? (payload?.[0]?.payload as HalfHour | undefined) : undefined} names={names} />
