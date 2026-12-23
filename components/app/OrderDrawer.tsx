@@ -1,0 +1,267 @@
+"use client";
+
+// One order, opened from the list: what the customer wrote beside what was read from it, then approve.
+import { useEffect, useRef } from "react";
+import type { Lang, T } from "@/lib/i18n";
+import { UNITS, type Line, type Order } from "@/lib/app/data";
+import {
+  duration,
+  fill,
+  lineName,
+  messageParts,
+  needsYou,
+  openLines,
+  qtyText,
+  statusOf,
+  when,
+} from "@/lib/app/logic";
+import Icon from "@/components/app/Icon";
+import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
+
+/**
+ * Opens and closes a <dialog> as a modal. The browser then keeps focus inside it, closes it on Escape
+ * and makes the rest of the page inert. A click on the dimmed area behind it closes it too.
+ */
+export function useModal(open: boolean, onClose: () => void) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) {
+      d.showModal();
+      // Focus the panel, not its first button, so nothing inside starts out highlighted.
+      d.focus();
+    }
+    if (!open && d.open) d.close();
+  }, [open]);
+  return {
+    ref,
+    tabIndex: -1,
+    onClose,
+    onClick: (e: React.MouseEvent<HTMLDialogElement>) => {
+      if (e.target === e.currentTarget) onClose();
+    },
+  };
+}
+
+/** Keeps showing the last value while a panel animates shut, so it does not empty before it has gone. */
+export function useLast<V>(value: V | null) {
+  const last = useRef<V | null>(value);
+  if (value !== null) last.current = value;
+  return value ?? last.current;
+}
+
+export default function OrderDrawer({
+  order,
+  lang,
+  t,
+  sending,
+  onClose,
+  onLine,
+  onSend,
+}: {
+  order: Order | null;
+  lang: Lang;
+  t: T;
+  sending: boolean;
+  onClose: () => void;
+  onLine: (line: Line) => void;
+  onSend: () => void;
+}) {
+  const modal = useModal(order !== null, onClose);
+  const o = useLast(order);
+  return (
+    <dialog className="oi-drawer" aria-labelledby="oi-drawer-title" {...modal}>
+      {o && (
+        <Body o={o} lang={lang} t={t} sending={sending} onClose={onClose} onLine={onLine} onSend={onSend} />
+      )}
+    </dialog>
+  );
+}
+
+function Body({
+  o,
+  lang,
+  t,
+  sending,
+  onClose,
+  onLine,
+  onSend,
+}: {
+  o: Order;
+  lang: Lang;
+  t: T;
+  sending: boolean;
+  onClose: () => void;
+  onLine: (line: Line) => void;
+  onSend: () => void;
+}) {
+  const status = statusOf(o);
+  const open = openLines(o);
+  const w = when(o.delivery, lang);
+  const n = o.lines.length;
+  const via = o.via === "whatsapp" ? "WhatsApp" : "Viber";
+
+  const steps = [
+    { name: t("Received", "step"), sub: `${sourceName(o.source, t)} · ${o.received}`, state: "done" },
+    {
+      name: t("Read"),
+      sub: fill(t(n === 1 ? "{n} line found · {time}" : "{n} lines found · {time}"), { n, time: o.received }),
+      state: "done",
+    },
+    {
+      name: t("Review"),
+      sub: o.sent
+        ? t("Approved")
+        : open.length
+          ? fill(t(open.length === 1 ? "{n} line needs you" : "{n} lines need you"), { n: open.length })
+          : t("Waiting for your approval"),
+      state: o.sent ? "done" : "now",
+    },
+    { name: "SoftOne", sub: t("Draft sales order"), state: o.sent ? "done" : "todo" },
+  ];
+
+  return (
+    <>
+      <header className="oi-sheet-head">
+        <SourceTile source={o.source} large />
+        <div>
+          <h2 id="oi-drawer-title">{o.customer.name[lang]}</h2>
+          <span className="oi-sub oi-num">
+            {o.id} · {sourceName(o.source, t)} · {o.received}
+          </span>
+        </div>
+        <button type="button" className="oi-iconbtn is-28" aria-label={t("Close")} onClick={onClose}>
+          <Icon name="close" />
+        </button>
+      </header>
+
+      <div className="oi-sheet-body">
+        <section className="oi-card oi-said">
+          <div className="oi-said-top">
+            <span>
+              <b className="oi-num">{n}</b>
+              {t(n === 1 ? "line" : "lines")}
+            </span>
+            <StatusBadge status={status} t={t} wording="long" />
+          </div>
+          <p className="oi-bubble">
+            {messageParts(o, lang).map((part, i) =>
+              part.flag ? <mark key={i}>{part.text}</mark> : part.text,
+            )}
+          </p>
+        </section>
+
+        <h3>{t("Order lines")}</h3>
+        <ul className="oi-lines">
+          {o.lines.map((line) => (
+            <li key={line.id}>
+              {/* A sent order is changed in the ERP, not here, so its lines no longer open. */}
+              <button
+                type="button"
+                className={`oi-line is-${line.state}`}
+                disabled={o.sent}
+                onClick={() => onLine(line)}
+              >
+                <span className="oi-qty oi-num">
+                  {qtyText(line.qty, lang)}
+                  <small>{UNITS[line.unit].short[lang]}</small>
+                </span>
+                <span className="oi-line-name oi-clip">{lineName(line, lang)}</span>
+                {line.state === "sure" && (
+                  <>
+                    <span className="oi-mono">{line.productId}</span>
+                    <span className="oi-sure is-ready">
+                      <span className="oi-dot" aria-hidden="true" />
+                      {t("Sure")}
+                    </span>
+                  </>
+                )}
+                {line.state === "review" && <span className="oi-flag">{t("Review")}</span>}
+                {line.state === "missing" && <span className="oi-flag is-missing">{t("Not found")}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <hr className="oi-rule" />
+        <h3>{t("Status")}</h3>
+        <ol className="oi-trail">
+          {steps.map((s) => (
+            <li key={s.name} className={`is-${s.state}`}>
+              <span className="oi-trail-mark" aria-hidden="true">
+                <i>{s.state === "done" && <Icon name="check" size={9} stroke={3.6} />}</i>
+              </span>
+              <span className="oi-trail-text">
+                <b>{s.name}</b>
+                <span className="oi-sub oi-num">{s.sub}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <hr className="oi-rule" />
+        <h3>{t("Details")}</h3>
+        <dl className="oi-facts">
+          <div>
+            <dt>{t("Delivery")}</dt>
+            <dd className="oi-num">
+              {w.weekday} {w.day} {w.month} · {w.time}
+            </dd>
+          </div>
+          <div>
+            <dt>{t("Customer code")}</dt>
+            <dd className="oi-num">{o.customer.code}</dd>
+          </div>
+        </dl>
+
+        {(o.source === "voice" || o.source === "photo") && (
+          <div className="oi-card oi-file">
+            <span aria-hidden="true">
+              <Icon name={o.source === "voice" ? "mic" : "image"} size={14} />
+            </span>
+            <span>
+              <b className="oi-clip">
+                {o.source === "voice"
+                  ? `${t("voice-note")}-${o.received.replace(":", "")}.m4a`
+                  : `${t("photo")}-${o.received.replace(":", "")}.jpg`}
+              </b>
+              <span className="oi-sub">
+                {o.source === "voice"
+                  ? fill(t("{length} · from {via}"), { length: "0:24", via })
+                  : fill(t("from {via}"), { via })}
+              </span>
+            </span>
+          </div>
+        )}
+      </div>
+
+      <footer className="oi-sheet-foot">
+        <span className="oi-sub">
+          {o.sent
+            ? t("Sent to SoftOne as a draft")
+            : o.truckInMin !== undefined &&
+              fill(t("Truck leaves in {t}"), { t: duration(o.truckInMin, lang) })}
+        </span>
+        {!o.sent && (
+          <span>
+            <button type="button" className="oi-btn" onClick={() => onLine(open[0] ?? o.lines[0])}>
+              <Icon name="pencil" />
+              {t("Correct")}
+            </button>
+            <button
+              type="button"
+              className="oi-btn is-primary"
+              disabled={needsYou(o) || sending}
+              title={needsYou(o) ? t("Check the lines marked for review first") : undefined}
+              onClick={onSend}
+            >
+              <Icon name="up" />
+              {sending ? t("Sending…") : t("Approve and send")}
+            </button>
+          </span>
+        )}
+      </footer>
+    </>
+  );
+}
