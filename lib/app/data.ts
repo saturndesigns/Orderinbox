@@ -149,6 +149,8 @@ export type Order = {
 
 /** The moment the sample data describes. Waiting times are measured from here. */
 export const NOW = "2026-12-22T08:56";
+/** The supplier whose workspace this is. A sample name. */
+export const SUPPLIER = "Fresh Foods";
 export const USER = { name: { en: "Eleni", el: "Ελένη" }, initial: { en: "E", el: "Ε" } };
 
 const sure = (id: string, qty: number, productId: string, unit?: UnitId): Line => {

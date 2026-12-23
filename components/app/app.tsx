@@ -46,6 +46,9 @@ export type App = {
   say: (text: string) => void;
   /** For controls whose screen does not exist yet. */
   soon: () => void;
+  /** A filter kept in the address, such as "filter" on the order queue, so links and the trail can name it. */
+  param: (name: string) => string | null;
+  setParam: (name: string, value: string | null) => void;
   /** `params` carry a starting filter to the screen, such as { filter: "review" }. */
   href: (view: View, params?: Record<string, string>) => string;
   go: (view: View, params?: Record<string, string>) => void;
@@ -62,18 +65,22 @@ export function useApp() {
 export function ViewLink({
   to,
   params,
+  current,
   children,
   ...rest
-}: { to: View; params?: Record<string, string>; children: React.ReactNode } & Omit<
-  React.AnchorHTMLAttributes<HTMLAnchorElement>,
-  "href"
->) {
+}: {
+  to: View;
+  params?: Record<string, string>;
+  /** Whether this link is the screen being shown. Worked out from the view unless said. */
+  current?: boolean;
+  children: React.ReactNode;
+} & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
   const { href, go, view } = useApp();
   return (
     <a
       {...rest}
       href={href(to, params)}
-      aria-current={view === to ? "page" : undefined}
+      aria-current={(current ?? view === to) ? "page" : undefined}
       onClick={(e) => {
         // Leave new-tab and new-window clicks to the browser.
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;

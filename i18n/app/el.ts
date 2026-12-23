@@ -19,7 +19,6 @@ const el: Dict = {
   Settings: "Ρυθμίσεις",
   Help: "Βοήθεια",
   More: "Περισσότερα",
-  Workspace: "Χώρος εργασίας",
   Search: "Αναζήτηση",
   Notifications: "Ειδοποιήσεις",
   "Good morning, {name}": "Καλημέρα, {name}",
@@ -105,6 +104,7 @@ const el: Dict = {
 
   // Not on the design boards.
   Language: "Γλώσσα",
+  Breadcrumb: "Διαδρομή πλοήγησης",
   "Your settings": "Οι ρυθμίσεις σου",
   "Sample data": "Δείγμα δεδομένων",
   "Not connected to SoftOne yet": "Χωρίς σύνδεση με το SoftOne ακόμη",

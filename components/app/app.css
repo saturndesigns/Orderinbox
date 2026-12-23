@@ -500,19 +500,61 @@ body {
   z-index: 5;
   background: var(--surface);
 }
+/* The trail: where this screen sits. Links look like links only under the pointer; the last part is where you are. */
 .oi-crumbs {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
   min-width: 0;
 }
-.oi-crumbs b {
+.oi-crumbs ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+.oi-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.oi-crumbs li > svg {
+  color: var(--faint);
+}
+.oi-crumb {
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-weight: 400;
+}
+.oi-crumb svg {
+  color: var(--faint);
+}
+.oi a.oi-crumb {
+  color: var(--muted);
+  text-decoration: none;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+@media (hover: hover) {
+  .oi a.oi-crumb:hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+}
+b.oi-crumb {
   color: var(--ink);
   font-weight: 500;
 }
-.oi-crumbs svg {
-  color: var(--faint);
+/* The trail starts 6px in from the page's edge because of its own padding; this lines its text up with the heading below. */
+.oi-crumbs ol {
+  margin-left: -6px;
 }
 .oi-topright {
   display: inline-flex;

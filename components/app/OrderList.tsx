@@ -3,7 +3,6 @@
 // A list of orders, soonest delivery first: a table on wide screens, rows to tap on a phone.
 // The overview, the order queue, the sent list and the channel screens all show it, each with its own slice.
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
 import type { Order } from "@/lib/app/data";
 import { byDelivery, fill, matchedTenths, needsYou, statusOf, when } from "@/lib/app/logic";
 import { Empty, ListSearch, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
@@ -18,6 +17,7 @@ export default function OrderList({
   tabs,
   only,
   caughtUp = false,
+  inAddress = false,
 }: {
   title: string;
   perPage: number;
@@ -27,11 +27,15 @@ export default function OrderList({
   only?: (o: Order) => boolean;
   /** For the list of work still to do: when it empties, say the day's work is done. */
   caughtUp?: boolean;
+  /** Keep the chosen filter in the address (/app?view=queue&filter=review), so a link can ask for it and the
+   * trail at the top can name it. For the list that is a screen of its own, not the one on the overview. */
+  inAddress?: boolean;
 }) {
-  const { lang, t, orders, count, query, setQuery, open, soon } = useApp();
-  // A link can name the filter to start on: /app?view=queue&filter=review.
-  const asked = useSearchParams().get("filter") as Filter | null;
-  const [filter, setFilter] = useState<Filter>(asked && tabs?.includes(asked) ? asked : "all");
+  const { lang, t, orders, count, query, setQuery, open, soon, param, setParam } = useApp();
+  const [held, setHeld] = useState<Filter>("all");
+  const asked = param("filter") as Filter | null;
+  const filter = inAddress ? (asked && tabs?.includes(asked) ? asked : "all") : held;
+  const setFilter = (f: Filter) => (inAddress ? setParam("filter", f === "all" ? null : f) : setHeld(f));
 
   const mine = [...orders].sort(byDelivery).filter(only ?? (() => true));
   const tally: Record<Filter, number> = {

@@ -2,8 +2,6 @@
 
 // Sent: the record of every order that has reached SoftOne, newest first, across days.
 // The Order queue is what is still to do; an order moves from there to here the moment it is sent.
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { NOW, type Order } from "@/lib/app/data";
 import { fill, when } from "@/lib/app/logic";
 import { Empty, ListSearch, PageHead, Pager, useApp, usePages } from "@/components/app/app";
@@ -13,10 +11,12 @@ type Span = "all" | "today" | "earlier";
 const TODAY = NOW.slice(0, 10);
 
 export default function Sent() {
-  const { lang, t, orders, history, query, setQuery, open } = useApp();
-  // A link can name the days to start on: /app?view=sent&span=today.
-  const asked = useSearchParams().get("span");
-  const [span, setSpan] = useState<Span>(asked === "today" || asked === "earlier" ? asked : "all");
+  const { lang, t, orders, history, query, setQuery, open, param, setParam } = useApp();
+  // Which days are shown is kept in the address (/app?view=sent&span=today), so a link can ask for it and
+  // the trail at the top can name it.
+  const asked = param("span");
+  const span: Span = asked === "today" || asked === "earlier" ? asked : "all";
+  const setSpan = (s: Span) => setParam("span", s === "all" ? null : s);
 
   const all = [...orders.filter((o) => o.sent), ...history].sort((a, b) =>
     (b.sentAt ?? "").localeCompare(a.sentAt ?? ""),

@@ -11,6 +11,7 @@ import {
   CUSTOMERS,
   NEXT_ERP_NO,
   NOW,
+  SUPPLIER,
   SAMPLE_ORDERS,
   SENT_HISTORY,
   USER,
@@ -40,7 +41,8 @@ const isOpen = (o: Order) => !o.sent;
 
 export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?: boolean }) {
   const t = tr(lang, el);
-  const asked = useSearchParams().get("view") ?? "";
+  const search = useSearchParams();
+  const asked = search.get("view") ?? "";
   const view: View = (VIEWS as readonly string[]).includes(asked) ? (asked as View) : "overview";
 
   // A new workspace has nothing in it yet: no customers, no products, no orders.
@@ -183,6 +185,14 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     soon,
     href,
     go,
+    param: (name) => search.get(name),
+    setParam: (name, value) => {
+      const p = new URLSearchParams(search.toString());
+      if (value === null) p.delete(name);
+      else p.set(name, value);
+      const text = p.toString();
+      window.history.replaceState(null, "", text ? `${home}?${text}` : home);
+    },
   };
 
   const title: Record<View, string> = {
@@ -213,6 +223,19 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
       {v === "queue" && count.review > 0 && <span className="oi-count oi-num">{count.review}</span>}
     </ViewLink>
   );
+  // The trail: workspace, then the part of the menu the screen sits under, the screen, and a filter if one is on.
+  const section: Partial<Record<View, string>> = {
+    chat: t("Channels"),
+    email: t("Channels"),
+    softone: t("Settings"),
+  };
+  const narrowed =
+    view === "queue"
+      ? { review: t("Review"), ready: t("Ready", "filter") }[search.get("filter") ?? ""]
+      : view === "sent"
+        ? { today: t("Today"), earlier: t("Earlier") }[search.get("span") ?? ""]
+        : undefined;
+  const chevron = <Icon name="right" size={12} stroke={2.4} />;
   const searchable = loaded && view !== "softone";
   const focusSearch = () => {
     const box = document.querySelector<HTMLInputElement>("[data-list-search]");
@@ -280,12 +303,51 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
             {you}
           </header>
           <div className="oi-top">
-            <span className="oi-crumbs">
-              <Icon name="grid" size={14} />
-              {t("Workspace")}
-              <Icon name="right" size={12} stroke={2.4} />
-              <b>{title[view]}</b>
-            </span>
+            <nav className="oi-crumbs" aria-label={t("Breadcrumb")}>
+              <ol>
+                <li>
+                  {/* The workspace is the way home, except on the overview, which is home. */}
+                  {view === "overview" ? (
+                    <span className="oi-crumb">
+                      <Icon name="grid" size={14} />
+                      {SUPPLIER}
+                    </span>
+                  ) : (
+                    <ViewLink to="overview" className="oi-crumb">
+                      <Icon name="grid" size={14} />
+                      {SUPPLIER}
+                    </ViewLink>
+                  )}
+                </li>
+                {section[view] && (
+                  <li>
+                    {chevron}
+                    <span className="oi-crumb">{section[view]}</span>
+                  </li>
+                )}
+                <li>
+                  {chevron}
+                  {/* With a filter on, the screen's name takes the filter off again. */}
+                  {narrowed ? (
+                    <ViewLink to={view} current={false} className="oi-crumb">
+                      {title[view]}
+                    </ViewLink>
+                  ) : (
+                    <b className="oi-crumb" aria-current="page">
+                      {title[view]}
+                    </b>
+                  )}
+                </li>
+                {narrowed && (
+                  <li>
+                    {chevron}
+                    <b className="oi-crumb" aria-current="page">
+                      {narrowed}
+                    </b>
+                  </li>
+                )}
+              </ol>
+            </nav>
             <span className="oi-topright">
               {searchable && (
                 <>
@@ -333,6 +395,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
                   tabs={["all", "review", "ready"]}
                   only={isOpen}
                   caughtUp
+                  inAddress
                 />
               </>
             )}
