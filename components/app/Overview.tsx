@@ -193,7 +193,8 @@ export default function Overview() {
         </section>
       </div>
 
-      <OrderList title={t("Order queue")} perPage={5} tabs />
+      {/* The whole day, sent orders included. The Order queue screen is the part of it still to do. */}
+      <OrderList title={t("Today’s orders")} perPage={5} tabs={["all", "review", "ready", "sent"]} />
     </>
   );
 }

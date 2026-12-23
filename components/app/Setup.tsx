@@ -121,7 +121,7 @@ export function SoftOne() {
         title="SoftOne"
         note={t("Where customers and products come from, and where approved orders go.")}
       />
-      <section className="oi-card oi-panel" aria-labelledby="oi-erp-title">
+      <section className="oi-card oi-panel oi-solo" aria-labelledby="oi-erp-title">
         <div className="oi-panel-head">
           <h2 id="oi-erp-title">{t("Connection")}</h2>
           <span className="oi-badge is-idle">

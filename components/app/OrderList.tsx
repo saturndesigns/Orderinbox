@@ -5,7 +5,7 @@
 import { useState } from "react";
 import type { Order } from "@/lib/app/data";
 import { byDelivery, fill, matchedTenths, needsYou, statusOf, when } from "@/lib/app/logic";
-import { Empty, ListSearch, Pager, useApp, usePages } from "@/components/app/app";
+import { Empty, ListSearch, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
 import Icon from "@/components/app/Icon";
 import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
 
@@ -14,15 +14,18 @@ type Filter = "all" | "review" | "ready" | "sent";
 export default function OrderList({
   title,
   perPage,
-  tabs = false,
+  tabs,
   only,
+  caughtUp = false,
 }: {
   title: string;
   perPage: number;
-  /** Show the All / Review / Ready / Sent filter. */
-  tabs?: boolean;
+  /** The filters to offer, in order. None: the list has no filter. */
+  tabs?: Filter[];
   /** The slice of orders this list is about, such as the sent ones or those from one channel. */
   only?: (o: Order) => boolean;
+  /** For the list of work still to do: when it empties, say the day's work is done. */
+  caughtUp?: boolean;
 }) {
   const { lang, t, orders, count, query, setQuery, open, soon } = useApp();
   const [filter, setFilter] = useState<Filter>("all");
@@ -71,12 +74,14 @@ export default function OrderList({
                     ["ready", t("Ready", "filter")],
                     ["sent", t("Sent", "filter")],
                   ] as [Filter, string][]
-                ).map(([f, name]) => (
-                  <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                    {name}
-                    <span className="oi-num">{tally[f]}</span>
-                  </button>
-                ))}
+                )
+                  .filter(([f]) => tabs.includes(f))
+                  .map(([f, name]) => (
+                    <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                      {name}
+                      <span className="oi-num">{tally[f]}</span>
+                    </button>
+                  ))}
               </div>
             )}
             <ListSearch label={t("Search orders")} />
@@ -84,7 +89,13 @@ export default function OrderList({
         )}
       </div>
 
-      {mine.length === 0 ? (
+      {mine.length === 0 && caughtUp && orders.length > 0 ? (
+        <Empty icon="check" title={t("All caught up")} note={t("Every order for today is in SoftOne.")}>
+          <ViewLink to="sent" className="oi-btn">
+            {t("See sent orders")}
+          </ViewLink>
+        </Empty>
+      ) : mine.length === 0 ? (
         <Empty
           icon="inbox"
           title={t("No orders yet")}
@@ -174,7 +185,7 @@ export default function OrderList({
                       <td>
                         <StatusBadge status={statusOf(o)} t={t} wording="auto" />
                       </td>
-                      <td>
+                      <td className="oi-c5">
                         <div className="oi-end">
                           <button
                             type="button"

@@ -141,6 +141,10 @@ export type Order = {
   edited: boolean;
   /** Minutes until the truck for this delivery is loaded. */
   truckInMin?: number;
+  /** Set once the order is in the ERP: when it went, who approved it, and the ERP's own number for it. */
+  sentAt?: string;
+  approvedBy?: L;
+  erpNo?: string;
 };
 
 /** The moment the sample data describes. Waiting times are measured from here. */
@@ -380,7 +384,53 @@ const generated: Order[] = SOURCES.map((source, n) => {
   };
 });
 
-export const SAMPLE_ORDERS: Order[] = [...featured, ...generated];
+const KOSTAS: L = { en: "Kostas", el: "Κώστας" };
+const plus = (hhmm: string, min: number) => {
+  const total = Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5)) + min;
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+};
+/** Fills in what the ERP hands back for a sent order. The numbers are samples; the real ones come from SoftOne. */
+const stamp = (o: Order, day: string, n: number): Order =>
+  o.sent
+    ? {
+        ...o,
+        sentAt: `${day}T${plus(o.received, 4 + (n % 7))}`,
+        approvedBy: n % 3 === 0 ? KOSTAS : USER.name,
+        erpNo: erpNumber(4700 + n),
+      }
+    : o;
+export const erpNumber = (n: number) => `SO-${String(n).padStart(6, "0")}`;
+/** The number the next order sent from the screen gets. */
+export const NEXT_ERP_NO = 4900;
+
+export const SAMPLE_ORDERS: Order[] = [...featured, ...generated].map((o, i) =>
+  stamp(o, NOW.slice(0, 10), 100 + i),
+);
+
+/** Orders sent on earlier days: what the Sent screen keeps once the day's list has moved on. */
+export const SENT_HISTORY: Order[] = ["21", "20", "19"].flatMap((day, d) =>
+  Array.from({ length: 6 }, (_, n) => {
+    const k = d * 6 + n;
+    const source = SOURCES[(k * 5 + 2) % SOURCES.length];
+    const minute = 20 + ((k * 53) % 400);
+    const order: Order = {
+      id: `ORD-${2190 - k}`,
+      customer: CUSTOMERS[(k * 7 + 3) % CUSTOMERS.length],
+      source,
+      via: source === "voice" || source === "photo" ? (k % 2 ? "viber" : "whatsapp") : undefined,
+      received: `${String(6 + Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`,
+      delivery: `2026-12-${Number(day) + 1}T${String(7 + (k % 5)).padStart(2, "0")}:${k % 2 ? "30" : "00"}`,
+      greet: source === "photo" ? { en: "", el: "" } : HELLO[k % HELLO.length],
+      bye: source === "photo" ? { en: "", el: "" } : BYE[k % BYE.length],
+      lines: Array.from({ length: 2 + ((k * 3) % 6) }, (_, j) =>
+        sure(String.fromCharCode(97 + j), 1 + ((k + j * 4) % 9), POOL[(k * 2 + j * 7) % POOL.length].id),
+      ),
+      sent: true,
+      edited: k % 4 === 1,
+    };
+    return stamp(order, `2026-12-${day}`, 60 - k);
+  }),
+);
 
 /** Figures the screens show but that only history can give. Sample values, as drawn in the design. */
 export const STATS = {

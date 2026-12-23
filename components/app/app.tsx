@@ -28,6 +28,8 @@ export type App = {
   orders: Order[];
   /** False in a new workspace, before any customers, products or orders have come in. */
   loaded: boolean;
+  /** Orders sent on earlier days. With today's sent orders they make up the Sent screen. */
+  history: Order[];
   aliases: Alias[];
   count: { all: number; review: number; ready: number; sent: number };
   /** Ids of orders on their way to the ERP. */

@@ -475,6 +475,7 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  container: page / inline-size;
 }
 .oi-top {
   height: 52px;
@@ -483,7 +484,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 20px;
+  padding: 0 max(20px, calc((100% - 1600px) / 2));
   border-bottom: 1px solid var(--line-soft);
   position: sticky;
   top: 0;
@@ -538,8 +539,10 @@ body {
 }
 
 /* Page */
+/* On very large screens every page shares one 1600px column, centred beside the menu, and the top bar lines
+   up with it. Below that the page takes all the room, with 20px either side. */
 .oi-page {
-  padding: 16px 20px 20px;
+  padding: 16px max(20px, calc((100% - 1600px) / 2)) 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1240,8 +1243,11 @@ body {
   font-size: 14px;
   font-weight: 600;
 }
+/* 4px of room at the top, taken back from the head above: a scrolling area cuts off whatever reaches past
+   its edge, and the glow around a focused field reaches 3px. */
 .oi-sheet-body {
-  padding: 0 16px 16px;
+  padding: 4px 16px 16px;
+  margin-top: -4px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1736,6 +1742,12 @@ body {
   flex: none;
 }
 
+.oi-sent-on {
+  font-weight: 500;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 /* Lists of customers and products */
 .oi-tb tbody tr.is-static {
   cursor: default;
@@ -1781,6 +1793,12 @@ body {
 }
 .oi-thirds {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* Panels of words stop growing at 1120px: a line of text is no easier to read for being twice as long. */
+.oi-split,
+.oi-thirds,
+.oi-solo {
+  max-width: 1120px;
 }
 .oi-panel p {
   margin: 0;
@@ -1902,6 +1920,15 @@ body {
   margin: 0 -3px;
 }
 
+/* Focus rings inside areas that cut off their overflow (the list card, the row of next trucks) are drawn
+   inside the control, so no edge of the ring goes missing. */
+.oi .oi-row:focus-visible,
+.oi .oi-next-card:focus-visible,
+.oi .oi-tabs button:focus-visible,
+.oi .oi-line:focus-visible {
+  outline-offset: -2px;
+}
+
 /* Short message after an action */
 .oi-toast {
   position: fixed;
@@ -1928,7 +1955,7 @@ body {
   }
 }
 
-/* Icon rail: 700 to 1099px */
+/* Icon rail: 700 to 1099px. Only the menu changes here; what the page does is decided below, by its own width. */
 @media (max-width: 1099px) {
   .oi {
     grid-template-columns: 56px minmax(0, 1fr);
@@ -1986,15 +2013,25 @@ body {
     box-shadow: 0 0 0 2px var(--surface);
   }
   .oi-grow,
-  .oi-conn,
+  .oi-conn {
+    display: none;
+  }
+}
+
+/*
+ * The page fits the room it has, not the size of the window (the way Hellocard's pages do): the content area
+ * is a container, and its grids ask how wide it is. So the same rules hold beside the full menu, beside the
+ * rail and on a phone. Under 860px of room the page goes compact: two figures across, one column of panels,
+ * fewer table columns.
+ */
+@container page (max-width: 860px) {
   .oi-top .oi-field,
   .oi-date .oi-num,
   .oi-date i,
   .oi-seg,
   .oi-long,
   .oi-weekday,
-  .oi-c5,
-  .oi-tb td:last-child {
+  .oi-c5 {
     display: none;
   }
   .oi-only-narrow {
@@ -2035,6 +2072,10 @@ body {
   .oi-split,
   .oi-thirds {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* A table with five columns drops the one it can best do without. */
+  .oi-drop {
+    display: none;
   }
 }
 

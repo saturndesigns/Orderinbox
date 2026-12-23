@@ -7,7 +7,17 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/app/el";
-import { SAMPLE_ORDERS, USER, type Alias, type Line, type Order } from "@/lib/app/data";
+import {
+  NEXT_ERP_NO,
+  NOW,
+  SAMPLE_ORDERS,
+  SENT_HISTORY,
+  USER,
+  erpNumber,
+  type Alias,
+  type Line,
+  type Order,
+} from "@/lib/app/data";
 import { fill, needsYou, statusOf, wordsOnly } from "@/lib/app/logic";
 import { AppContext, PageHead, SendReady, VIEWS, ViewLink, type App, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
@@ -15,6 +25,7 @@ import { Customers, Products } from "@/components/app/Lists";
 import MatchDialog, { type Choice } from "@/components/app/MatchDialog";
 import OrderDrawer, { useModal } from "@/components/app/OrderDrawer";
 import OrderList from "@/components/app/OrderList";
+import Sent from "@/components/app/Sent";
 import Overview from "@/components/app/Overview";
 import SettingsDialog from "@/components/app/SettingsDialog";
 import { Chat, Email, SoftOne } from "@/components/app/Setup";
@@ -23,6 +34,7 @@ import { Logo } from "@/components/app/parts";
 /** How long the pretend send takes, so the "Sending…" state can be seen. */
 const SEND_MS = 900;
 const isSent = (o: Order) => o.sent;
+const isOpen = (o: Order) => !o.sent;
 
 export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?: boolean }) {
   const t = tr(lang, el);
@@ -57,7 +69,9 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     ready: orders.filter((o) => statusOf(o) === "ready").length,
     sent: orders.filter(isSent).length,
   };
-  const open = orders.find((o) => o.id === openId) ?? null;
+  const history = loaded ? SENT_HISTORY : [];
+  const sentSoFar = useRef(0);
+  const open = [...orders, ...history].find((o) => o.id === openId) ?? null;
   const line = open?.lines.find((l) => l.id === lineId) ?? null;
 
   /** A screen's address: the view, and whether this is still a new workspace. */
@@ -82,7 +96,15 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     if (!ids.length) return;
     setSending((now) => [...now, ...ids]);
     later(() => {
-      setOrders((now) => now.map((o) => (ids.includes(o.id) ? { ...o, sent: true } : o)));
+      // The ERP answers with its own number for each draft. Here the numbers are made up, in order.
+      const numbers = new Map(ids.map((id) => [id, erpNumber(NEXT_ERP_NO + sentSoFar.current++)]));
+      setOrders((now) =>
+        now.map((o) =>
+          ids.includes(o.id)
+            ? { ...o, sent: true, sentAt: NOW, approvedBy: USER.name, erpNo: numbers.get(o.id) }
+            : o,
+        ),
+      );
       setSending((now) => now.filter((id) => !ids.includes(id)));
       setOpenId((now) => (now && ids.includes(now) ? null : now));
       say(done);
@@ -137,6 +159,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     view,
     orders,
     loaded,
+    history,
     aliases,
     count,
     sending,
@@ -287,21 +310,22 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
             {view === "overview" && <Overview />}
             {view === "queue" && (
               <>
-                <PageHead title={t("Order queue")} note={t("All of today’s orders, soonest delivery first.")}>
+                <PageHead
+                  title={t("Order queue")}
+                  note={t("Orders that still need someone, soonest delivery first.")}
+                >
                   <SendReady />
                 </PageHead>
-                <OrderList title={t("Order queue")} perPage={10} tabs />
-              </>
-            )}
-            {view === "sent" && (
-              <>
-                <PageHead
-                  title={t("Sent")}
-                  note={t("Orders that are in SoftOne as drafts. From here on, changes are made in SoftOne.")}
+                <OrderList
+                  title={t("Order queue")}
+                  perPage={10}
+                  tabs={["all", "review", "ready"]}
+                  only={isOpen}
+                  caughtUp
                 />
-                <OrderList title={t("Sent")} perPage={10} only={isSent} />
               </>
             )}
+            {view === "sent" && <Sent />}
             {view === "customers" && <Customers />}
             {view === "products" && <Products />}
             {view === "chat" && <Chat />}

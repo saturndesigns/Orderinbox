@@ -149,10 +149,6 @@ const el: Dict = {
     "Οι παραγγελίες που προωθείς θα εμφανίζονται εδώ, με πρώτη τη συντομότερη παράδοση.",
 
   // The other screens: lists, channels and the ERP.
-  "All of today’s orders, soonest delivery first.":
-    "Όλες οι σημερινές παραγγελίες, με πρώτη τη συντομότερη παράδοση.",
-  "Orders that are in SoftOne as drafts. From here on, changes are made in SoftOne.":
-    "Οι παραγγελίες που βρίσκονται στο SoftOne ως προσχέδια. Από εδώ και πέρα οι αλλαγές γίνονται στο SoftOne.",
   "The customers Order Inbox can recognise, with today’s order for each.":
     "Οι πελάτες που αναγνωρίζει το Order Inbox, με τη σημερινή παραγγελία του καθενός.",
   "No customers yet": "Κανένας πελάτης ακόμη",
@@ -222,6 +218,23 @@ const el: Dict = {
   "Good to know": "Καλό να ξέρεις",
   "{a} of {b} done": "{a} από {b} έτοιμα",
   Copied: "Αντιγράφηκε",
+  "Today’s orders": "Σημερινές παραγγελίες",
+  "Orders that still need someone, soonest delivery first.":
+    "Οι παραγγελίες που περιμένουν ακόμη ενέργεια, με πρώτη τη συντομότερη παράδοση.",
+  "All caught up": "Όλα τακτοποιημένα",
+  "Every order for today is in SoftOne.": "Όλες οι σημερινές παραγγελίες είναι στο SoftOne.",
+  "See sent orders": "Δες τα απεσταλμένα",
+  "Every order sent to SoftOne, newest first. From here on, changes are made in SoftOne.":
+    "Κάθε παραγγελία που απεστάλη στο SoftOne, με πρώτη την πιο πρόσφατη. Από εδώ και πέρα οι αλλαγές γίνονται στο SoftOne.",
+  "Sent [column]": "Αποστολή",
+  "Approved by": "Εγκρίθηκε από",
+  "SoftOne order": "Παραγγελία SoftOne",
+  Earlier: "Παλαιότερες",
+  "Search sent orders": "Αναζήτηση στα απεσταλμένα",
+  "{n} sent orders": "{n} απεσταλμένες παραγγελίες",
+  "Nothing sent yet": "Καμία αποστολή ακόμη",
+  "Orders appear here once a person approves them and they reach SoftOne.":
+    "Οι παραγγελίες εμφανίζονται εδώ μόλις εγκριθούν και φτάσουν στο SoftOne.",
 };
 
 export default el;

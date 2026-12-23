@@ -112,13 +112,17 @@ function Body({
     {
       name: t("Review"),
       sub: o.sent
-        ? t("Approved")
+        ? [t("Approved"), o.approvedBy?.[lang], o.sentAt?.slice(11, 16)].filter(Boolean).join(" · ")
         : open.length
           ? fill(t(open.length === 1 ? "{n} line needs you" : "{n} lines need you"), { n: open.length })
           : t("Waiting for your approval"),
       state: o.sent ? "done" : "now",
     },
-    { name: "SoftOne", sub: t("Draft sales order"), state: o.sent ? "done" : "todo" },
+    {
+      name: "SoftOne",
+      sub: o.erpNo ? `${t("Draft sales order")} · ${o.erpNo}` : t("Draft sales order"),
+      state: o.sent ? "done" : "todo",
+    },
   ];
 
   return (
@@ -213,6 +217,12 @@ function Body({
             <dt>{t("Customer code")}</dt>
             <dd className="oi-num">{o.customer.code}</dd>
           </div>
+          {o.erpNo && (
+            <div>
+              <dt>{t("SoftOne order")}</dt>
+              <dd className="oi-mono">{o.erpNo}</dd>
+            </div>
+          )}
         </dl>
 
         {(o.source === "voice" || o.source === "photo") && (

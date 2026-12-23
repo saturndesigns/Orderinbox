@@ -227,7 +227,7 @@ export function Products() {
                         <th scope="col" style={{ width: "14%" }}>
                           {t("Code")}
                         </th>
-                        <th scope="col" style={{ width: "12%" }}>
+                        <th scope="col" className="oi-drop" style={{ width: "12%" }}>
                           {t("Unit")}
                         </th>
                         <th scope="col" style={{ width: "28%" }}>
@@ -247,7 +247,7 @@ export function Products() {
                             </b>
                           </td>
                           <td className="oi-mono oi-code-cell">{p.id}</td>
-                          <td>{UNITS[p.unit].long[lang]}</td>
+                          <td className="oi-drop">{UNITS[p.unit].long[lang]}</td>
                           <td>
                             <span className="oi-words">
                               {wordsFor(p.id, p.short[lang]).map((w) => (
