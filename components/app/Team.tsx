@@ -31,9 +31,13 @@ const roleNote = (role: Role, t: T) =>
     viewer: t("Sees orders and customers. Cannot change or send."),
   })[role];
 const GIVEN: Role[] = ["approver", "viewer", "admin"];
+/** What a real invite may give for now: only the owner adds and removes people. */
+const GIVEN_REAL: Role[] = ["approver", "viewer"];
 
 export function Team() {
-  const { lang, t, team, setTeam, say, query, setQuery, company } = useApp();
+  const { lang, t, team, setTeam, say, query, setQuery, company, teamDo } = useApp();
+  // With accounts on, only an owner or admin invites, changes roles and removes; everyone sees the list.
+  const canManage = teamDo ? teamDo.canManage : true;
   const [inviting, setInviting] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const nameOf = (m: Member) => m.name?.[lang] ?? m.email;
@@ -54,15 +58,17 @@ export function Team() {
   return (
     <>
       <PageHead title={t("Team")} note={t("Who works the order desk, and where each person forwards from.")}>
-        <button
-          type="button"
-          className="oi-btn is-ink"
-          aria-expanded={inviting}
-          onClick={() => setInviting((v) => !v)}
-        >
-          <Icon name="plus" />
-          {t("Invite person")}
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            className="oi-btn is-ink"
+            aria-expanded={inviting}
+            onClick={() => setInviting((v) => !v)}
+          >
+            <Icon name="plus" />
+            {t("Invite person")}
+          </button>
+        )}
       </PageHead>
 
       {inviting && (
@@ -177,12 +183,15 @@ export function Team() {
         nameOf={nameOf}
         until={until}
         onClose={() => setOpenId(null)}
-        onRole={(m, role) => {
-          change(m.id, { role });
+        canManage={canManage}
+        onRole={async (m, role) => {
+          if (teamDo && !(await teamDo.setRole(m, role))) return say(t("That didn’t go through. Try again."));
+          if (!teamDo) change(m.id, { role });
           say(fill(t("Role changed to {role}"), { role: roleName(role, t) }));
         }}
-        onRemove={(m) => {
-          setTeam((now) => now.filter((x) => x.id !== m.id));
+        onRemove={async (m) => {
+          if (teamDo && !(await teamDo.remove(m))) return say(t("That didn’t go through. Try again."));
+          if (!teamDo) setTeam((now) => now.filter((x) => x.id !== m.id));
           setOpenId(null);
           say(fill(t("{name} has been removed"), { name: nameOf(m) }));
         }}
@@ -193,7 +202,8 @@ export function Team() {
 
 /** Invite one person by email, with a role. Only their email and role: they add the rest when they accept. */
 function InviteForm() {
-  const { lang, t, team, setTeam, say } = useApp();
+  const { lang, t, team, setTeam, say, teamDo } = useApp();
+  const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("approver");
   const [error, setError] = useState("");
@@ -201,7 +211,7 @@ function InviteForm() {
   const [copied, setCopied] = useState(false);
   const join = `${lang === "el" ? "/el/app" : "/app"}/invite`;
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const to = email.trim();
     if (!EMAIL.test(to)) {
@@ -213,6 +223,24 @@ function InviteForm() {
       return;
     }
     setError("");
+    if (teamDo) {
+      // A real invite: the server emails the link, and the list is read again with the invite on it.
+      setBusy(true);
+      const result = await teamDo.invite(to, role);
+      setBusy(false);
+      if (result !== "sent")
+        return setError(
+          result === "member"
+            ? t("That person is already in the team.")
+            : result === "wait"
+              ? t("An invite went to that address a moment ago. Try again in a minute.")
+              : t("The invite couldn’t be sent. Try again."),
+        );
+      setMade({ email: to, role });
+      setEmail("");
+      setRole("approver");
+      return;
+    }
     // The link works for a week from the day the sample describes.
     const last = new Date(`${NOW.slice(0, 10)}T12:00:00Z`);
     last.setUTCDate(last.getUTCDate() + 7);
@@ -238,32 +266,41 @@ function InviteForm() {
       {made && (
         <div className="oi-made" role="status">
           <b>
-            {fill(t("Invite ready for {email}"), { email: made.email })} · {roleName(made.role, t)}
+            {fill(teamDo ? t("Invite sent to {email}") : t("Invite ready for {email}"), {
+              email: made.email,
+            })}{" "}
+            · {roleName(made.role, t)}
           </b>
-          <span className="oi-sub">
-            {t(
-              "This is a sample, so no email is sent. This is the link they would get; it works for 7 days.",
-            )}
-          </span>
-          <span className="oi-address">
-            <span className="oi-mono oi-clip">{INVITE_LINK}</span>
-            <button
-              type="button"
-              className="oi-btn is-small"
-              onClick={async () => {
-                if (!(await copyText(INVITE_LINK))) return say(t("Select the link to copy it"));
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-                say(t("Link copied"));
-              }}
-            >
-              <Icon name={copied ? "check" : "copy"} size={14} />
-              {copied ? t("Copied") : t("Copy")}
-            </button>
-            <a className="oi-btn is-small" href={join}>
-              {t("See what they see")}
-            </a>
-          </span>
+          {teamDo ? (
+            <span className="oi-sub">{t("They get an email with a link to join. It works for 7 days.")}</span>
+          ) : (
+            <>
+              <span className="oi-sub">
+                {t(
+                  "This is a sample, so no email is sent. This is the link they would get; it works for 7 days.",
+                )}
+              </span>
+              <span className="oi-address">
+                <span className="oi-mono oi-clip">{INVITE_LINK}</span>
+                <button
+                  type="button"
+                  className="oi-btn is-small"
+                  onClick={async () => {
+                    if (!(await copyText(INVITE_LINK))) return say(t("Select the link to copy it"));
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                    say(t("Link copied"));
+                  }}
+                >
+                  <Icon name={copied ? "check" : "copy"} size={14} />
+                  {copied ? t("Copied") : t("Copy")}
+                </button>
+                <a className="oi-btn is-small" href={join}>
+                  {t("See what they see")}
+                </a>
+              </span>
+            </>
+          )}
         </div>
       )}
       <label>
@@ -292,7 +329,7 @@ function InviteForm() {
         {t("Role")}
       </span>
       <div className="oi-options" role="radiogroup" aria-labelledby="oi-invite-role">
-        {GIVEN.map((r) => (
+        {(teamDo ? GIVEN_REAL : GIVEN).map((r) => (
           <label key={r} className="oi-option">
             <span>
               <b>{roleName(r, t)}</b>
@@ -303,7 +340,7 @@ function InviteForm() {
         ))}
       </div>
       <div>
-        <button type="submit" className="oi-btn is-ink">
+        <button type="submit" className="oi-btn is-ink" disabled={busy}>
           {made ? t("Invite another person") : t("Send invite")}
         </button>
       </div>
@@ -319,7 +356,9 @@ function PersonSheet({
   onClose,
   onRole,
   onRemove,
+  canManage,
 }: {
+  canManage: boolean;
   member: Member | null;
   nameOf: (m: Member) => string;
   until: (m: Member) => string;
@@ -327,7 +366,7 @@ function PersonSheet({
   onRole: (m: Member, role: Role) => void;
   onRemove: (m: Member) => void;
 }) {
-  const { lang, t, say } = useApp();
+  const { lang, t, say, teamDo } = useApp();
   // "Remove" asks once more before it happens.
   const [asking, setAsking] = useState(false);
   const close = () => {
@@ -339,7 +378,7 @@ function PersonSheet({
   if (!m) return <dialog className="oi-dialog is-narrow" {...modal} />;
   const invited = Boolean(m.invitedUntil);
   const first = nameOf(m).split(" ")[0];
-  const fixed = m.role === "owner" || m.you;
+  const fixed = m.role === "owner" || m.you || !canManage;
   const join = `${lang === "el" ? "/el/app" : "/app"}/invite`;
   return (
     <dialog className="oi-dialog is-narrow" aria-labelledby="oi-person-title" {...modal}>
@@ -394,7 +433,7 @@ function PersonSheet({
             </p>
           ) : (
             <div className="oi-options" role="radiogroup" aria-labelledby="oi-person-role">
-              {GIVEN.map((r) => (
+              {(teamDo ? GIVEN_REAL : GIVEN).map((r) => (
                 <label key={r} className="oi-option">
                   <span>
                     <b>{roleName(r, t)}</b>
@@ -428,6 +467,13 @@ function PersonSheet({
                   <dt>Email</dt>
                   <dd className="oi-clip">{m.email}</dd>
                 </div>
+                {/* Addresses the person added and confirmed themselves, in their own settings. */}
+                {(m.addresses ?? []).map((a) => (
+                  <div key={a}>
+                    <dt>{t("Also from")}</dt>
+                    <dd className="oi-clip">{a}</dd>
+                  </div>
+                ))}
               </dl>
               <span className="oi-sub">{t("Orders this person forwards land under their name.")}</span>
             </>
@@ -439,23 +485,40 @@ function PersonSheet({
                 <button
                   type="button"
                   className="oi-btn is-ink"
-                  onClick={() => say(fill(t("Invite sent again to {email}"), { email: m.email }))}
+                  onClick={async () => {
+                    if (!teamDo) return say(fill(t("Invite sent again to {email}"), { email: m.email }));
+                    const result = await teamDo.invite(m.email, m.role);
+                    say(
+                      result === "sent"
+                        ? fill(t("Invite sent again to {email}"), { email: m.email })
+                        : result === "wait"
+                          ? t("An invite went to that address a moment ago. Try again in a minute.")
+                          : t("The invite couldn’t be sent. Try again."),
+                    );
+                  }}
                 >
                   {t("Resend invite")}
                 </button>
-                <button
-                  type="button"
-                  className="oi-btn"
-                  onClick={async () =>
-                    say((await copyText(INVITE_LINK)) ? t("Link copied") : t("Select the link to copy it"))
-                  }
-                >
-                  <Icon name="copy" size={14} />
-                  {t("Copy invite link")}
-                </button>
-                <a className="oi-btn" href={join}>
-                  {t("See what they see")}
-                </a>
+                {/* A real invite's link is in the email and nowhere else, so there is none to copy here. */}
+                {!teamDo && (
+                  <>
+                    <button
+                      type="button"
+                      className="oi-btn"
+                      onClick={async () =>
+                        say(
+                          (await copyText(INVITE_LINK)) ? t("Link copied") : t("Select the link to copy it"),
+                        )
+                      }
+                    >
+                      <Icon name="copy" size={14} />
+                      {t("Copy invite link")}
+                    </button>
+                    <a className="oi-btn" href={join}>
+                      {t("See what they see")}
+                    </a>
+                  </>
+                )}
               </>
             )}
             {!fixed && (

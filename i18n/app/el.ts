@@ -194,6 +194,24 @@ const el: Dict = {
   "Order address": "Διεύθυνση παραγγελιών",
   "This is a sample, so no email is sent. With an account, a link goes to {email}.":
     "Είναι δείγμα, οπότε δεν στέλνεται email. Με λογαριασμό, ο σύνδεσμος πηγαίνει στο {email}.",
+  "An invite went to that address a moment ago. Try again in a minute.":
+    "Στάλθηκε πρόσκληση σε αυτή τη διεύθυνση πριν από λίγο. Δοκίμασε ξανά σε ένα λεπτό.",
+  "The invite couldn’t be sent. Try again.": "Η πρόσκληση δεν στάλθηκε. Δοκίμασε ξανά.",
+  "Invite sent to {email}": "Η πρόσκληση στάλθηκε στο {email}",
+  "They get an email with a link to join. It works for 7 days.":
+    "Θα λάβει email με σύνδεσμο για να μπει στην ομάδα. Ισχύει για 7 ημέρες.",
+  "Also from": "Επίσης από",
+  "This invite doesn’t work any more": "Η πρόσκληση δεν ισχύει πια",
+  "It was used already, or it is more than a week old. Ask the person who invited you for a new one.":
+    "Χρησιμοποιήθηκε ήδη ή έχει περάσει πάνω από μία εβδομάδα. Ζήτησε νέα από όποιον σε προσκάλεσε.",
+  "Enter your name": "Γράψε το όνομά σου",
+  "You already have an Order Inbox account. Log in and you’ll be in the team.":
+    "Έχεις ήδη λογαριασμό στο Order Inbox. Συνδέσου και θα είσαι στην ομάδα.",
+  "We couldn’t create the account. Ask for a new invite and try again.":
+    "Δεν μπορέσαμε να δημιουργήσουμε τον λογαριασμό. Ζήτησε νέα πρόσκληση και δοκίμασε ξανά.",
+  "{name} invited you to the order desk as a viewer. Add your name and choose a password.":
+    "Ο/Η {name} σε προσκάλεσε στο γραφείο παραγγελιών ως θεατή. Γράψε το όνομά σου και διάλεξε κωδικό.",
+  "One moment…": "Μια στιγμή…",
   "No order lines found in this file": "Δεν βρέθηκαν γραμμές παραγγελίας στο αρχείο",
   "This is sample data, so there is no file to open.": "Είναι δείγμα, οπότε δεν υπάρχει αρχείο για άνοιγμα.",
   "{n} lines need you": "{n} γραμμές σε χρειάζονται",

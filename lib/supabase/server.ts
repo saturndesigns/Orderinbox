@@ -36,6 +36,8 @@ export async function settleAccount(supabase: Server) {
   const { count } = await supabase.from("members").select("user_id", { count: "exact", head: true });
   const company = typeof user.user_metadata?.company === "string" ? user.user_metadata.company.trim() : "";
   if (!count && company) await supabase.rpc("create_supplier", { p_name: company.slice(0, 80) });
+  // The name they gave is kept against their place in the team, for colleagues to see.
+  await supabase.rpc("set_my_name");
 }
 
 /** Who is signed in, with the company they belong to and its order address. */

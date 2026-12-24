@@ -51,3 +51,47 @@ export async function sendAddressLink(to: string, link: string, company: string,
     return false;
   }
 }
+
+/** Emails someone the link to join a supplier's team. True when Resend took the email. */
+export async function sendInvite(to: string, link: string, company: string, inviter: string, lang: Lang) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  const el = lang === "el";
+  const who = company.replace(/[\r\n]/g, " ").slice(0, 80) || "Order Inbox";
+  const by = inviter.replace(/[\r\n]/g, " ").slice(0, 80);
+  const subject = el ? `Πρόσκληση στο Order Inbox: ${who}` : `You’re invited to ${who} on Order Inbox`;
+  const lines = el
+    ? [
+        by
+          ? `Ο/Η ${by} σε προσκάλεσε στο γραφείο παραγγελιών της ${who} στο Order Inbox.`
+          : `Έχεις πρόσκληση στο γραφείο παραγγελιών της ${who} στο Order Inbox.`,
+        "Άνοιξε τον σύνδεσμο, βάλε το όνομά σου και διάλεξε κωδικό:",
+        "Ο σύνδεσμος ισχύει για 7 ημέρες και είναι μόνο για εσένα. Αν δεν περίμενες αυτό το email, αγνόησέ το.",
+      ]
+    : [
+        by
+          ? `${by} invited you to ${who}’s order desk on Order Inbox.`
+          : `You’re invited to ${who}’s order desk on Order Inbox.`,
+        "Open the link, add your name and choose a password:",
+        "The link works for 7 days and is for you alone. If you weren’t expecting this, ignore this email.",
+      ];
+  const button = el ? `Συμμετοχή: ${who}` : `Join ${who}`;
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f241b;max-width:480px">
+<p style="margin:0 0 12px">${safe(lines[0])}</p>
+<p style="margin:0 0 16px">${safe(lines[1])}</p>
+<p style="margin:0 0 20px"><a href="${safe(link)}" style="display:inline-block;background:#3f5a2a;color:#ffffff;text-decoration:none;font-weight:600;padding:11px 18px;border-radius:10px">${safe(button)}</a></p>
+<p style="margin:0;color:#6b7164;font-size:13px">${safe(lines[2])}</p>
+</div>`;
+  try {
+    const sent = await new Resend(key).emails.send({
+      from: FROM,
+      to: [to],
+      subject,
+      html,
+      text: `${lines[0]}\n\n${lines[1]}\n${link}\n\n${lines[2]}`,
+    });
+    return !sent.error;
+  } catch {
+    return false;
+  }
+}

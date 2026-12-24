@@ -338,6 +338,8 @@ export type Member = {
   /** Set while an invite is out: the last day its link works, "2026-12-29". */
   invitedUntil?: string;
   you?: boolean;
+  /** Other addresses this person forwards orders from, each confirmed by them. Real accounts only. */
+  addresses?: string[];
 };
 export const TEAM: Member[] = [
   {

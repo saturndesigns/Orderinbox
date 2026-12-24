@@ -65,15 +65,17 @@ export default function Auth({ lang, screen }: { lang: Lang; screen: Screen }) {
           {screen === "login" && <Login t={t} home={home} />}
           {screen === "signup" && <Signup t={t} home={home} />}
           {screen === "forgot" && <Forgot t={t} home={home} />}
-          {screen === "invite" && <Invite t={t} home={home} lang={lang} />}
+          {screen === "invite" &&
+            (REAL ? <Join t={t} home={home} /> : <Invite t={t} home={home} lang={lang} />)}
           {screen === "linked" && <Linked t={t} home={home} />}
-          {!(REAL && (screen === "login" || screen === "signup")) && screen !== "linked" && (
-            <p className="oi-auth-sample">
-              {t("This is a sample: no account is needed. Leave the fields empty and carry on.")}
-            </p>
-          )}
+          {!(REAL && (screen === "login" || screen === "signup" || screen === "invite")) &&
+            screen !== "linked" && (
+              <p className="oi-auth-sample">
+                {t("This is a sample: no account is needed. Leave the fields empty and carry on.")}
+              </p>
+            )}
           {/* The page a confirmation link opens carries its secret in the address, so it offers no other address. */}
-          {screen !== "linked" && (
+          {screen !== "linked" && !(REAL && screen === "invite") && (
             <a className="oi-auth-lang" href={`${other}/${path}`} lang={lang === "el" ? "en" : "el"}>
               {lang === "el" ? "English" : "Ελληνικά"}
             </a>
@@ -301,7 +303,12 @@ function Signup({ t, home }: P) {
           password,
           options: {
             // The company is made when the email has been confirmed, with this person as its owner.
-            data: { full_name: name.trim().slice(0, 80), company: company.trim().slice(0, 80) },
+            // An account can only be made from an invite link: its secret comes along, from the address.
+            data: {
+              full_name: name.trim().slice(0, 80),
+              company: company.trim().slice(0, 80),
+              invite_token: new URLSearchParams(window.location.search).get("token") ?? "",
+            },
             emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(`${home}?new=1`)}`,
           },
         });
@@ -497,6 +504,144 @@ function Linked({ t, home }: P) {
         {t("Confirm this address")}
       </button>
     </div>
+  );
+}
+
+/**
+ * Where the link in an invite email leads, with accounts on. It shows who invited the person to which company,
+ * and asks for a name and a password; the address is the one the invite was sent to. Holding the link is the
+ * proof that the address is theirs.
+ */
+function Join({ t, home }: P) {
+  const [token, setToken] = useState("");
+  const [info, setInfo] = useState<
+    { company: string; email: string; role: string; inviter: string } | "no" | null
+  >(null);
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [wrong, setWrong] = useState<{ name?: string; password?: string }>({});
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  useEffect(() => {
+    const held = new URLSearchParams(window.location.search).get("token") ?? "";
+    setToken(held);
+    if (!held) return setInfo("no");
+    fetch(`/api/team/invite?token=${encodeURIComponent(held)}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((got) => setInfo(got?.ok ? got : "no"))
+      .catch(() => setInfo("no"));
+  }, []);
+  if (info === "no")
+    return (
+      <div>
+        <h1>{t("This invite doesn’t work any more")}</h1>
+        <p className="oi-auth-note">
+          {t(
+            "It was used already, or it is more than a week old. Ask the person who invited you for a new one.",
+          )}
+        </p>
+        <a className="oi-btn is-big" href={`${home}/login`}>
+          {t("Log in")}
+        </a>
+      </div>
+    );
+  if (sent && info) return <Confirm t={t} home={home} email={info.email} back={() => setSent(false)} />;
+  return (
+    <form
+      noValidate
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const supabase = createSupabaseBrowser();
+        if (!supabase || !info) return;
+        const bad = {
+          name: name.trim() ? undefined : t("Enter your name"),
+          password: password.length >= 8 ? undefined : t("Use at least 8 characters"),
+        };
+        setWrong(bad);
+        setError("");
+        if (bad.name || bad.password) return;
+        setBusy(true);
+        const res = await supabase.auth.signUp({
+          email: info.email,
+          password,
+          options: {
+            data: { full_name: name.trim().slice(0, 80), invite_token: token },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(home)}`,
+          },
+        });
+        // Someone who already has an account does not make a second one: they log in and are in the team.
+        const known = res.data.user?.identities?.length === 0 || /already/i.test(res.error?.message ?? "");
+        if (known) {
+          setBusy(false);
+          return setError(t("You already have an Order Inbox account. Log in and you’ll be in the team."));
+        }
+        if (res.error) {
+          setBusy(false);
+          return setError(
+            !res.error.status
+              ? t("We couldn’t reach the server. Check your connection and try again.")
+              : res.error.status === 429
+                ? t("Too many emails. Wait a minute and try again.")
+                : t("We couldn’t create the account. Ask for a new invite and try again."),
+          );
+        }
+        // With the link as proof there is a session at once; if the project still confirms by email, that comes first.
+        if (res.data.session) {
+          await recordSignIn();
+          return leave(home);
+        }
+        setBusy(false);
+        setSent(true);
+      }}
+    >
+      <h1>{info ? fill(t("Join {company}"), { company: info.company }) : t("Join the team")}</h1>
+      <p className="oi-auth-note">
+        {info
+          ? fill(
+              info.role === "viewer"
+                ? t("{name} invited you to the order desk as a viewer. Add your name and choose a password.")
+                : t(
+                    "{name} invited you to the order desk as an approver. Add your name and choose a password.",
+                  ),
+              { name: info.inviter || info.company },
+            )
+          : t("One moment…")}
+      </p>
+      <Field label={t("Email")} type="email" value={info?.email ?? ""} readOnly autoComplete="username" />
+      <Field
+        label={t("Your name")}
+        type="text"
+        autoComplete="name"
+        placeholder={t("First and last name")}
+        value={name}
+        error={wrong.name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <Field
+        label={t("Password")}
+        type="password"
+        autoComplete="new-password"
+        placeholder={t("At least 8 characters")}
+        value={password}
+        error={wrong.password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      {error && (
+        <p className="oi-wrong" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="oi-btn is-ink is-big" disabled={busy || !info}>
+        {busy ? t("Joining…") : t("Join the team")}
+      </button>
+      <p className="oi-auth-alt">
+        <span className="oi-sub">{t("Already have an account?")}</span>{" "}
+        <a className="oi-textlink" href={`${home}/login`}>
+          {t("Log in")}
+        </a>
+      </p>
+    </form>
   );
 }
 

@@ -3,7 +3,7 @@
 // What every app screen shares: the orders, what a person can do with them, and a few small layout pieces.
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
-import type { Alias, Customer, Member, Order, Sample, Size, L } from "@/lib/app/data";
+import type { Alias, Customer, Member, Order, Sample, Size, L, Role } from "@/lib/app/data";
 import type { HeldEmail } from "@/lib/inbound/email";
 import { fill } from "@/lib/app/logic";
 import Icon, { type IconName } from "@/components/app/Icon";
@@ -54,6 +54,16 @@ export type App = {
   linkAddress: (email: string) => Promise<string>;
   unlinkAddress: (email: string) => Promise<boolean>;
   setAside: (emailId: string) => Promise<boolean>;
+  /**
+   * The real team's actions, with accounts on; null in the open sample, where the Team screen changes only what is
+   * on screen. `invite` answers what happened ("sent", "member", "wait", …); it is also how an invite is sent again.
+   */
+  teamDo: {
+    canManage: boolean;
+    invite: (email: string, role: Role) => Promise<string>;
+    setRole: (member: Member, role: Role) => Promise<boolean>;
+    remove: (member: Member) => Promise<boolean>;
+  } | null;
   /** The address this person logs in with: the sample's when accounts are off. */
   login: string;
   /** This screen in another language, and the app's own address in this one ("/app" or "/el/app"). */

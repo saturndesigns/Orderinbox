@@ -23,6 +23,7 @@ import {
   type Line,
   type Member,
   type Order,
+  type Role,
 } from "@/lib/app/data";
 import { EMAIL, fill, needsYou, orderFromEmail, statusOf, when, wordsOnly } from "@/lib/app/logic";
 import type { HeldEmail, InboundAnswer } from "@/lib/inbound/email";
@@ -78,7 +79,9 @@ export default function Workspace({
   const [sending, setSending] = useState<string[]>([]);
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [team, setTeam] = useState<Member[]>(TEAM);
+  // The sample's people when accounts are off; with accounts on, the real team, read from the server.
+  const [team, setTeam] = useState<Member[]>(me ? [] : TEAM);
+  const [canManage, setCanManage] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
   // The dashboard's top bar is see-through over its painting; once the page has scrolled it turns solid.
   const [scrolled, setScrolled] = useState(false);
@@ -213,7 +216,40 @@ export default function Workspace({
       // The list stays as it was shown.
     }
   };
-  const post = async (path: string, method: "POST" | "DELETE", body: Record<string, string>) => {
+  const loadTeam = async () => {
+    try {
+      const res = await fetch("/api/team", { cache: "no-store" });
+      if (!res.ok) return;
+      const got = await res.json();
+      type Person = { id: string; name: string | null; email: string; role: Role; addresses: string[] };
+      type Invited = { email: string; role: Role; until: string };
+      setCanManage(Boolean(got.canManage));
+      setTeam([
+        ...((got.members ?? []) as Person[]).map((m) => ({
+          id: m.id,
+          name: m.name ? { en: m.name, el: m.name } : null,
+          email: m.email,
+          role: m.role,
+          viber: false,
+          whatsapp: false,
+          you: m.id === got.you,
+          addresses: m.addresses,
+        })),
+        ...((got.invites ?? []) as Invited[]).map((i) => ({
+          id: `invite:${i.email}`,
+          name: null,
+          email: i.email,
+          role: i.role,
+          viber: false,
+          whatsapp: false,
+          invitedUntil: i.until,
+        })),
+      ]);
+    } catch {
+      // The list stays as it was shown.
+    }
+  };
+  const post = async (path: string, method: "POST" | "PATCH" | "DELETE", body: Record<string, string>) => {
     try {
       const res = await fetch(path, {
         method,
@@ -394,7 +430,10 @@ export default function Workspace({
     };
     look();
     lookNow.current = () => void look();
-    if (keeps) void loadAddresses();
+    if (keeps) {
+      void loadAddresses();
+      void loadTeam();
+    }
     const every = setInterval(look, 30_000);
     const back = () => document.visibilityState === "visible" && look();
     document.addEventListener("visibilitychange", back);
@@ -554,6 +593,32 @@ export default function Workspace({
       if (ok) setHeld((now) => now.filter((h) => h.id !== emailId));
       return ok;
     },
+    teamDo: keeps
+      ? {
+          canManage,
+          invite: async (email, role) => {
+            const { got } = await post("/api/team", "POST", { email, role, lang });
+            await loadTeam();
+            return typeof got?.result === "string" ? got.result : "fail";
+          },
+          setRole: async (m, role) => {
+            const { ok } = await post("/api/team", "PATCH", { member: m.id, role });
+            await loadTeam();
+            return ok;
+          },
+          remove: async (m) => {
+            const { ok } = await post(
+              "/api/team",
+              "DELETE",
+              m.invitedUntil ? { invite: m.email } : { member: m.id },
+            );
+            await loadTeam();
+            // Their emails are held from now on.
+            lookNow.current();
+            return ok;
+          },
+        }
+      : null,
     login: me?.email ?? TEAM[0].email,
     langHref: (l) => `${l === "el" ? "/el/app" : "/app"}${address("", view, !loaded)}`,
     home,
