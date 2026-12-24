@@ -598,7 +598,8 @@ b.oi-crumb {
 .oi-only-narrow,
 .oi-only-phone,
 .oi-mobhead,
-.oi-tabbar {
+.oi-tabbar,
+.oi-tint {
   display: none;
 }
 
@@ -3148,7 +3149,7 @@ a.oi-kpi:active {
  */
 /* The colour behind a phone's clock while the painting is at the top of the screen. */
 html.oi-under-sky {
-  background-color: #32302d;
+  background-color: #2a2622;
 }
 .oi-hero {
   --gut: max(20px, calc((100cqw - 1600px) / 2));
@@ -3637,6 +3638,28 @@ html.oi-under-sky {
   .oi-pager .oi-iconbtn {
     width: 36px;
     height: 36px;
+  }
+  /* 12px deep and the full width: Safari passes over anything 10px or thinner, or narrower than nine tenths of
+     the screen. It covers only the header's own top padding, so nothing under it can be pressed. */
+  .oi-tint {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 12px;
+    z-index: 7;
+    background-color: var(--page);
+  }
+  .oi-tint.is-sky {
+    background-color: #2a2622;
+  }
+  /* The painting's top edge fades in from that same colour, so the strip has no visible lower edge. */
+  .oi-hero::before {
+    background:
+      linear-gradient(180deg, #2a2622 0, #2a2622 12px, #2a262200 72px),
+      linear-gradient(180deg, #231f1a99 0, #231f1a00 120px),
+      linear-gradient(90deg, #231f1ab8 0%, #231f1a66 42%, #231f1a00 72%);
   }
   .oi-tabbar {
     display: flex;

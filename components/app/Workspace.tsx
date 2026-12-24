@@ -71,6 +71,15 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     window.addEventListener("scroll", check, { passive: true });
     return () => window.removeEventListener("scroll", check);
   }, []);
+  // The strip behind a phone's clock: the painting's top colour while the dashboard header sits over it. The page's
+  // own background follows, for browsers that colour that strip from the page and not from the bar at its top.
+  const underSky = view === "overview" && !scrolled;
+  useEffect(() => {
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    theme?.setAttribute("content", underSky ? "#2a2622" : "#f5f1ea");
+    document.documentElement.classList.toggle("oi-under-sky", underSky);
+    return () => document.documentElement.classList.remove("oi-under-sky");
+  }, [underSky]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
@@ -481,6 +490,10 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           </main>
         </div>
 
+        {/* Safari on an iPhone colours the strip behind the clock from a fixed bar at the top edge of the page, and
+            keeps the last colour it saw if that bar turns see-through. This strip is that bar: the painting's top
+            colour while the dashboard header sits over it, the page's colour everywhere else. */}
+        <div className={underSky ? "oi-tint is-sky" : "oi-tint"} aria-hidden="true" />
         <nav className="oi-tabbar" aria-label={t("Main")}>
           {tabs.map((v) => (
             <ViewLink key={v} to={v} className="oi-tab">
