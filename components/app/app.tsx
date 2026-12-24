@@ -41,16 +41,19 @@ export type App = {
   company: string;
   intake: string;
   /**
-   * With accounts on: who may send orders by email (the team, and the senders they allowed), and the emails
-   * from anyone else, held until a person allows the sender or sets the email aside. `real` is false in the
+   * With accounts on. Orders may be emailed in by the team: from the address each person logs in with, and from
+   * any other address they have confirmed as theirs (`addresses`, this person's own). An email from anyone
+   * else is `held` until someone says the address is theirs or sets the email aside. `real` is false in the
    * open sample, where none of this applies.
    */
   real: boolean;
-  senders: { team: string[]; senders: string[] };
   held: HeldEmail[];
-  allowSender: (email: string) => Promise<boolean>;
-  removeSender: (email: string) => Promise<boolean>;
+  addresses: { email: string; confirmed: boolean }[];
+  /** Starts linking an address to this person. The answer is what happened: "sent", "taken", "wait" and so on. */
+  linkAddress: (email: string) => Promise<string>;
+  unlinkAddress: (email: string) => Promise<boolean>;
   setAside: (emailId: string) => Promise<boolean>;
+  openSettings: () => void;
   /** The supplier the sample describes: its size, and what today's figures are set against. */
   sample: Sample;
   setSize: (size: Size) => void;

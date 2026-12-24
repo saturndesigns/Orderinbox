@@ -200,36 +200,31 @@ export default function Workspace({
       ];
     });
   };
-  // Who may send orders by email, and the emails from anyone else, held for a person to decide on.
+  // Orders come in by email from the team. Emails from anyone else are held for a person to decide on; and
+  // each person keeps the list of other addresses they forward from, each confirmed by a link sent to it.
   const [held, setHeld] = useState<HeldEmail[]>([]);
-  const [senders, setSenders] = useState<{ team: string[]; senders: string[] }>({ team: [], senders: [] });
+  const [addresses, setAddresses] = useState<{ email: string; confirmed: boolean }[]>([]);
   const heldTold = useRef(new Set<string>());
   const lookNow = useRef<() => void>(() => {});
-  const loadSenders = async () => {
+  const loadAddresses = async () => {
     try {
-      const res = await fetch("/api/senders", { cache: "no-store" });
-      if (!res.ok) return;
-      const got = await res.json();
-      setSenders({ team: got.team ?? [], senders: got.senders ?? [] });
+      const res = await fetch("/api/aliases", { cache: "no-store" });
+      if (res.ok) setAddresses((await res.json()).addresses ?? []);
     } catch {
       // The list stays as it was shown.
     }
   };
-  /** Changes who may send orders, then looks at the mailbox again: an email just allowed becomes an order. */
-  const changeSenders = async (method: "POST" | "DELETE", body: Record<string, string>) => {
+  const post = async (path: string, method: "POST" | "DELETE", body: Record<string, string>) => {
     try {
-      const res = await fetch("/api/senders", {
+      const res = await fetch(path, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      if (!res.ok) return false;
+      return { ok: res.ok, got: await res.json().catch(() => null) };
     } catch {
-      return false;
+      return { ok: false, got: null };
     }
-    await loadSenders();
-    lookNow.current();
-    return true;
   };
   /** Takes the next order number from the database. Null when that failed or this person may not add orders. */
   const claim = async (emailId: string | null): Promise<Claimed | null> => {
@@ -325,6 +320,8 @@ export default function Workspace({
           // Asked again next time.
         }
         void flushNow.current();
+        // A link may have been clicked in the mail program since the last look.
+        if (!first) void loadAddresses();
       }
       let got: InboundAnswer;
       try {
@@ -398,7 +395,7 @@ export default function Workspace({
     };
     look();
     lookNow.current = () => void look();
-    if (keeps) void loadSenders();
+    if (keeps) void loadAddresses();
     const every = setInterval(look, 30_000);
     const back = () => document.visibilityState === "visible" && look();
     document.addEventListener("visibilitychange", back);
@@ -529,15 +526,26 @@ export default function Workspace({
     company: me?.supplier ?? COMPANY,
     intake: me?.address ?? INTAKE_EMAIL,
     real: keeps,
-    senders,
     held,
-    allowSender: (email) => changeSenders("POST", { email }),
-    removeSender: (email) => changeSenders("DELETE", { email }),
+    addresses,
+    linkAddress: async (email) => {
+      const { got } = await post("/api/aliases", "POST", { email, lang });
+      await loadAddresses();
+      return typeof got?.result === "string" ? got.result : "fail";
+    },
+    unlinkAddress: async (email) => {
+      const { ok } = await post("/api/aliases", "DELETE", { email });
+      await loadAddresses();
+      // Emails from that address are held from now on.
+      lookNow.current();
+      return ok;
+    },
     setAside: async (emailId) => {
-      const ok = await changeSenders("POST", { ignore: emailId });
+      const { ok } = await post("/api/held", "POST", { id: emailId });
       if (ok) setHeld((now) => now.filter((h) => h.id !== emailId));
       return ok;
     },
+    openSettings: () => setSettingsOpen(true),
     history,
     aliases,
     count,

@@ -15,14 +15,20 @@ import el from "@/i18n/app/el";
 import Icon from "@/components/app/Icon";
 import { Logo } from "@/components/app/parts";
 
-export type Screen = "login" | "signup" | "forgot" | "invite";
+export type Screen = "login" | "signup" | "forgot" | "invite" | "linked";
 
 export default function Auth({ lang, screen }: { lang: Lang; screen: Screen }) {
   const t = tr(lang, el);
   const home = lang === "el" ? "/el/app" : "/app";
   const site = lang === "el" ? "/el" : "/";
   const other = lang === "el" ? "/app" : "/el/app";
-  const path = { login: "login", signup: "signup", forgot: "forgot-password", invite: "invite" }[screen];
+  const path = {
+    login: "login",
+    signup: "signup",
+    forgot: "forgot-password",
+    invite: "invite",
+    linked: "linked",
+  }[screen];
   return (
     <div className="oi oi-auth">
       <aside className="oi-auth-art">
@@ -60,14 +66,18 @@ export default function Auth({ lang, screen }: { lang: Lang; screen: Screen }) {
           {screen === "signup" && <Signup t={t} home={home} />}
           {screen === "forgot" && <Forgot t={t} home={home} />}
           {screen === "invite" && <Invite t={t} home={home} lang={lang} />}
-          {!(REAL && (screen === "login" || screen === "signup")) && (
+          {screen === "linked" && <Linked t={t} home={home} />}
+          {!(REAL && (screen === "login" || screen === "signup")) && screen !== "linked" && (
             <p className="oi-auth-sample">
               {t("This is a sample: no account is needed. Leave the fields empty and carry on.")}
             </p>
           )}
-          <a className="oi-auth-lang" href={`${other}/${path}`} lang={lang === "el" ? "en" : "el"}>
-            {lang === "el" ? "English" : "Ελληνικά"}
-          </a>
+          {/* The page a confirmation link opens carries its secret in the address, so it offers no other address. */}
+          {screen !== "linked" && (
+            <a className="oi-auth-lang" href={`${other}/${path}`} lang={lang === "el" ? "en" : "el"}>
+              {lang === "el" ? "English" : "Ελληνικά"}
+            </a>
+          )}
         </div>
       </main>
     </div>
@@ -415,6 +425,78 @@ function Forgot({ t, home }: P) {
         </a>
       </p>
     </>
+  );
+}
+
+/**
+ * Where the link in a "confirm this address" email leads. One button: pressing it links the address to the
+ * account that asked. A button, not the link alone, so a mail program opening the link to check it links nothing.
+ */
+function Linked({ t, home }: P) {
+  const [token, setToken] = useState<string | null>(null);
+  const [state, setState] = useState<"ask" | "busy" | "done" | "no">("ask");
+  const [email, setEmail] = useState("");
+  // Read after the page is on screen, so the server's page and the browser's first drawing are the same.
+  useEffect(() => {
+    setToken(new URLSearchParams(window.location.search).get("token") ?? "");
+  }, []);
+  const confirm = async () => {
+    setState("busy");
+    try {
+      const res = await fetch("/api/aliases/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      });
+      const got = await res.json().catch(() => null);
+      if (got?.ok) {
+        setEmail(String(got.email ?? ""));
+        return setState("done");
+      }
+    } catch {
+      // Said below, the same as a link that no longer works.
+    }
+    setState("no");
+  };
+  if (state === "done")
+    return (
+      <div>
+        <h1>{t("Address linked")}</h1>
+        <p className="oi-auth-note">
+          {fill(t("Orders you forward from {email} now come into Order Inbox."), { email })}
+        </p>
+        <a className="oi-btn is-ink is-big" href={home}>
+          {t("Open Order Inbox")}
+        </a>
+      </div>
+    );
+  if (state === "no" || token === "")
+    return (
+      <div>
+        <h1>{t("This link doesn’t work any more")}</h1>
+        <p className="oi-auth-note">
+          {t("It was used already, or it is more than a day old. Ask for a new one in your settings.")}
+        </p>
+        <a className="oi-btn is-big" href={home}>
+          {t("Open Order Inbox")}
+        </a>
+      </div>
+    );
+  return (
+    <div>
+      <h1>{t("Confirm this address")}</h1>
+      <p className="oi-auth-note">
+        {t("Confirm that this email address is yours, so orders you forward from it come into Order Inbox.")}
+      </p>
+      <button
+        type="button"
+        className="oi-btn is-ink is-big"
+        disabled={token === null || state === "busy"}
+        onClick={confirm}
+      >
+        {t("Confirm this address")}
+      </button>
+    </div>
   );
 }
 

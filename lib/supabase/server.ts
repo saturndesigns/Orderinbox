@@ -46,6 +46,8 @@ export type Me = {
   address: string | null;
   /** The company's id in the database. For server code. */
   supplierId: string | null;
+  /** The person's own id in the database. For server code. */
+  userId: string;
 };
 
 /** The signed-in person, checked with Supabase, or null. Anything going wrong counts as nobody signed in. */
@@ -67,6 +69,7 @@ export async function getMe(): Promise<Me | null> {
       supplier: mine?.name ?? null,
       address: mine ? `${mine.slug}@in.useorderinbox.com` : null,
       supplierId: mine?.id ?? null,
+      userId: data.user.id,
     };
   } catch {
     return null;

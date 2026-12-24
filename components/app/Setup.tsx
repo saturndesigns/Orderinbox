@@ -3,6 +3,7 @@
 // How orders get in (Viber and WhatsApp, email) and where they go (SoftOne).
 // Nothing is connected yet: these screens say what each connection does and hold the place for it.
 import { useState } from "react";
+import type { T } from "@/lib/i18n";
 import { LINK_CODE, LINK_QR, sample, UNITS, product } from "@/lib/app/data";
 import { PageHead, ViewLink, useApp } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
@@ -188,19 +189,41 @@ function Qr({ rows, label }: { rows: string[]; label: string }) {
   );
 }
 
+/** What linking an address came to, in words. */
+export function linkSaid(result: string, email: string, t: T) {
+  return result === "sent"
+    ? fill(t("We sent a link to {email}. Open it to confirm the address."), { email })
+    : result === "member"
+      ? t("That is already a log-in address in your team.")
+      : result === "yours"
+        ? t("That address is already linked to you.")
+        : result === "taken"
+          ? t("That address is linked to a colleague.")
+          : result === "wait"
+            ? t("We sent a link a moment ago. Check that inbox, or try again in a minute.")
+            : result === "many"
+              ? t("You have too many addresses. Remove one first.")
+              : result === "bad"
+                ? t("Enter a valid email address")
+                : t("The email couldn’t be sent. Try again.");
+}
+
 export function Email() {
-  const { lang, t, say, intake, real, senders, held, allowSender, removeSender, setAside, dayText } =
-    useApp();
+  const { lang, t, say, intake, real, held, linkAddress, setAside, openSettings } = useApp();
   const [copied, setCopied] = useState(false);
-  const [adding, setAdding] = useState("");
   const [busy, setBusy] = useState("");
-  /** Runs one change to the list, with its button waiting meanwhile, and says so when it did not go through. */
-  const change = async (key: string, run: () => Promise<boolean>, done: string) => {
-    setBusy(key);
-    const ok = await run();
+  /** "This is my address" on a held email: a link is emailed to it, and the email comes in once it is clicked. */
+  const mineToo = async (id: string, email: string) => {
+    setBusy(id);
+    const result = await linkAddress(email);
     setBusy("");
-    say(ok ? done : t("That didn’t go through. Try again."));
-    return ok;
+    say(linkSaid(result, email, t));
+  };
+  const aside = async (id: string) => {
+    setBusy(id);
+    const ok = await setAside(id);
+    setBusy("");
+    say(ok ? t("Email set aside") : t("That didn’t go through. Try again."));
   };
   // When a held email really arrived, on this device's clock: these are real emails, not the sample's day.
   const arrived = (iso: string) =>
@@ -243,7 +266,7 @@ export function Email() {
               <h2 id="oi-mail-1">{t("Copy your Order Inbox address")}</h2>
               <p>
                 {real
-                  ? t("Order emails sent here by your team, or by a sender you allow, become orders.")
+                  ? t("Order emails your team sends here become orders. An email from anyone else is held.")
                   : t("Every order email that reaches this address becomes an order here.")}
               </p>
               <div className="oi-address">
@@ -270,59 +293,17 @@ export function Email() {
                 3
               </i>
               <div>
-                <h2 id="oi-mail-3">{t("Who can send orders")}</h2>
+                <h2 id="oi-mail-3">{t("Forwarding from another address?")}</h2>
                 <p>
                   {t(
-                    "Only emails from these addresses become orders. An email from anyone else is held until you decide.",
+                    "Your team’s log-in addresses work straight away. To forward from another one, add it in your settings and confirm it by email.",
                   )}
                 </p>
-                <ul className="oi-senders">
-                  {senders.team.map((email) => (
-                    <li key={email}>
-                      <span className="oi-mono">{email}</span>
-                      <span className="oi-sub">{t("Team")}</span>
-                    </li>
-                  ))}
-                  {senders.senders.map((email) => (
-                    <li key={email}>
-                      <span className="oi-mono">{email}</span>
-                      <button
-                        type="button"
-                        className="oi-btn is-small"
-                        disabled={busy === email}
-                        onClick={() => change(email, () => removeSender(email), t("Sender removed"))}
-                      >
-                        {t("Remove")}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <form
-                  className="oi-sender-add"
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const email = adding.trim().toLowerCase();
-                    if (!email) return;
-                    if (await change("add", () => allowSender(email), t("Sender allowed"))) setAdding("");
-                  }}
-                >
-                  <label className="oi-field">
-                    <input
-                      type="email"
-                      required
-                      value={adding}
-                      placeholder={t("name@company.gr")}
-                      aria-label={t("Email address to allow")}
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      onChange={(e) => setAdding(e.target.value)}
-                    />
-                  </label>
-                  <button type="submit" className="oi-btn is-small" disabled={busy === "add"}>
-                    {t("Allow")}
+                <div>
+                  <button type="button" className="oi-btn is-small" onClick={openSettings}>
+                    {t("Open your settings")}
                   </button>
-                </form>
+                </div>
               </div>
             </section>
           )}
@@ -348,17 +329,15 @@ export function Email() {
                         type="button"
                         className="oi-btn is-small is-ink"
                         disabled={busy === h.id}
-                        onClick={() =>
-                          change(h.id, () => allowSender(addressOf(h.from)), t("Sender allowed"))
-                        }
+                        onClick={() => mineToo(h.id, addressOf(h.from))}
                       >
-                        {t("Allow sender")}
+                        {t("This is my address")}
                       </button>
                       <button
                         type="button"
                         className="oi-btn is-small"
                         disabled={busy === h.id}
-                        onClick={() => change(h.id, () => setAside(h.id), t("Email set aside"))}
+                        onClick={() => aside(h.id)}
                       >
                         {t("Set aside")}
                       </button>

@@ -2813,6 +2813,19 @@ a.oi-kpi:active {
 .oi-senders .oi-sub {
   padding-right: 6px;
 }
+.oi-senders li > span:first-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.oi-senders li.is-waiting {
+  flex-wrap: wrap;
+}
+.oi-senders .oi-held-do {
+  align-items: center;
+  margin-left: auto;
+}
 .oi-sender-add {
   display: flex;
   gap: 8px;

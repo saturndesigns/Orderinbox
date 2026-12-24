@@ -135,20 +135,9 @@ const el: Dict = {
   "Someone else changed this order. You now see their version.":
     "Κάποιος άλλος άλλαξε αυτή την παραγγελία. Τώρα βλέπεις τη δική του εκδοχή.",
   "The order couldn’t be saved. Try again.": "Η παραγγελία δεν αποθηκεύτηκε. Δοκίμασε ξανά.",
-  "Order emails sent here by your team, or by a sender you allow, become orders.":
-    "Τα email παραγγελιών που στέλνει εδώ η ομάδα σου, ή αποστολέας που έχεις επιτρέψει, γίνονται παραγγελίες.",
-  "Who can send orders": "Ποιος μπορεί να στέλνει παραγγελίες",
-  "Only emails from these addresses become orders. An email from anyone else is held until you decide.":
-    "Μόνο τα email από αυτές τις διευθύνσεις γίνονται παραγγελίες. Email από οποιονδήποτε άλλον κρατείται μέχρι να αποφασίσεις.",
-  "Sender removed": "Ο αποστολέας αφαιρέθηκε",
-  "Sender allowed": "Ο αποστολέας επιτράπηκε",
-  "name@company.gr": "onoma@etaireia.gr",
-  "Email address to allow": "Διεύθυνση email που θα επιτραπεί",
-  Allow: "Να επιτρέπεται",
   "1 email held": "1 email σε αναμονή",
   "{n} emails held": "{n} email σε αναμονή",
   "No subject": "Χωρίς θέμα",
-  "Allow sender": "Να επιτρέπεται ο αποστολέας",
   "Set aside": "Παράβλεψη",
   "Email set aside": "Το email παραβλέφθηκε",
   "That didn’t go through. Try again.": "Δεν ολοκληρώθηκε. Δοκίμασε ξανά.",
@@ -158,6 +147,42 @@ const el: Dict = {
     "Ένα email είναι σε αναμονή: ο αποστολέας δεν είναι στη λίστα σου. Δες τη σελίδα Email.",
   "{n} emails are held: their senders aren’t on your list. See the Email page.":
     "{n} email είναι σε αναμονή: οι αποστολείς δεν είναι στη λίστα σου. Δες τη σελίδα Email.",
+  "Order emails your team sends here become orders. An email from anyone else is held.":
+    "Τα email παραγγελιών που στέλνει εδώ η ομάδα σου γίνονται παραγγελίες. Email από οποιονδήποτε άλλον κρατείται.",
+  "Forwarding from another address?": "Προωθείς από άλλη διεύθυνση;",
+  "Your team’s log-in addresses work straight away. To forward from another one, add it in your settings and confirm it by email.":
+    "Οι διευθύνσεις σύνδεσης της ομάδας σου δουλεύουν αμέσως. Για να προωθείς από άλλη, πρόσθεσέ τη στις ρυθμίσεις σου και επιβεβαίωσέ τη με email.",
+  "Open your settings": "Άνοιγμα ρυθμίσεων",
+  "This is my address": "Είναι δική μου διεύθυνση",
+  "We sent a link to {email}. Open it to confirm the address.":
+    "Στείλαμε σύνδεσμο στο {email}. Άνοιξέ τον για να επιβεβαιώσεις τη διεύθυνση.",
+  "That is already a log-in address in your team.": "Είναι ήδη διεύθυνση σύνδεσης στην ομάδα σου.",
+  "That address is already linked to you.": "Η διεύθυνση είναι ήδη συνδεδεμένη με εσένα.",
+  "That address is linked to a colleague.": "Η διεύθυνση είναι συνδεδεμένη με συνάδελφο.",
+  "We sent a link a moment ago. Check that inbox, or try again in a minute.":
+    "Στείλαμε σύνδεσμο πριν από λίγο. Δες τα εισερχόμενα εκείνης της διεύθυνσης ή δοκίμασε ξανά σε ένα λεπτό.",
+  "You have too many addresses. Remove one first.": "Έχεις πάρα πολλές διευθύνσεις. Αφαίρεσε πρώτα μία.",
+  "The email couldn’t be sent. Try again.": "Το email δεν στάλθηκε. Δοκίμασε ξανά.",
+  "Addresses you forward orders from": "Διευθύνσεις από τις οποίες προωθείς παραγγελίες",
+  "Log-in": "Σύνδεση",
+  "Waiting for you to open the link we emailed": "Περιμένει να ανοίξεις τον σύνδεσμο που στείλαμε",
+  "Send again": "Αποστολή ξανά",
+  "Remove {email}": "Αφαίρεση {email}",
+  "Address removed": "Η διεύθυνση αφαιρέθηκε",
+  "Another address of yours": "Άλλη δική σου διεύθυνση",
+  "Send link": "Αποστολή συνδέσμου",
+  "We email a link to the address. Once you open it, orders you forward from there come in.":
+    "Στέλνουμε σύνδεσμο στη διεύθυνση. Μόλις τον ανοίξεις, οι παραγγελίες που προωθείς από εκεί θα έρχονται εδώ.",
+  "Address linked": "Η διεύθυνση συνδέθηκε",
+  "Orders you forward from {email} now come into Order Inbox.":
+    "Οι παραγγελίες που προωθείς από το {email} έρχονται πλέον στο Order Inbox.",
+  "Open Order Inbox": "Άνοιγμα Order Inbox",
+  "This link doesn’t work any more": "Ο σύνδεσμος δεν ισχύει πια",
+  "It was used already, or it is more than a day old. Ask for a new one in your settings.":
+    "Χρησιμοποιήθηκε ήδη ή έχει περάσει πάνω από μία ημέρα. Ζήτησε νέο από τις ρυθμίσεις σου.",
+  "Confirm this address": "Επιβεβαίωση διεύθυνσης",
+  "Confirm that this email address is yours, so orders you forward from it come into Order Inbox.":
+    "Επιβεβαίωσε ότι αυτή η διεύθυνση email είναι δική σου, ώστε οι παραγγελίες που προωθείς από εκεί να έρχονται στο Order Inbox.",
   "No order lines found in this file": "Δεν βρέθηκαν γραμμές παραγγελίας στο αρχείο",
   "This is sample data, so there is no file to open.": "Είναι δείγμα, οπότε δεν υπάρχει αρχείο για άνοιγμα.",
   "{n} lines need you": "{n} γραμμές σε χρειάζονται",

@@ -12,7 +12,14 @@ export async function mine() {
   if (!supabase) return { off: true as const };
   const me = await getMe();
   if (!me?.supplierId) return { out: true as const };
-  return { supabase, supplier: me.supplierId, address: me.address };
+  return {
+    supabase,
+    supplier: me.supplierId,
+    address: me.address,
+    user: me.userId,
+    email: me.email,
+    company: me.supplier ?? "",
+  };
 }
 
 /** A change may only come from the app's own pages: sent as JSON, and from this site. */
@@ -49,19 +56,19 @@ export const addressOf = (from: string) =>
 type Db = NonNullable<Awaited<ReturnType<typeof createSupabaseServer>>>;
 
 /**
- * Whose emails become orders for a supplier: its own people, and the senders it has allowed. With them, the
- * emails a person has set aside.
+ * Whose emails become orders for a supplier: its own people, by the address they log in with and by any other
+ * address they have confirmed as theirs. With them, the emails a person has set aside.
  */
 export async function sendersOf(supabase: Db, supplier: string) {
-  const [team, senders, ignored] = await Promise.all([
+  const [team, linked, ignored] = await Promise.all([
     supabase.from("members").select("email").eq("supplier_id", supplier),
-    supabase.from("senders").select("email").eq("supplier_id", supplier).order("created_at"),
+    supabase.from("senders").select("email").eq("supplier_id", supplier).not("confirmed_at", "is", null),
     supabase.from("ignored_emails").select("email_id").eq("supplier_id", supplier),
   ]);
-  if (team.error || senders.error || ignored.error) return null;
+  if (team.error || linked.error || ignored.error) return null;
   return {
     team: (team.data ?? []).map((m) => String(m.email).toLowerCase()),
-    senders: (senders.data ?? []).map((s) => String(s.email)),
+    senders: (linked.data ?? []).map((s) => String(s.email)),
     ignored: (ignored.data ?? []).map((i) => String(i.email_id)),
   };
 }
