@@ -14,7 +14,10 @@ export function Logo({ mark = 13 }: { mark?: number }) {
 }
 
 /** How an order arrived, for the line under its name: the channel, and the file type when it came as an attached sheet. */
-export const sourceOf = (o: Order, t: T) => (o.attachment ? `${sourceName(o.source, t)} · Excel` : sourceName(o.source, t));
+export const sourceOf = (o: Order, t: T) =>
+  o.attachment
+    ? `${sourceName(o.source, t)} · ${o.attachment.kind === "sheet" ? "Excel" : o.attachment.kind === "pdf" ? "PDF" : t("Photo")}`
+    : sourceName(o.source, t);
 
 /** A channel's name, as shown beside its tile. */
 export function sourceName(source: Source, t: T) {

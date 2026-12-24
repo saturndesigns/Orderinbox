@@ -1862,6 +1862,34 @@ a.oi-kpi:active {
   color: var(--surface);
   box-shadow: none;
 }
+.oi-drop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--line-firm);
+  background: var(--wash);
+  cursor: pointer;
+}
+.oi-drop:focus-within {
+  box-shadow: var(--focus);
+}
+.oi-drop.is-wrong {
+  border-color: #a52a22;
+}
+.oi-drop > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.oi-drop b {
+  font-weight: 500;
+}
+.oi-how {
+  flex-wrap: wrap;
+}
 .oi-field.is-area {
   height: auto;
   padding: 8px 10px;

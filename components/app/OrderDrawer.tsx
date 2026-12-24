@@ -178,9 +178,9 @@ function Body({
           </div>
           {o.attachment ? (
             <>
-              <p className="oi-bubble">{o.greet[lang]}</p>
+              {o.greet[lang] && <p className="oi-bubble">{o.greet[lang]}</p>}
               {/* The sheet as the customer filled it in: the first rows, and every row that needs a person. */}
-              <table className="oi-xls">
+              <table className="oi-xls" hidden={o.attachment.kind !== "sheet"}>
                 <caption className="oi-sr">{o.attachment.name[lang]}</caption>
                 <thead>
                   <tr>
@@ -348,11 +348,15 @@ function Body({
         {o.attachment && (
           <div className="oi-card oi-file">
             <span aria-hidden="true">
-              <Icon name="sheet" size={14} />
+              <Icon name={o.attachment.kind === "image" ? "image" : "sheet"} size={14} />
             </span>
             <span>
               <b className="oi-clip">{o.attachment.name[lang]}</b>
-              <span className="oi-sub">{fill(t("{n} rows · attached to the email"), { n })}</span>
+              <span className="oi-sub">
+                {o.source === "email"
+                  ? fill(t("{n} rows · attached to the email"), { n })
+                  : fill(t("{n} lines · uploaded by hand"), { n })}
+              </span>
             </span>
           </div>
         )}

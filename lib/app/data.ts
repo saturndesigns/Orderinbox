@@ -143,7 +143,7 @@ export type Order = {
   /** Local date and time of delivery, "2026-12-23T07:00". */
   delivery: string;
   /** A spreadsheet that came attached to an email: the lines were read from its rows, not from the message. */
-  attachment?: { name: L };
+  attachment?: { name: L; kind: "sheet" | "pdf" | "image" };
   /** The message around the lines: how it opens and closes. */
   greet: L;
   bye: L;
@@ -466,7 +466,7 @@ const generated: Order[] = SOURCES.map((source, n) => {
 // One of the day's email orders came as an Excel file: more lines than a message holds, each one a row of the customer's sheet.
 const row = (id: string, qty: number, productId: string): Line => ({ ...sure(id, qty, productId), said: product(productId)!.short });
 const sheetOrder = generated.find((o) => o.id === "ORD-2247")!;
-sheetOrder.attachment = { name: { en: "order-week-52.xlsx", el: "παραγγελία-εβδ-52.xlsx" } };
+sheetOrder.attachment = { name: { en: "order-week-52.xlsx", el: "παραγγελία-εβδ-52.xlsx" }, kind: "sheet" };
 sheetOrder.greet = {
   en: "Good morning, this week’s order is in the attached file.",
   el: "Καλημέρα, σας στέλνω συνημμένη την παραγγελία της εβδομάδας.",
@@ -492,6 +492,9 @@ sheetOrder.lines = [
   row("m", 10, "EGG-0012"),
   row("n", 3, "FLO-0070"),
 ];
+
+/** The lines a file uploaded in "Add order" is read into. Every upload gets these: nothing reads the real file yet. */
+export const UPLOAD_SAMPLE: Line[] = sheetOrder.lines;
 
 const KOSTAS: L = { en: "Kostas", el: "Κώστας" };
 const plus = (hhmm: string, min: number) => {

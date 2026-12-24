@@ -3,7 +3,17 @@
 // An order typed in by hand: for one taken at the desk, on a call or from a note. It joins the queue like any
 // other, already matched, because the person picked each product themselves.
 import { useState } from "react";
-import { CUSTOMERS, NOW, PRODUCTS, UNITS, product, type Line, type Order, type UnitId } from "@/lib/app/data";
+import {
+  CUSTOMERS,
+  NOW,
+  PRODUCTS,
+  UNITS,
+  UPLOAD_SAMPLE,
+  product,
+  type Line,
+  type Order,
+  type UnitId,
+} from "@/lib/app/data";
 import { parseQty, qtyText, readTyped, when } from "@/lib/app/logic";
 import type { Lang, T } from "@/lib/i18n";
 import Icon from "@/components/app/Icon";
@@ -65,7 +75,8 @@ function Form({
   const [rows, setRows] = useState<Row[]>([blank(0)]);
   const [tried, setTried] = useState(false);
   // Two ways in: pick each product, or write the order as the customer said it and let the reader lay it out.
-  const [how, setHow] = useState<"pick" | "write">("write");
+  const [how, setHow] = useState<"pick" | "write" | "file">("write");
+  const [file, setFile] = useState<string>("");
   const [words, setWords] = useState("");
   const [reading, setReading] = useState(false);
 
@@ -79,7 +90,11 @@ function Form({
   const ready =
     customer !== "" &&
     timeOk &&
-    (how === "write" ? words.trim() !== "" : filled.length > 0 && !filled.some(badQty));
+    (how === "write"
+      ? words.trim() !== ""
+      : how === "file"
+        ? file !== ""
+        : filled.length > 0 && !filled.some(badQty));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,6 +112,20 @@ function Form({
       sent: false,
       edited: false,
     });
+    if (how === "file") {
+      // Nothing reads the file yet: every upload becomes the same sample lines, as the reader would return them.
+      const kind = /\.(xlsx?|csv)$/i.test(file) ? "sheet" : /\.pdf$/i.test(file) ? "pdf" : "image";
+      setReading(true);
+      setTimeout(
+        () =>
+          onAdd({
+            ...order(UPLOAD_SAMPLE.map((l, i) => ({ ...l, id: `${nextId}-${i + 1}` }))),
+            attachment: { name: { en: file, el: file }, kind },
+          }),
+        900,
+      );
+      return;
+    }
     if (how === "write") {
       // The pause stands in for the reader's work; the back end will answer here.
       setReading(true);
@@ -197,6 +226,15 @@ function Form({
             <Icon name="plus" size={14} />
             {t("Pick products")}
           </button>
+          <button
+            type="button"
+            className="oi-btn is-small"
+            aria-pressed={how === "file"}
+            onClick={() => setHow("file")}
+          >
+            <Icon name="up" size={14} />
+            {t("Upload a file")}
+          </button>
         </div>
 
         {how === "write" && (
@@ -221,6 +259,35 @@ function Form({
               </span>
             )}
           </label>
+        )}
+
+        {how === "file" && (
+          <div>
+            <span className="oi-label">{t("The customer’s file")}</span>
+            <label className={tried && file === "" ? "oi-drop is-wrong" : "oi-drop"}>
+              <input
+                type="file"
+                className="oi-sr"
+                accept=".xlsx,.xls,.csv,.pdf,image/*"
+                onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")}
+              />
+              <Icon name={file ? "check" : "up"} size={16} />
+              <span>
+                <b className="oi-clip">{file || t("Choose a file")}</b>
+                <span className="oi-sub">{t("Excel, CSV, PDF or a photo of a written order")}</span>
+              </span>
+            </label>
+            <span className="oi-sub">
+              {t(
+                "Order Inbox reads it into lines and marks any it is unsure of. You check them before sending.",
+              )}
+            </span>
+            {tried && file === "" && (
+              <span className="oi-wrong" role="alert">
+                {t("Choose a file first")}
+              </span>
+            )}
+          </div>
         )}
 
         {how === "pick" && (
@@ -305,7 +372,7 @@ function Form({
           </button>
           <button type="submit" className="oi-btn is-ink" disabled={reading}>
             <Icon name="check" />
-            {reading ? t("Reading…") : how === "write" ? t("Read and add") : t("Add order")}
+            {reading ? t("Reading…") : how === "pick" ? t("Add order") : t("Read and add")}
           </button>
         </span>
       </footer>
