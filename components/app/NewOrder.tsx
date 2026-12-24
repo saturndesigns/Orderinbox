@@ -219,7 +219,7 @@ function Form({
             <span className="oi-label">{t("Who it is for, when, and what they want")}</span>
             <span className={tried && words.trim() === "" ? "oi-field is-area is-wrong" : "oi-field is-area"}>
               <textarea
-                rows={5}
+                rows={4}
                 value={words}
                 placeholder={t("Akti Hotel, Thursday 7am: 2 cs feta, 5 kg tomatoes, 3 olive oil")}
                 onChange={(e) => setWords(e.target.value)}

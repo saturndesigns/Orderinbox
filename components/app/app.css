@@ -3833,9 +3833,13 @@ html.oi-under-sky {
     line-height: 22px;
   }
   /* "Add order" is one height whichever of its three ways is showing, so the sheet does not jump when you switch.
-     The tallest way sets it; the box to write in takes up the room the shorter one leaves. */
+     The tallest way sets it. */
   .oi-dialog.is-new[open] {
-    height: min(640px, calc(100dvh - 28px));
+    height: min(512px, calc(100dvh - 28px));
+  }
+  /* Greek runs longer, so its tallest way is taller. */
+  :lang(el) .oi-dialog.is-new[open] {
+    height: min(588px, calc(100dvh - 28px));
   }
   .oi-dialog.is-new form {
     height: 100%;
@@ -3845,14 +3849,11 @@ html.oi-under-sky {
   .oi-dialog.is-new .oi-sheet-body {
     min-height: 0;
   }
-  .oi-dialog.is-new .oi-write {
-    flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
-  }
-  .oi-dialog.is-new .oi-write .oi-field.is-area {
-    flex: 1 0 auto;
-    align-items: stretch;
+  /* Day and time share a row here, which keeps the tallest way, and so the sheet, shorter. */
+  .oi-dialog.is-new .oi-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .oi-dialog.is-new .oi-write textarea {
     resize: none;
