@@ -60,6 +60,9 @@ export type App = {
    */
   teamDo: {
     canManage: boolean;
+    /** Whether the team has been read from the server yet; `reload` reads it again after a failed first read. */
+    state: "loading" | "ready" | "failed";
+    reload: () => void;
     invite: (email: string, role: Role) => Promise<string>;
     setRole: (member: Member, role: Role) => Promise<boolean>;
     remove: (member: Member) => Promise<boolean>;

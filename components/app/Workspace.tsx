@@ -82,6 +82,8 @@ export default function Workspace({
   // The sample's people when accounts are off; with accounts on, the real team, read from the server.
   const [team, setTeam] = useState<Member[]>(me ? [] : TEAM);
   const [canManage, setCanManage] = useState(false);
+  // Whether the real team has been read yet, so the Team screen never shows an empty list as if no one were there.
+  const [teamState, setTeamState] = useState<"loading" | "ready" | "failed">(me ? "loading" : "ready");
   const [newOpen, setNewOpen] = useState(false);
   // The dashboard's top bar is see-through over its painting; once the page has scrolled it turns solid.
   const [scrolled, setScrolled] = useState(false);
@@ -219,7 +221,7 @@ export default function Workspace({
   const loadTeam = async () => {
     try {
       const res = await fetch("/api/team", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) return setTeamState((now) => (now === "ready" ? now : "failed"));
       const got = await res.json();
       type Person = { id: string; name: string | null; email: string; role: Role; addresses: string[] };
       type Invited = { email: string; role: Role; until: string };
@@ -245,8 +247,10 @@ export default function Workspace({
           invitedUntil: i.until,
         })),
       ]);
+      setTeamState("ready");
     } catch {
-      // The list stays as it was shown.
+      // A list already shown stays as it was; a first read that failed says so.
+      setTeamState((now) => (now === "ready" ? now : "failed"));
     }
   };
   const post = async (path: string, method: "POST" | "PATCH" | "DELETE", body: Record<string, string>) => {
@@ -596,6 +600,11 @@ export default function Workspace({
     teamDo: keeps
       ? {
           canManage,
+          state: teamState,
+          reload: () => {
+            setTeamState((now) => (now === "ready" ? now : "loading"));
+            void loadTeam();
+          },
           invite: async (email, role) => {
             const { got } = await post("/api/team", "POST", { email, role, lang });
             await loadTeam();

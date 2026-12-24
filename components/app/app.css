@@ -3027,6 +3027,40 @@ a.oi-kpi:active {
 .oi-people li:last-child .oi-person {
   border-bottom: 0;
 }
+/* The team while it is being read: quiet placeholder rows the same height as a person's. */
+.oi-people.is-loading .oi-person {
+  border-bottom: 1px solid var(--line);
+}
+.oi-people.is-loading li:last-child {
+  border-bottom: 0;
+}
+.oi-people.is-loading .oi-initial,
+.oi-people.is-loading .oi-person-who b,
+.oi-people.is-loading .oi-person-who span {
+  background: var(--wash);
+  animation: oi-wait 1.2s ease-in-out infinite alternate;
+}
+.oi-people.is-loading .oi-person-who {
+  gap: 7px;
+}
+.oi-people.is-loading .oi-person-who b,
+.oi-people.is-loading .oi-person-who span {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  width: min(180px, 55%);
+}
+.oi-people.is-loading .oi-person-who span {
+  width: min(240px, 75%);
+}
+@keyframes oi-wait {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
 .oi-person > svg {
   color: var(--muted);
 }

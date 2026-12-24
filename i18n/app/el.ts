@@ -330,6 +330,10 @@ const el: Dict = {
   "No customers yet": "Κανένας πελάτης ακόμη",
   "Search customers": "Αναζήτηση πελατών",
   "Nothing matches": "Δεν βρέθηκε κάτι",
+  "Loading your team": "Φόρτωση ομάδας",
+  "Couldn’t load your team": "Η ομάδα δεν φορτώθηκε",
+  "Check your connection and try again.": "Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.",
+  "Try again": "Δοκίμασε ξανά",
   "Try other words or clear the search.": "Δοκίμασε άλλες λέξεις ή καθάρισε την αναζήτηση.",
   "{n} customers": "{n} πελάτες",
   "Your product list, and the words customers use for each product.":

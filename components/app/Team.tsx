@@ -38,6 +38,8 @@ export function Team() {
   const { lang, t, team, setTeam, say, query, setQuery, company, teamDo } = useApp();
   // With accounts on, only an owner or admin invites, changes roles and removes; everyone sees the list.
   const canManage = teamDo ? teamDo.canManage : true;
+  // The real team takes a moment to arrive: until it has, the list shows placeholders, never "nothing matches".
+  const state = teamDo ? teamDo.state : "ready";
   const [inviting, setInviting] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const nameOf = (m: Member) => m.name?.[lang] ?? m.email;
@@ -97,15 +99,35 @@ export function Team() {
         <div className="oi-queue-head">
           <div>
             <h2>{company}</h2>
-            <span className="oi-sub oi-num">
-              {fill(t(team.length === 1 ? "{n} person" : "{n} people"), { n: team.length })}
-            </span>
+            {state === "ready" && (
+              <span className="oi-sub oi-num">
+                {fill(t(team.length === 1 ? "{n} person" : "{n} people"), { n: team.length })}
+              </span>
+            )}
           </div>
           <div className="oi-queue-tools">
             <ListSearch label={t("Search by name or email")} />
           </div>
         </div>
-        {shown.length === 0 ? (
+        {state === "loading" ? (
+          <ul className="oi-people is-loading" aria-busy="true" aria-label={t("Loading your team")}>
+            {[0, 1].map((n) => (
+              <li key={n} className="oi-person" aria-hidden="true">
+                <i className="oi-initial is-32" />
+                <span className="oi-person-who">
+                  <b />
+                  <span />
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : state === "failed" ? (
+          <Empty title={t("Couldn’t load your team")} note={t("Check your connection and try again.")}>
+            <button type="button" className="oi-btn" onClick={() => teamDo?.reload()}>
+              {t("Try again")}
+            </button>
+          </Empty>
+        ) : shown.length === 0 ? (
           <Empty title={t("Nothing matches")} note={t("Try other words or clear the search.")}>
             <button type="button" className="oi-btn" onClick={() => setQuery("")}>
               {t("Clear")}
