@@ -255,19 +255,28 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     <Menu
       label={t("Notifications")}
       className="oi-iconbtn oi-bell"
-      heading={waiting.length ? t("Waiting on you") : undefined}
+      panel
+      heading={t("Waiting on you")}
+      count={waiting.length || undefined}
       empty={t("Nothing is waiting on you.")}
       actions={[
-        ...waiting.slice(0, 6).map((o) => ({
-          name: o.customer.name[lang],
-          note: `${statusOf(o) === "missing" ? t("Not found") : t("Needs review")} · ${o.received}`,
-          lead: <SourceTile source={o.source} />,
-          run: () => setOpenId(o.id),
-        })),
+        // Each row says who, why it needs a person and when it is due, with the time it came in at the end.
+        ...waiting.slice(0, 6).map((o) => {
+          const w = when(o.delivery, lang);
+          return {
+            name: o.customer.name[lang],
+            note: `${statusOf(o) === "missing" ? t("Not found") : t("Needs review")} · ${w.day} ${w.month} · ${w.time}`,
+            tone: statusOf(o) === "missing" ? "is-missing" : "is-review",
+            meta: o.received,
+            lead: <SourceTile source={o.source} large />,
+            run: () => setOpenId(o.id),
+          };
+        }),
         ...(waiting.length > 6
           ? [
               {
                 name: fill(t("See all {n} in the queue"), { n: waiting.length }),
+                foot: true,
                 run: () => go("queue", { filter: "review" }),
               },
             ]

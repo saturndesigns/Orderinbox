@@ -50,6 +50,12 @@ export type Action = {
   /** A second line under the name. */
   note?: string;
   lead?: React.ReactNode;
+  /** A status to mark with its dot before the second line: "is-review", "is-missing". */
+  tone?: string;
+  /** A short figure at the end of the row, such as when the order came in. */
+  meta?: string;
+  /** The closing row of a panel: where to see the rest. */
+  foot?: boolean;
   run: () => void;
 };
 
@@ -62,6 +68,8 @@ export function Menu({
   actions,
   empty,
   onClick,
+  panel = false,
+  count,
 }: {
   /** The button's name, read out; its `children` are what it shows. */
   label: string;
@@ -72,6 +80,10 @@ export function Menu({
   /** What to say when there is nothing to do. */
   empty?: string;
   onClick?: (e: React.MouseEvent) => void;
+  /** A roomier list with a title bar, for things that need a look (the bell). */
+  panel?: boolean;
+  /** How many there are, shown beside the panel's title. */
+  count?: number;
 }) {
   const { button, menu, open, setOpen, show, hide } = usePop();
   const move = (e: React.KeyboardEvent) => {
@@ -114,30 +126,52 @@ export function Menu({
         role="menu"
         aria-label={label}
         tabIndex={-1}
-        className="oi-pop"
+        className={panel ? "oi-pop is-panel" : "oi-pop"}
         onToggle={(e) => setOpen(e.newState === "open")}
         onKeyDown={move}
         onClick={(e) => e.stopPropagation()}
       >
-        {heading && <span className="oi-pop-head">{heading}</span>}
+        {heading && (
+          <span className="oi-pop-head">
+            {heading}
+            {count !== undefined && <b className="oi-num">{count}</b>}
+          </span>
+        )}
         {actions.map((a) => (
           <button
             key={a.name + (a.note ?? "")}
             type="button"
             role="menuitem"
+            className={a.foot ? "is-foot" : undefined}
             onClick={() => {
               hide();
               a.run();
             }}
           >
             {a.lead}
-            <span>
-              {a.name}
-              {a.note && <span className="oi-sub">{a.note}</span>}
+            <span className="oi-pop-text">
+              <span className="oi-clip">{a.name}</span>
+              {a.note && (
+                <span className="oi-sub">
+                  {a.tone && <i className={`oi-dot ${a.tone}`} aria-hidden="true" />}
+                  {a.note}
+                </span>
+              )}
             </span>
+            {a.meta && <span className="oi-pop-meta oi-num">{a.meta}</span>}
+            {a.foot && <Icon name="right" size={13} stroke={2.2} />}
           </button>
         ))}
-        {actions.length === 0 && empty && <span className="oi-pop-empty">{empty}</span>}
+        {actions.length === 0 && empty && (
+          <span className="oi-pop-empty">
+            {panel && (
+              <i aria-hidden="true">
+                <Icon name="check" size={16} stroke={2.2} />
+              </i>
+            )}
+            {empty}
+          </span>
+        )}
       </div>
     </>
   );
