@@ -4,7 +4,18 @@
 import { useEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
 import { UNITS, product, type Customer, type Line, type Order } from "@/lib/app/data";
-import { duration, fill, lineName, messageParts, openLines, qtyText, statusOf, when } from "@/lib/app/logic";
+import {
+  duration,
+  fill,
+  fileLines,
+  lineName,
+  messageLines,
+  messageParts,
+  openLines,
+  qtyText,
+  statusOf,
+  when,
+} from "@/lib/app/logic";
 import Icon from "@/components/app/Icon";
 import Picker from "@/components/app/Picker";
 import { SourceTile, StatusBadge, sourceOf } from "@/components/app/parts";
@@ -91,6 +102,87 @@ export default function OrderDrawer({
         />
       )}
     </dialog>
+  );
+}
+
+/**
+ * What the customer sent, at the top of the order. A message is shown as written, with the parts that need a
+ * person marked; a long one is cut short until it is asked for. A file is not drawn out: it is named, with how
+ * many lines it gave. When an order has both, each says what it gave.
+ */
+function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
+  const [whole, setWhole] = useState(false);
+  const [asked, setAsked] = useState(false);
+  const parts = messageParts(o, lang);
+  const said = messageLines(o);
+  const filed = fileLines(o);
+  const waiting = (lines: Line[]) => lines.filter((l) => l.state !== "sure").length;
+  const long = o.layout === "list" && said.length > 6;
+  /** "6 lines from the message · 1 needs you" */
+  const gave = (lines: Line[], one: string, many: string) => {
+    const open = waiting(lines);
+    const count = fill(lines.length === 1 ? one : many, { n: lines.length });
+    return open ? `${count} · ${fill(t(open === 1 ? "{n} needs you" : "{n} need you"), { n: open })}` : count;
+  };
+  return (
+    <>
+      {parts.length > 0 && (
+        <p id="oi-said-text" className={long && !whole ? "oi-bubble is-cut" : "oi-bubble"}>
+          {parts.map((part, i) => (part.flag ? <mark key={i}>{part.text}</mark> : part.text))}
+        </p>
+      )}
+      {long && (
+        <div className="oi-said-more">
+          <span className="oi-sub oi-num">
+            {waiting(said) > 0 &&
+              fill(
+                t(
+                  waiting(said) === 1
+                    ? "{n} part needs a look, marked in the text"
+                    : "{n} parts need a look, marked in the text",
+                ),
+                { n: waiting(said) },
+              )}
+          </span>
+          <button
+            type="button"
+            className="oi-btn is-small"
+            aria-expanded={whole}
+            aria-controls="oi-said-text"
+            onClick={() => setWhole(!whole)}
+          >
+            {whole ? t("Show less") : t("Show it all")}
+          </button>
+        </div>
+      )}
+      {o.attachment && (
+        <>
+          {said.length > 0 && (
+            <span className="oi-sub oi-num">
+              {gave(said, t("{n} line from the message"), t("{n} lines from the message"))}
+            </span>
+          )}
+          <div className="oi-file">
+            <span aria-hidden="true">
+              <Icon name={o.attachment.kind === "image" ? "image" : "sheet"} size={16} />
+            </span>
+            <span>
+              <b className="oi-clip">{o.attachment.name[lang]}</b>
+              <span className="oi-sub oi-num">
+                {gave(filed, t("{n} line from the file"), t("{n} lines from the file"))}
+              </span>
+            </span>
+            <button type="button" className="oi-btn is-small" onClick={() => setAsked(true)}>
+              {t("Open")}
+            </button>
+          </div>
+          {/* Nothing reads or keeps a real file yet, so there is none to open. */}
+          <span className="oi-sub" aria-live="polite">
+            {asked && t("This is sample data, so there is no file to open.")}
+          </span>
+        </>
+      )}
+    </>
   );
 }
 
@@ -182,45 +274,7 @@ function Body({
             </span>
             <StatusBadge status={status} t={t} wording="long" />
           </div>
-          {o.attachment ? (
-            <>
-              {o.greet[lang] && <p className="oi-bubble">{o.greet[lang]}</p>}
-              {/* The sheet as the customer filled it in: the first rows, and every row that needs a person. */}
-              <table className="oi-xls" hidden={o.attachment.kind !== "sheet"}>
-                <caption className="oi-sr">{o.attachment.name[lang]}</caption>
-                <thead>
-                  <tr>
-                    <td />
-                    <th scope="col">A · {t("Item")}</th>
-                    <th scope="col">B · {t("Qty")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {o.lines
-                    .map((line, i) => ({ line, i }))
-                    .filter(({ line, i }) => i < 4 || line.state !== "sure")
-                    .map(({ line, i }) => (
-                      <tr key={line.id} className={line.state === "sure" ? undefined : "is-flag"}>
-                        <th scope="row" className="oi-num">
-                          {i + 2}
-                        </th>
-                        <td>{line.said[lang]}</td>
-                        <td className="oi-num">
-                          {qtyText(line.qty, lang)} {UNITS[line.unit].short[lang]}
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-              <span className="oi-sub">{fill(t("{n} rows read from the file"), { n })}</span>
-            </>
-          ) : (
-            <p className="oi-bubble">
-              {messageParts(o, lang).map((part, i) =>
-                part.flag ? <mark key={i}>{part.text}</mark> : part.text,
-              )}
-            </p>
-          )}
+          <Said key={o.id} o={o} lang={lang} t={t} />
         </section>
 
         <h3>{t("Order lines")}</h3>
@@ -351,21 +405,6 @@ function Body({
           )}
         </dl>
 
-        {o.attachment && (
-          <div className="oi-card oi-file">
-            <span aria-hidden="true">
-              <Icon name={o.attachment.kind === "image" ? "image" : "sheet"} size={14} />
-            </span>
-            <span>
-              <b className="oi-clip">{o.attachment.name[lang]}</b>
-              <span className="oi-sub">
-                {o.source === "email"
-                  ? fill(t("{n} rows · attached to the email"), { n })
-                  : fill(t("{n} lines · uploaded by hand"), { n })}
-              </span>
-            </span>
-          </div>
-        )}
         {(o.source === "voice" || o.source === "photo") && (
           <div className="oi-card oi-file">
             <span aria-hidden="true">

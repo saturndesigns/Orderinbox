@@ -86,13 +86,24 @@ export const fill = (text: string, values: Record<string, string | number>) =>
 export const lineName = (line: Line, lang: Lang) =>
   product(line.productId)?.name[lang] ?? (wordsOnly(line.said[lang]) || line.said[lang]);
 
-/** A customer's message, in pieces: plain text, and each line's words with whether they still need a person. */
+/** The lines read from the file that came with an order. None when it came as words alone. */
+export const fileLines = (o: Order) => (o.attachment ? o.lines.filter((l) => l.from !== "message") : []);
+/** The lines the customer wrote in the message itself. */
+export const messageLines = (o: Order) =>
+  o.attachment ? o.lines.filter((l) => l.from === "message") : o.lines;
+
+/**
+ * A customer's message, in pieces: plain text, and each line's words with whether they still need a person.
+ * Lines that came from an attached file are not part of the message.
+ */
 export function messageParts(o: Order, lang: Lang): { text: string; flag: boolean }[] {
   const and = lang === "el" ? " και " : " and ";
+  const said = messageLines(o);
   const parts: { text: string; flag: boolean }[] = [];
   if (o.greet[lang]) parts.push({ text: o.greet[lang], flag: false });
-  o.lines.forEach((l, i) => {
-    if (i > 0) parts.push({ text: i === o.lines.length - 1 ? and : ", ", flag: false });
+  said.forEach((l, i) => {
+    if (i > 0)
+      parts.push({ text: o.layout === "list" ? "\n" : i === said.length - 1 ? and : ", ", flag: false });
     parts.push({ text: l.said[lang], flag: l.state !== "sure" });
   });
   if (o.bye[lang]) parts.push({ text: o.bye[lang], flag: false });

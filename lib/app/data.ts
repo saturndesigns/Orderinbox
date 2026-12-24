@@ -268,6 +268,8 @@ export type Line = {
   state: LineState;
   /** The products offered in the match picker, best first, with how often this customer ordered each. */
   options: { productId: string; times: number }[];
+  /** On an order with a file attached: set on a line that came from the words of the message. The rest came from the file. */
+  from?: "message";
 };
 
 export type Order = {
@@ -279,8 +281,10 @@ export type Order = {
   received: string;
   /** Local date and time of delivery, "2026-12-23T07:00". */
   delivery: string;
-  /** A spreadsheet that came attached to an email: the lines were read from its rows, not from the message. */
+  /** A file that came with the order: its rows are read into lines. The message can ask for more lines of its own. */
   attachment?: { name: L; kind: "sheet" | "pdf" | "image" };
+  /** How the customer wrote the lines: one under the other. Left out when they run on as a sentence. */
+  layout?: "list";
   /** The message around the lines: how it opens and closes. */
   greet: L;
   bye: L;
@@ -607,12 +611,13 @@ const row = (id: string, qty: number, productId: string): Line => ({
 });
 const sheetOrder = generated.find((o) => o.id === "ORD-2247")!;
 sheetOrder.attachment = { name: { en: "order-week-52.xlsx", el: "παραγγελία-εβδ-52.xlsx" }, kind: "sheet" };
+// The email asks for a few more things in its own words, so the order has lines from both.
 sheetOrder.greet = {
-  en: "Good morning, this week’s order is in the attached file.",
-  el: "Καλημέρα, σας στέλνω συνημμένη την παραγγελία της εβδομάδας.",
+  en: "Good morning, this week’s order is in the attached file. Please also add ",
+  el: "Καλημέρα, σας στέλνω συνημμένη την παραγγελία της εβδομάδας. Προσθέστε, παρακαλώ, και ",
 };
-sheetOrder.bye = { en: "", el: "" };
-sheetOrder.lines = [
+sheetOrder.bye = { en: ".", el: "." };
+const SHEET_LINES: Line[] = [
   row("a", 8, "FET-0042"),
   row("b", 40, "TOM-0011"),
   unsure(row("c", 6, "OIL-0105"), [
@@ -632,6 +637,49 @@ sheetOrder.lines = [
   row("m", 10, "EGG-0012"),
   row("n", 3, "FLO-0070"),
 ];
+const written = (line: Line): Line => ({ ...line, from: "message" });
+sheetOrder.lines = [
+  written(sure("p", 4, "SUN-0110")),
+  written(sure("q", 2, "ORG-0090")),
+  written(
+    unsure(sure("r", 12, "MLK-0015"), [
+      ["MLK-0015", 5],
+      ["MLK-0016", 4],
+      ["MLK-0018", 0],
+    ]),
+  ),
+  ...SHEET_LINES,
+];
+
+// One Viber order is a long list, each thing on its own line: more than fits on the screen at once.
+const listOrder = generated.find((o) => o.id === "ORD-2235")!;
+listOrder.layout = "list";
+listOrder.greet = { en: "Good morning, for tomorrow please:\n", el: "Καλημέρα, για αύριο παρακαλώ:\n" };
+listOrder.bye = { en: "\nThank you, Yannis", el: "\nΕυχαριστώ, Γιάννης" };
+listOrder.lines = [
+  listOrder.lines[0],
+  sure("b", 9, "TOM-0011"),
+  sure("c", 3, "FET-0042"),
+  unsure(sure("d", 20, "POT-0003"), [
+    ["POT-0003", 11],
+    ["POT-0005", 3],
+    ["POT-0008", 0],
+  ]),
+  sure("e", 6, "CUC-0009"),
+  sure("f", 5, "LEM-0007"),
+  sure("g", 10, "ONI-0004"),
+  unsure(sure("h", 2, "OIL-0105"), [
+    ["OIL-0105", 6],
+    ["OIL-0101", 0],
+    ["OIL-0115", 0],
+  ]),
+  sure("i", 6, "HAL-0031"),
+  sure("j", 3, "OLV-0052"),
+  sure("k", 4, "PIT-0060"),
+  sure("l", 5, "EGG-0012"),
+  sure("m", 2, "TZA-0025"),
+  sure("n", 1, "ORG-0090"),
+];
 
 /** A small repeatable source of numbers between 0 and 1, so the sample is the same on every load. */
 const dice = (seed: number) => () => {
@@ -647,7 +695,7 @@ const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.
 const OPENS = 6 * 60 + 30;
 
 /** The lines a file uploaded in "Add order" is read into. Every upload gets these: nothing reads the real file yet. */
-export const UPLOAD_SAMPLE: Line[] = sheetOrder.lines;
+export const UPLOAD_SAMPLE: Line[] = SHEET_LINES;
 
 const KOSTAS: L = { en: "Kostas", el: "Κώστας" };
 /** Fills in what the ERP hands back for a sent order. The numbers are samples; the real ones come from SoftOne. */

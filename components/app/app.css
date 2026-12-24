@@ -1762,43 +1762,41 @@ a.oi-kpi:active {
   padding: 10px 12px;
   line-height: 20px;
 }
-.oi-xls {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12.5px;
-  line-height: 18px;
-  border-radius: 10px;
+/* A message keeps the customer's own line breaks. A long one is cut after a few lines, fading out, until asked for. */
+.oi-bubble {
+  white-space: pre-line;
+}
+.oi-bubble.is-cut {
+  max-height: 140px;
   overflow: hidden;
-  box-shadow: var(--ring-in);
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
 }
-.oi-xls th,
-.oi-xls td {
-  padding: 5px 9px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
+.oi-said-more {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
 }
-.oi-xls tbody tr:last-child > * {
-  border-bottom: 0;
+.oi-said-more .oi-btn {
+  flex: none;
 }
-.oi-xls thead th,
-.oi-xls thead td,
-.oi-xls tbody th {
-  background: var(--fill);
-  color: var(--muted);
-  font-weight: 500;
-  font-size: 11.5px;
+.oi-said > .oi-sub:empty {
+  display: none;
 }
-.oi-xls tbody th {
-  width: 30px;
-  text-align: center;
+/* The file that came with an order, inside the card of what the customer sent. */
+.oi-said .oi-file {
+  padding: 10px;
 }
-.oi-xls td:last-child,
-.oi-xls thead th:last-child {
-  text-align: right;
-  white-space: nowrap;
+.oi-said .oi-file > span:first-child {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ready-bg);
+  color: var(--ready-fg);
 }
-.oi-xls .is-flag td {
-  background: var(--review-bg);
+.oi-said .oi-file .oi-btn {
+  flex: none;
 }
 .oi mark {
   background: var(--review-bg);
