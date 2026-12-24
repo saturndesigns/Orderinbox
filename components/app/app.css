@@ -3146,6 +3146,10 @@ a.oi-kpi:active {
  * the four figures overlapping its lower edge. It runs the full width of the page area; what sits on it keeps
  * to the page's own column. The top bar is see-through over the painting and turns solid once the page scrolls.
  */
+/* The colour behind a phone's clock while the painting is at the top of the screen. */
+html.oi-under-sky {
+  background-color: #32302d;
+}
 .oi-hero {
   --gut: max(20px, calc((100cqw - 1600px) / 2));
   position: relative;

@@ -2,7 +2,7 @@
 
 // The first screen: today's figures, the next trucks, and the start of the order list.
 // A new workspace has none of that yet, so it opens on the three first steps.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { LINK_CODE, STATS, USER } from "@/lib/app/data";
 import {
@@ -282,8 +282,28 @@ export default function Overview() {
 
 /** The dashboard's painted header: the sky and Hermes behind the greeting. Decoration only, so the statue has no name. */
 function Hero({ flat = false, children }: { flat?: boolean; children: React.ReactNode }) {
+  const hero = useRef<HTMLDivElement>(null);
+  // A phone colours the strip behind its clock from the page. While the painting is at the top of the screen that
+  // strip takes the painting's top edge, so the two read as one; scrolled past, it goes back to the page's colour.
+  useEffect(() => {
+    const el = hero.current;
+    if (!el) return;
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const light = theme?.getAttribute("content") ?? "#f5f1ea";
+    const set = (dark: boolean) => {
+      theme?.setAttribute("content", dark ? "#32302d" : light);
+      document.documentElement.classList.toggle("oi-under-sky", dark);
+    };
+    const seen = new IntersectionObserver(([entry]) => set(entry.isIntersecting));
+    seen.observe(el);
+    return () => {
+      seen.disconnect();
+      set(false);
+    };
+  }, []);
+
   return (
-    <div className={flat ? "oi-hero is-flat" : "oi-hero"}>
+    <div ref={hero} className={flat ? "oi-hero is-flat" : "oi-hero"}>
       {children}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
