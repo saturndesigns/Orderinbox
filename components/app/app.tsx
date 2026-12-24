@@ -4,6 +4,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
 import type { Alias, Customer, Member, Order, Sample, Size, L } from "@/lib/app/data";
+import type { HeldEmail } from "@/lib/inbound/email";
 import { fill } from "@/lib/app/logic";
 import Icon, { type IconName } from "@/components/app/Icon";
 
@@ -39,6 +40,17 @@ export type App = {
   user: { name: L; initial: L };
   company: string;
   intake: string;
+  /**
+   * With accounts on: who may send orders by email (the team, and the senders they allowed), and the emails
+   * from anyone else, held until a person allows the sender or sets the email aside. `real` is false in the
+   * open sample, where none of this applies.
+   */
+  real: boolean;
+  senders: { team: string[]; senders: string[] };
+  held: HeldEmail[];
+  allowSender: (email: string) => Promise<boolean>;
+  removeSender: (email: string) => Promise<boolean>;
+  setAside: (emailId: string) => Promise<boolean>;
   /** The supplier the sample describes: its size, and what today's figures are set against. */
   sample: Sample;
   setSize: (size: Size) => void;

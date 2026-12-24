@@ -135,6 +135,29 @@ const el: Dict = {
   "Someone else changed this order. You now see their version.":
     "Κάποιος άλλος άλλαξε αυτή την παραγγελία. Τώρα βλέπεις τη δική του εκδοχή.",
   "The order couldn’t be saved. Try again.": "Η παραγγελία δεν αποθηκεύτηκε. Δοκίμασε ξανά.",
+  "Order emails sent here by your team, or by a sender you allow, become orders.":
+    "Τα email παραγγελιών που στέλνει εδώ η ομάδα σου, ή αποστολέας που έχεις επιτρέψει, γίνονται παραγγελίες.",
+  "Who can send orders": "Ποιος μπορεί να στέλνει παραγγελίες",
+  "Only emails from these addresses become orders. An email from anyone else is held until you decide.":
+    "Μόνο τα email από αυτές τις διευθύνσεις γίνονται παραγγελίες. Email από οποιονδήποτε άλλον κρατείται μέχρι να αποφασίσεις.",
+  "Sender removed": "Ο αποστολέας αφαιρέθηκε",
+  "Sender allowed": "Ο αποστολέας επιτράπηκε",
+  "name@company.gr": "onoma@etaireia.gr",
+  "Email address to allow": "Διεύθυνση email που θα επιτραπεί",
+  Allow: "Να επιτρέπεται",
+  "1 email held": "1 email σε αναμονή",
+  "{n} emails held": "{n} email σε αναμονή",
+  "No subject": "Χωρίς θέμα",
+  "Allow sender": "Να επιτρέπεται ο αποστολέας",
+  "Set aside": "Παράβλεψη",
+  "Email set aside": "Το email παραβλέφθηκε",
+  "That didn’t go through. Try again.": "Δεν ολοκληρώθηκε. Δοκίμασε ξανά.",
+  "Attached Excel and CSV files are read. PDFs and photos stay with the order.":
+    "Τα συνημμένα αρχεία Excel και CSV διαβάζονται. Τα PDF και οι φωτογραφίες μένουν μαζί με την παραγγελία.",
+  "An email is held: its sender isn’t on your list. See the Email page.":
+    "Ένα email είναι σε αναμονή: ο αποστολέας δεν είναι στη λίστα σου. Δες τη σελίδα Email.",
+  "{n} emails are held: their senders aren’t on your list. See the Email page.":
+    "{n} email είναι σε αναμονή: οι αποστολείς δεν είναι στη λίστα σου. Δες τη σελίδα Email.",
   "No order lines found in this file": "Δεν βρέθηκαν γραμμές παραγγελίας στο αρχείο",
   "This is sample data, so there is no file to open.": "Είναι δείγμα, οπότε δεν υπάρχει αρχείο για άνοιγμα.",
   "{n} lines need you": "{n} γραμμές σε χρειάζονται",

@@ -2,46 +2,9 @@
 // one, and saves an order whenever a person changes it. The database checks who may do what (only people of the
 // company, and not those who can only look) and refuses a save made on top of an old copy of the order.
 import { FILE_LINK, type Claimed, type KeptOrder } from "@/lib/app/keep";
-import { createSupabaseServer, getMe } from "@/lib/supabase/server";
+import { answer, mine, sent } from "@/lib/supabase/api";
 
 export const dynamic = "force-dynamic";
-
-const answer = (body: unknown, status = 200) =>
-  Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-
-/** The signed-in person's company and a database connection that acts as them, or the reason there is none. */
-async function mine() {
-  const supabase = await createSupabaseServer();
-  // Accounts are off: this is the open sample, where nothing is kept.
-  if (!supabase) return { off: true as const };
-  const me = await getMe();
-  if (!me?.supplierId) return { out: true as const };
-  return { supabase, supplier: me.supplierId };
-}
-
-/** A change may only come from the app's own pages: sent as JSON, and from this site. */
-async function sent(request: Request): Promise<Record<string, unknown> | null> {
-  if (!/^application\/json\b/i.test(request.headers.get("content-type") ?? "")) return null;
-  const origin = request.headers.get("origin");
-  if (origin) {
-    const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-    try {
-      if (new URL(origin).host !== host) return null;
-    } catch {
-      return null;
-    }
-  }
-  try {
-    const text = await request.text();
-    if (text.length > 260_000) return null;
-    const body: unknown = JSON.parse(text);
-    return body && typeof body === "object" && !Array.isArray(body)
-      ? (body as Record<string, unknown>)
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 const NUMBER = /^ORD-\d{4,9}$/;
 

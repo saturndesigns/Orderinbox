@@ -2,10 +2,9 @@
 // Resend receives and keeps them; this asks Resend for them. With no key set, it answers that reading is off.
 import { Resend } from "resend";
 import { INTAKE_EMAIL } from "@/lib/app/data";
-import type { InboundAnswer, InboundEmail, InboundFile } from "@/lib/inbound/email";
+import type { HeldEmail, InboundAnswer, InboundEmail, InboundFile } from "@/lib/inbound/email";
 import { MAX_FILE, readSheet, sheetKind } from "@/lib/inbound/sheet";
-import { supabaseConfig } from "@/lib/supabase/config";
-import { getMe } from "@/lib/supabase/server";
+import { addressOf, mine, sendersOf } from "@/lib/supabase/api";
 
 export const dynamic = "force-dynamic";
 
@@ -61,13 +60,25 @@ export async function GET() {
   const key = process.env.RESEND_API_KEY;
   if (!key) return answer({ on: false, emails: [] });
   // With accounts on, a person sees only the mail sent to their own company's address, and has to be signed in.
+  // Only mail from the company's own people, or from a sender they have allowed, is read into orders. Mail
+  // from anyone else is held: named for a person to decide on, but not opened.
   let address = INTAKE_EMAIL;
-  if (supabaseConfig()) {
-    const me = await getMe();
-    if (!me?.address) return Response.json({ on: false, emails: [] }, { status: 401 });
-    address = me.address;
+  let allowed: Set<string> | null = null;
+  let ignored = new Set<string>();
+  const who = await mine();
+  if ("out" in who) return Response.json({ on: false, emails: [] }, { status: 401 });
+  if (!("off" in who)) {
+    if (!who.address) return Response.json({ on: false, emails: [] }, { status: 401 });
+    address = who.address;
+    const list = await sendersOf(who.supabase, who.supplier);
+    // The lists could not be read: nothing is let through on a guess. Asked again next time.
+    if (!list) return answer({ on: true, emails: [], held: [] });
+    allowed = new Set([...list.team, ...list.senders]);
+    ignored = new Set(list.ignored);
   }
-  const recent = last.get(address);
+  // The answer is shared for a few seconds between people looking at once, as long as the lists are the same.
+  const cacheKey = `${address}|${allowed ? [...allowed].sort().join(",") : "*"}|${[...ignored].sort().join(",")}`;
+  const recent = last.get(cacheKey);
   if (recent && Date.now() - recent.at < 10_000) return answer(recent.answer);
 
   const resend = new Resend(key);
@@ -75,14 +86,24 @@ export async function GET() {
   if (list.error || !list.data) return answer(recent?.answer ?? { on: true, emails: [] });
 
   // Only mail sent to this supplier's address. Anything else in the account is none of the app's business.
-  const mine = list.data.data
-    .filter((e) =>
-      [...(e.to ?? []), ...(e.received_for ?? [])].some((a) => a.toLowerCase().includes(address)),
-    )
-    .slice(0, MOST);
+  const sentHere = list.data.data.filter((e) =>
+    [...(e.to ?? []), ...(e.received_for ?? [])].some((a) => a.toLowerCase().includes(address)),
+  );
+  const mineNow = sentHere.filter((e) => !allowed || allowed.has(addressOf(e.from))).slice(0, MOST);
+  const held: HeldEmail[] = allowed
+    ? sentHere
+        .filter((e) => !allowed.has(addressOf(e.from)) && !ignored.has(e.id))
+        .slice(0, 20)
+        .map((e) => ({
+          id: e.id,
+          from: e.from.slice(0, 200),
+          subject: (e.subject ?? "").slice(0, 200),
+          at: e.created_at,
+        }))
+    : [];
 
   const emails: InboundEmail[] = [];
-  for (const e of mine) {
+  for (const e of mineNow) {
     let email = kept.get(e.id);
     if (!email) {
       const full = await resend.emails.receiving.get(e.id);
@@ -118,7 +139,9 @@ export async function GET() {
     }
     emails.push(email);
   }
-  const now = { on: true, emails };
-  last.set(address, { at: Date.now(), answer: now });
+  const now = { on: true, emails, ...(allowed ? { held } : {}) };
+  // Old entries are dropped so the store does not grow with every change to the lists.
+  if (last.size > 200) last.clear();
+  last.set(cacheKey, { at: Date.now(), answer: now });
   return answer(now);
 }

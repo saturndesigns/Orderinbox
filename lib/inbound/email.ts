@@ -25,8 +25,13 @@ export type InboundFile = {
   problem?: SheetProblem;
 };
 
+/** An email from an address the supplier has not allowed: named, but not opened or read, until a person decides. */
+export type HeldEmail = { id: string; from: string; subject: string; at: string };
+
 export type InboundAnswer = {
   /** False until the server has been given a key to read the mailbox with. */
   on: boolean;
   emails: InboundEmail[];
+  /** With accounts on: emails waiting for a person to allow their sender or set them aside. */
+  held?: HeldEmail[];
 };

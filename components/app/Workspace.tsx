@@ -25,7 +25,7 @@ import {
   type Order,
 } from "@/lib/app/data";
 import { fill, needsYou, orderFromEmail, statusOf, when, wordsOnly } from "@/lib/app/logic";
-import type { InboundAnswer } from "@/lib/inbound/email";
+import type { HeldEmail, InboundAnswer } from "@/lib/inbound/email";
 import { canon, renumber, type Claimed, type KeptOrder } from "@/lib/app/keep";
 import { AppContext, PageHead, SendReady, VIEWS, ViewLink, type App, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
@@ -200,6 +200,37 @@ export default function Workspace({
       ];
     });
   };
+  // Who may send orders by email, and the emails from anyone else, held for a person to decide on.
+  const [held, setHeld] = useState<HeldEmail[]>([]);
+  const [senders, setSenders] = useState<{ team: string[]; senders: string[] }>({ team: [], senders: [] });
+  const heldTold = useRef(new Set<string>());
+  const lookNow = useRef<() => void>(() => {});
+  const loadSenders = async () => {
+    try {
+      const res = await fetch("/api/senders", { cache: "no-store" });
+      if (!res.ok) return;
+      const got = await res.json();
+      setSenders({ team: got.team ?? [], senders: got.senders ?? [] });
+    } catch {
+      // The list stays as it was shown.
+    }
+  };
+  /** Changes who may send orders, then looks at the mailbox again: an email just allowed becomes an order. */
+  const changeSenders = async (method: "POST" | "DELETE", body: Record<string, string>) => {
+    try {
+      const res = await fetch("/api/senders", {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) return false;
+    } catch {
+      return false;
+    }
+    await loadSenders();
+    lookNow.current();
+    return true;
+  };
   /** Takes the next order number from the database. Null when that failed or this person may not add orders. */
   const claim = async (emailId: string | null): Promise<Claimed | null> => {
     try {
@@ -304,6 +335,21 @@ export default function Workspace({
         return;
       }
       if (stopped || !got.on) return;
+      if (keeps) {
+        // Emails from senders not on the list: shown on the Email page, and said once when they turn up.
+        const waiting = got.held ?? [];
+        setHeld(waiting);
+        const newly = waiting.filter((h) => !heldTold.current.has(h.id));
+        newly.forEach((h) => heldTold.current.add(h.id));
+        if (newly.length > 0)
+          sayNow.current(
+            newly.length === 1
+              ? t("An email is held: its sender isn’t on your list. See the Email page.")
+              : fill(t("{n} emails are held: their senders aren’t on your list. See the Email page."), {
+                  n: newly.length,
+                }),
+          );
+      }
       // Oldest first, so the numbers they get follow the order they came in.
       const emails = [...got.emails].sort((a, b) => a.at.localeCompare(b.at));
       // Said once each, and not for the ones already there when the app opened.
@@ -351,11 +397,14 @@ export default function Workspace({
         ]);
     };
     look();
+    lookNow.current = () => void look();
+    if (keeps) void loadSenders();
     const every = setInterval(look, 30_000);
     const back = () => document.visibilityState === "visible" && look();
     document.addEventListener("visibilitychange", back);
     return () => {
       stopped = true;
+      lookNow.current = () => {};
       clearInterval(every);
       document.removeEventListener("visibilitychange", back);
     };
@@ -479,6 +528,16 @@ export default function Workspace({
     user,
     company: me?.supplier ?? COMPANY,
     intake: me?.address ?? INTAKE_EMAIL,
+    real: keeps,
+    senders,
+    held,
+    allowSender: (email) => changeSenders("POST", { email }),
+    removeSender: (email) => changeSenders("DELETE", { email }),
+    setAside: async (emailId) => {
+      const ok = await changeSenders("POST", { ignore: emailId });
+      if (ok) setHeld((now) => now.filter((h) => h.id !== emailId));
+      return ok;
+    },
     history,
     aliases,
     count,

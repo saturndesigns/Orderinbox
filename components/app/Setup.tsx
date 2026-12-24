@@ -189,8 +189,34 @@ function Qr({ rows, label }: { rows: string[]; label: string }) {
 }
 
 export function Email() {
-  const { lang, t, say, intake } = useApp();
+  const { lang, t, say, intake, real, senders, held, allowSender, removeSender, setAside, dayText } =
+    useApp();
   const [copied, setCopied] = useState(false);
+  const [adding, setAdding] = useState("");
+  const [busy, setBusy] = useState("");
+  /** Runs one change to the list, with its button waiting meanwhile, and says so when it did not go through. */
+  const change = async (key: string, run: () => Promise<boolean>, done: string) => {
+    setBusy(key);
+    const ok = await run();
+    setBusy("");
+    say(ok ? done : t("That didn’t go through. Try again."));
+    return ok;
+  };
+  // When a held email really arrived, on this device's clock: these are real emails, not the sample's day.
+  const arrived = (iso: string) =>
+    new Date(iso).toLocaleString(lang === "el" ? "el-GR" : "en-GB", {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+  const addressOf = (from: string) => (/<([^<>]+)>/.exec(from)?.[1] ?? from).trim().toLowerCase();
+  const nameOf = (from: string) =>
+    from
+      .replace(/<[^>]*>/g, "")
+      .replace(/["']/g, "")
+      .trim();
   const copy = async () => {
     if (await copyText(intake)) {
       // The button itself answers, where the person is looking; the message is for screen readers too.
@@ -215,14 +241,18 @@ export function Email() {
             </i>
             <div>
               <h2 id="oi-mail-1">{t("Copy your Order Inbox address")}</h2>
-              <p>{t("Every order email that reaches this address becomes an order here.")}</p>
+              <p>
+                {real
+                  ? t("Order emails sent here by your team, or by a sender you allow, become orders.")
+                  : t("Every order email that reaches this address becomes an order here.")}
+              </p>
               <div className="oi-address">
                 <span className="oi-mono">{intake}</span>
                 <button type="button" className="oi-btn is-small" onClick={copy}>
                   {copied ? t("Copied") : t("Copy")}
                 </button>
               </div>
-              <span className="oi-sub">{t("Sample address. It reaches no one yet.")}</span>
+              {!real && <span className="oi-sub">{t("Sample address. It reaches no one yet.")}</span>}
             </div>
           </section>
           <section className="oi-card oi-link-step" aria-labelledby="oi-mail-2">
@@ -234,10 +264,119 @@ export function Email() {
               <p>{t("Forward an order email here, or set your mailbox to forward them all.")}</p>
             </div>
           </section>
+          {real && (
+            <section className="oi-card oi-link-step" aria-labelledby="oi-mail-3">
+              <i className="oi-num" aria-hidden="true">
+                3
+              </i>
+              <div>
+                <h2 id="oi-mail-3">{t("Who can send orders")}</h2>
+                <p>
+                  {t(
+                    "Only emails from these addresses become orders. An email from anyone else is held until you decide.",
+                  )}
+                </p>
+                <ul className="oi-senders">
+                  {senders.team.map((email) => (
+                    <li key={email}>
+                      <span className="oi-mono">{email}</span>
+                      <span className="oi-sub">{t("Team")}</span>
+                    </li>
+                  ))}
+                  {senders.senders.map((email) => (
+                    <li key={email}>
+                      <span className="oi-mono">{email}</span>
+                      <button
+                        type="button"
+                        className="oi-btn is-small"
+                        disabled={busy === email}
+                        onClick={() => change(email, () => removeSender(email), t("Sender removed"))}
+                      >
+                        {t("Remove")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <form
+                  className="oi-sender-add"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const email = adding.trim().toLowerCase();
+                    if (!email) return;
+                    if (await change("add", () => allowSender(email), t("Sender allowed"))) setAdding("");
+                  }}
+                >
+                  <label className="oi-field">
+                    <input
+                      type="email"
+                      required
+                      value={adding}
+                      placeholder={t("name@company.gr")}
+                      aria-label={t("Email address to allow")}
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      onChange={(e) => setAdding(e.target.value)}
+                    />
+                  </label>
+                  <button type="submit" className="oi-btn is-small" disabled={busy === "add"}>
+                    {t("Allow")}
+                  </button>
+                </form>
+              </div>
+            </section>
+          )}
+          {real && held.length > 0 && (
+            <section className="oi-card oi-panel" aria-labelledby="oi-mail-held">
+              <div className="oi-panel-head">
+                <h2 id="oi-mail-held">
+                  {held.length === 1 ? t("1 email held") : fill(t("{n} emails held"), { n: held.length })}
+                </h2>
+              </div>
+              <ul className="oi-held">
+                {held.map((h) => (
+                  <li key={h.id}>
+                    <span>
+                      <b className="oi-clip">{nameOf(h.from) || addressOf(h.from)}</b>
+                      <span className="oi-sub oi-clip">{addressOf(h.from)}</span>
+                      <span className="oi-sub oi-clip">
+                        {h.subject || t("No subject")} · {arrived(h.at)}
+                      </span>
+                    </span>
+                    <span className="oi-held-do">
+                      <button
+                        type="button"
+                        className="oi-btn is-small is-ink"
+                        disabled={busy === h.id}
+                        onClick={() =>
+                          change(h.id, () => allowSender(addressOf(h.from)), t("Sender allowed"))
+                        }
+                      >
+                        {t("Allow sender")}
+                      </button>
+                      <button
+                        type="button"
+                        className="oi-btn is-small"
+                        disabled={busy === h.id}
+                        onClick={() => change(h.id, () => setAside(h.id), t("Email set aside"))}
+                      >
+                        {t("Set aside")}
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <Notes
             points={[
               ["check", t("The customer is recognised from the original sender.")],
-              ["check", t("Attached Excel files, PDFs and photos are read too.")],
+              [
+                "check",
+                real
+                  ? t("Attached Excel and CSV files are read. PDFs and photos stay with the order.")
+                  : t("Attached Excel files, PDFs and photos are read too."),
+              ],
               ["check", t("Nothing reaches SoftOne until someone approves the order.")],
             ]}
           />

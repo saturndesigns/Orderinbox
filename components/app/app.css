@@ -2785,6 +2785,82 @@ a.oi-kpi:active {
   user-select: all;
 }
 
+/* Who may send orders by email, and the emails held from anyone else. */
+.oi-senders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.oi-senders li {
+  min-height: 40px;
+  border-radius: 10px;
+  background: var(--fill);
+  padding: 6px 8px 6px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.oi-senders .oi-mono {
+  font-size: 12.5px;
+  font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.oi-senders .oi-sub {
+  padding-right: 6px;
+}
+.oi-sender-add {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.oi-sender-add .oi-field {
+  flex: 1 1 0;
+  height: 36px;
+}
+.oi-sender-add .oi-field input {
+  width: 100%;
+  min-width: 0;
+  /* 16px keeps an iPhone from zooming in when the field is tapped. */
+  font-size: 16px;
+}
+.oi-sender-add .oi-btn {
+  height: 36px;
+}
+.oi-held {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.oi-held li {
+  border-radius: 10px;
+  background: var(--fill);
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.oi-held li > span:first-child {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.oi-held-do {
+  display: flex;
+  gap: 6px;
+}
+
 /* The phone's More sheet: a short menu. */
 .oi .oi-menu {
   gap: 2px;
