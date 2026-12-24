@@ -110,8 +110,9 @@ export default function Overview() {
           name={t("Needs review")}
           value={review}
           chip={String(Math.abs(STATS.reviewVsYesterday))}
-          trend="trendDown"
-          warm
+          // Fewer waiting than yesterday is good news and is drawn like the other good changes; more is the warning.
+          trend={STATS.reviewVsYesterday > 0 ? "trendUp" : "trendDown"}
+          warm={STATS.reviewVsYesterday > 0}
           note={review ? fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) }) : ""}
           to="queue"
           params={{ filter: "review" }}
