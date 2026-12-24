@@ -65,7 +65,7 @@ export default function Hero({ lang }: { lang: Lang }) {
           </h1>
           <p style={{ margin: "0", maxWidth: "450px", fontSize: "18px", color: "#F1EEE6" }}>
             {t(
-              "AI reads your Viber, WhatsApp, SMS, email, phone and photo orders and turns them into draft sales orders in SoftOne. Your team approves every one.",
+              "AI reads your Viber, WhatsApp and email orders, voice notes and photos included, and turns them into draft sales orders in SoftOne. Your team approves every one.",
             )}
           </p>
           <div className="ctas" style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>

@@ -12,7 +12,7 @@ import el from "@/i18n/el/LiveFeed";
  * All of it is sample data. With reduced motion the card stays as it first renders.
  */
 
-type Channel = "viber" | "whatsapp" | "phone" | "photo" | "email" | "sms";
+type Channel = "viber" | "whatsapp" | "photo" | "email";
 type Status = "reading" | "review" | "ready" | "sent";
 type Order = {
   id: number;
@@ -30,8 +30,8 @@ const POOL: Pick<Order, "who" | "channel" | "via" | "lines" | "check">[] = [
   { who: "Nikos Grill", channel: "whatsapp", via: "WhatsApp voice note", lines: "4 lines", check: false },
   { who: "Thalassa Meze", channel: "photo", via: "Photo of a list", lines: "11 lines", check: true },
   { who: "Akti Hotel", channel: "email", via: "Email", lines: "18 lines", check: false },
-  { who: "Café Aigli", channel: "phone", via: "Voicemail", lines: "6 lines", check: false },
-  { who: "To Steki", channel: "sms", via: "Text message", lines: "2 lines", check: false },
+  { who: "Café Aigli", channel: "whatsapp", via: "WhatsApp message", lines: "6 lines", check: false },
+  { who: "To Steki", channel: "viber", via: "Viber message", lines: "2 lines", check: false },
 ];
 
 // What the card shows before anything moves: the morning so far.
@@ -52,12 +52,6 @@ const MONO = "'JetBrains Mono', ui-monospace, monospace";
 const GLYPH: Record<Channel, { color: string; path: ReactNode }> = {
   viber: { color: "#7C5CE0", path: <path d="M4 5h16v11H9l-5 4z" /> },
   whatsapp: { color: "#25A862", path: <path d="M4 5h16v11H9l-5 4z" /> },
-  phone: {
-    color: "#2FA866",
-    path: (
-      <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
-    ),
-  },
   photo: {
     color: "#D9981A",
     path: (
@@ -73,15 +67,6 @@ const GLYPH: Record<Channel, { color: string; path: ReactNode }> = {
       <>
         <rect x="3" y="5" width="18" height="14" rx="2" />
         <path d="m3 7 9 6 9-6" />
-      </>
-    ),
-  },
-  sms: {
-    color: "#4C6FE0",
-    path: (
-      <>
-        <rect x="6" y="3" width="12" height="18" rx="2.5" />
-        <path d="M10.5 17.5h3" />
       </>
     ),
   },

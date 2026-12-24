@@ -5,14 +5,14 @@ const el: Dict = {
   "// Order Inbox in numbers": "// Το Order Inbox σε αριθμούς",
   "A small set of numbers, because the idea is simple.": "Μία απλή λύση σε ένα σύγχρονο πρόβλημα.",
   Channels: "Κανάλια",
-  "Viber, WhatsApp, SMS, email, phone and photo.": "Viber, WhatsApp, SMS, email, τηλέφωνο και φωτογραφία.",
+  "Viber, WhatsApp, email, voice note and photo.": "Viber, WhatsApp, email, ηχητικό μήνυμα και φωτογραφία.",
   Inbox: "Εισερχόμενα",
   "One queue for the whole desk.": "Μία λίστα για όλη την ομάδα.",
   "Sent unapproved": "Αποστολές χωρίς έγκριση",
   "A person signs off every order.": "Κάθε παραγγελία εγκρίνεται από ανθρώπινο χέρι.",
   "Ionic column carrying three marble crates of tomatoes, lemons and oil bottles":
     "Ιωνικός κίονας με τρία μαρμάρινα τελάρα: ντομάτες, λεμόνια και μπουκάλια λάδι",
-  Phone: "Τηλέφωνο",
+  "Voice note": "Ηχητικό μήνυμα",
   Photo: "Φωτογραφία",
 };
 

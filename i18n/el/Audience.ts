@@ -28,7 +28,6 @@ const el: Dict = {
   "“About five kilos” is held for your desk to confirm.":
     "Το «κάπου πέντε κιλά» περιμένει επιβεβαίωση από την ομάδα σας.",
   Drinks: "Ποτά",
-  "Text message": "SMS",
   "3 cases still water, 6 bottles ouzo": "3 κιβώτια νερό, 6 μπουκάλια ούζο",
   "Still water 1.5 L": "Νερό 1,5 L",
   "Ouzo 700 ml": "Ούζο 700 ml",

@@ -87,14 +87,13 @@ export function messageParts(o: Order, lang: Lang): { text: string; flag: boolea
   return parts;
 }
 
-export const SOURCE_ORDER: Source[] = ["viber", "whatsapp", "email", "voice", "photo", "phone", "typed"];
+export const SOURCE_ORDER: Source[] = ["viber", "whatsapp", "email", "voice", "photo", "typed"];
 export const SOURCE_COLOR: Record<Source, string> = {
   viber: "#7c5cf6",
   whatsapp: "#25d366",
   email: "#3b82f6",
   voice: "#12b5c9",
   photo: "#f2a81d",
-  phone: "#55bf3a",
   typed: "#8f8576",
 };
 

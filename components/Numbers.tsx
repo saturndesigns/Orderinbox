@@ -117,15 +117,15 @@ export default function Numbers({ lang }: { lang: Lang }) {
                 lineHeight: ".9",
                 letterSpacing: "-0.03em",
               }}
-              data-count="6"
+              data-count="5"
             >
-              6
+              5
             </div>
             <div className="lab" style={{ color: "#fff" }}>
               {t("Channels")}
             </div>
             <div style={{ fontSize: "14px", color: "#F1EEE6" }}>
-              {t("Viber, WhatsApp, SMS, email, phone and photo.")}
+              {t("Viber, WhatsApp, email, voice note and photo.")}
             </div>
             <ChannelRow t={t} />
           </div>
@@ -223,7 +223,7 @@ function Chip({ color, label, children }: { color: string; label: string; childr
   );
 }
 
-/** The six channels as marks. Viber and WhatsApp use their official logos when the files are in public/brand. */
+/** The five channels as marks. Viber and WhatsApp use their official logos when the files are in public/brand. */
 function ChannelRow({ t }: { t: T }) {
   return (
     <div className="chan" style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
@@ -237,16 +237,13 @@ function ChannelRow({ t }: { t: T }) {
           {CHAT}
         </Chip>
       </ChannelMark>
-      <Chip color="#3B82F6" label="SMS">
-        <rect x="6" y="3" width="12" height="18" rx="2.5" />
-        <path d="M10.5 17.5h3" />
-      </Chip>
       <Chip color="#E0523A" label="Email">
         <rect x="3" y="5" width="18" height="14" rx="2" />
         <path d="m3 7 9 6 9-6" />
       </Chip>
-      <Chip color="#2FA866" label={t("Phone")}>
-        <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+      <Chip color="#1E9E98" label={t("Voice note")}>
+        <rect x="9" y="3" width="6" height="11" rx="3" />
+        <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
       </Chip>
       <Chip color="#D9981A" label={t("Photo")}>
         <path d="M4 8h3l2-3h6l2 3h3v11H4z" />

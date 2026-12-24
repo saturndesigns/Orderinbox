@@ -106,7 +106,7 @@ export const CUSTOMERS: Customer[] = (
 
 /** How the order reached us. Voice notes and photos arrive inside Viber or WhatsApp; `via` says which.
  * "typed" is an order a person at the desk typed in themselves, after a call or a visit. */
-export type Source = "viber" | "whatsapp" | "email" | "voice" | "photo" | "phone" | "typed";
+export type Source = "viber" | "whatsapp" | "email" | "voice" | "photo" | "typed";
 export type Carrier = "viber" | "whatsapp";
 
 /** sure: matched to a product. review: a best guess that a person must confirm. missing: nothing in the product list fits. */
@@ -287,7 +287,7 @@ const featured: Order[] = [
   {
     id: "ORD-2288",
     customer: CUSTOMERS[1],
-    source: "phone",
+    source: "whatsapp",
     received: "08:15",
     delivery: "2026-12-23T07:30",
     greet: HELLO[1],
@@ -371,7 +371,7 @@ const SOURCES: Source[] = [
   "whatsapp",
   "viber",
   "photo",
-  "phone",
+  "whatsapp",
   "viber",
   "whatsapp",
   "viber",
@@ -380,7 +380,7 @@ const SOURCES: Source[] = [
   "voice",
   "whatsapp",
   "viber",
-  "phone",
+  "email",
   "viber",
 ];
 const DELIVERIES = [

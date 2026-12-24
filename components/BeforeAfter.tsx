@@ -255,7 +255,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                       strokeLinejoin="round"
                       style={{ flex: "none" }}
                     >
-                      <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+                      <path d="M4 5h16v11H9l-5 4z" />
                     </svg>
                   </span>
                   <span
@@ -723,7 +723,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                   strokeLinejoin="round"
                   style={{ flex: "none" }}
                 >
-                  <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+                  <path d="M4 5h16v11H9l-5 4z" />
                 </svg>
               </span>
               <span
@@ -735,7 +735,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                   textOverflow: "ellipsis",
                 }}
               >
-                {t("Missed call")}
+                {t("Café Aigli")}
               </span>
               <span
                 style={{
@@ -748,7 +748,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                 23:52
               </span>
             </div>
-            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>{t("Café Aigli · no voicemail")}</div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>{t("same as last week please")}</div>
           </div>
           <div
             className="float"
@@ -1114,7 +1114,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                   strokeLinejoin="round"
                   style={{ flex: "none" }}
                 >
-                  <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+                  <path d="M4 5h16v11H9l-5 4z" />
                 </svg>
               </span>
               <span
@@ -1126,7 +1126,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                   textOverflow: "ellipsis",
                 }}
               >
-                {t("Voicemail")}
+                {t("Kyma Fish Tavern")}
               </span>
               <span
                 style={{
@@ -1139,7 +1139,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                 06:44
               </span>
             </div>
-            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>{t("Unknown number · 0:41")}</div>
+            <div style={{ fontSize: "13px", lineHeight: "1.35" }}>{t("Voice note · 0:41")}</div>
           </div>
           <div
             className="float"

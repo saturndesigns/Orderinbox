@@ -9,12 +9,12 @@ const TEXT: Record<Lang, { title: string; description: string }> = {
   en: {
     title: "Order Inbox · AI order entry for food wholesalers",
     description:
-      "AI turns Viber, WhatsApp, SMS, email, phone and photo orders into draft sales orders in SoftOne. Your team approves every one.",
+      "AI turns Viber, WhatsApp and email orders, voice notes and photos included, into draft sales orders in SoftOne. Your team approves every one.",
   },
   el: {
     title: "Order Inbox · Καταχώριση παραγγελιών τροφίμων με AI",
     description:
-      "Το AI μετατρέπει τις παραγγελίες που λαμβάνετε μέσω Viber, WhatsApp, SMS, email, τηλεφώνου και φωτογραφιών σε προσχέδια παραγγελιών στο SoftOne. Η ομάδα σας εγκρίνει κάθε παραγγελία.",
+      "Το AI μετατρέπει τις παραγγελίες που λαμβάνετε μέσω Viber, WhatsApp και email, ακόμη και σε ηχητικά μηνύματα και φωτογραφίες, σε προσχέδια παραγγελιών στο SoftOne. Η ομάδα σας εγκρίνει κάθε παραγγελία.",
   },
 };
 

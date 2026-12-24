@@ -21,7 +21,6 @@ export function sourceName(source: Source, t: T) {
     email: "Email",
     voice: t("Voice note"),
     photo: t("Photo"),
-    phone: t("Phone"),
     typed: t("Typed in"),
   }[source];
 }
@@ -34,7 +33,6 @@ const BRAND: Partial<Record<Source, string>> = {
 const DRAWN: Partial<Record<Source, { icon: IconName; tone: string }>> = {
   voice: { icon: "mic", tone: "g-teal" },
   photo: { icon: "image", tone: "g-amber" },
-  phone: { icon: "phone", tone: "g-green" },
   typed: { icon: "pencil", tone: "g-ink" },
 };
 

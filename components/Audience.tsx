@@ -72,10 +72,10 @@ const VOICE = (
     <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
   </Mark>
 );
-const SMS = (
-  <Mark color="#4C6FE0">
-    <rect x="6" y="3" width="12" height="18" rx="2.5" />
-    <path d="M10.5 17.5h3" />
+const EMAIL = (
+  <Mark color="#E0523A">
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m3 7 9 6 9-6" />
   </Mark>
 );
 const PHOTO = (
@@ -116,8 +116,8 @@ const CARDS: Card[] = [
   },
   {
     trade: "Drinks",
-    from: SMS,
-    via: "Text message",
+    from: EMAIL,
+    via: "Email",
     said: "3 cases still water, 6 bottles ouzo",
     lines: [
       { qty: "3", unit: "cs", name: "Still water 1.5 L" },

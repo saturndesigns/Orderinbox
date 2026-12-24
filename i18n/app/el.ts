@@ -54,7 +54,6 @@ const el: Dict = {
   "By channel": "Ανά κανάλι",
   "Where today’s orders came from.": "Από πού ήρθαν οι σημερινές.",
   orders: "παραγγελίες",
-  Phone: "Τηλέφωνο",
   "Voice note": "Ηχητικό",
   Photo: "Φωτογραφία",
   "By delivery time · showing {a} of {b}": "Κατά ώρα παράδοσης · {a} από {b}",
