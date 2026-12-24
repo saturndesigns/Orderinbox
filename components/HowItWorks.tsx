@@ -115,7 +115,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                 right: "0",
                 bottom: "0",
                 height: "3px",
-                background: "#1E4FA3",
+                background: "#A9C77B",
                 transformOrigin: "left",
               }}
             ></span>
@@ -158,7 +158,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                 right: "0",
                 bottom: "0",
                 height: "3px",
-                background: "#1E4FA3",
+                background: "#A9C77B",
                 transformOrigin: "left",
               }}
             ></span>
@@ -201,7 +201,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                 right: "0",
                 bottom: "0",
                 height: "3px",
-                background: "#1E4FA3",
+                background: "#A9C77B",
                 transformOrigin: "left",
               }}
             ></span>
@@ -244,7 +244,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                 right: "0",
                 bottom: "0",
                 height: "3px",
-                background: "#1E4FA3",
+                background: "#A9C77B",
                 transformOrigin: "left",
               }}
             ></span>

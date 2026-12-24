@@ -61,7 +61,7 @@ a {
 }
 @media (hover: hover) {
   a:hover {
-    color: #1e4fa3;
+    color: #3f5a2a;
   }
 }
 .lab {
@@ -94,7 +94,7 @@ a {
 }
 @media (hover: hover) {
   .btn.k:hover {
-    background: #1e4fa3;
+    background: #3f5a2a;
     color: #fff;
   }
 }
@@ -104,8 +104,8 @@ a {
 }
 @media (hover: hover) {
   .btn.o:hover {
-    box-shadow: inset 0 0 0 1px #1e4fa3;
-    color: #1e4fa3;
+    box-shadow: inset 0 0 0 1px #3f5a2a;
+    color: #3f5a2a;
   }
 }
 .btn.w {
@@ -115,7 +115,7 @@ a {
 @media (hover: hover) {
   .btn.w:hover {
     background: #fff;
-    color: #1e4fa3;
+    color: #3f5a2a;
   }
 }
 .nav a {
@@ -339,7 +339,7 @@ a {
   color: #f5f3ee;
 }
 .tab:focus-visible {
-  outline: 2px solid #1e4fa3;
+  outline: 2px solid #3f5a2a;
   outline-offset: -2px;
 }
 @keyframes oi-bar {
@@ -408,7 +408,7 @@ a {
 .ba .br:focus-visible + .bf {
   box-shadow:
     inset 0 0 0 3px #fff,
-    inset 0 0 0 6px #1e4fa3;
+    inset 0 0 0 6px #3f5a2a;
 }
 .ba .bf {
   position: absolute;
@@ -445,7 +445,7 @@ a {
   20.01%,
   100% {
     background: #fbfaf7;
-    color: #1e4fa3;
+    color: #3f5a2a;
     box-shadow: inset 0 0 0 1px #dbd7cc;
   }
 }
@@ -455,7 +455,7 @@ a {
 @keyframes oi-stem {
   0%,
   20% {
-    background: #1e4fa3;
+    background: #3f5a2a;
   }
   20.01%,
   100% {
@@ -745,7 +745,7 @@ section[id] {
 @media (hover: hover) {
   .sitenav .btn.demo:hover {
     background: #fff;
-    color: #1e4fa3;
+    color: #3f5a2a;
   }
 }
 @media (min-width: 900px) {
@@ -785,7 +785,7 @@ section[id] {
   }
   @media (hover: hover) {
     .sitenav[data-scrolled] .btn.demo:hover {
-      background: #1e4fa3;
+      background: #3f5a2a;
       color: #fff;
     }
   }
@@ -1233,7 +1233,7 @@ section[id] {
   color: #fff;
 }
 .hd + .hd .hd-l {
-  color: #9fc0ff;
+  color: #cfe0ae;
 }
 
 /* Who it's for: five cards in a row; a rail to swipe on phones */
