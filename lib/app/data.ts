@@ -547,11 +547,13 @@ export const SENT_HISTORY: Order[] = ["21", "20", "19", "18", "17", "16", "15", 
 
 /** Figures the screens show but that only history can give. Sample values, as drawn in the design. */
 export const STATS = {
+  // Every change is against the same day last week, because orders follow the weekday. A minus is a fall.
   ordersVsLastWeek: 8.2,
-  reviewVsYesterday: -2,
+  reviewVsLastWeek: -2,
   sentVsLastWeek: 11.2,
   timePerOrder: "1:42",
-  timeSaved: "0:18",
+  /** Seconds. */
+  timeVsLastWeek: -18,
 };
 
 /** What a new person sends once to link their Viber or WhatsApp to their login. A sample value. */

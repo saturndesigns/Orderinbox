@@ -687,6 +687,10 @@ b.oi-crumb {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
+/* What the changes on the figures are measured against, said once for all four. */
+.oi-kpis-vs {
+  margin: -6px 2px 0;
+}
 /* Each figure is one cream card: its name, the number, and a comparison under a hairline. */
 .oi-kpi {
   padding: 14px;

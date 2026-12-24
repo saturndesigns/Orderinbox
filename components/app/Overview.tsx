@@ -39,6 +39,8 @@ export default function Overview() {
   const asked = param("range") as Range | null;
   const range: Range = asked && RANGES.includes(asked) ? asked : "today";
   const isToday = range === "today";
+  const change = (by: number, text: string, good: "up" | "down"): Change | undefined =>
+    isToday && by !== 0 ? { rose: by > 0, text, good, said: by > 0 ? t("up") : t("down") } : undefined;
   const { from, to } = rangeDays(range);
   const shown = isToday ? orders : [...orders, ...history].filter((o) => dayOf(o) >= from && dayOf(o) <= to);
   const rangeName: Record<Range, string> = {
@@ -94,25 +96,27 @@ export default function Overview() {
       </Hero>
 
       {/* Two of the figures have a screen of their own and open it, already filtered. The other two are only figures. */}
+      {/* A change is shown only for today, where there is a like day to set it against. */}
       <div className="oi-kpis">
         <Kpi
           icon="inbox"
           tone="g-blue"
           name={isToday ? t("Orders today") : t("Orders")}
           value={shown.length}
-          chip={isToday ? `${decimal(STATS.ordersVsLastWeek, lang)}%` : undefined}
-          trend="trendUp"
-          note={isToday ? t("vs last Tuesday") : rangeName[range]}
+          change={change(STATS.ordersVsLastWeek, `${decimal(STATS.ordersVsLastWeek, lang)}%`, "up")}
+          note={
+            isToday
+              ? fill(t("from {n} customers"), { n: new Set(shown.map((o) => o.customer.code)).size })
+              : rangeName[range]
+          }
         />
         <Kpi
-          icon="alert"
-          tone="g-amber"
+          // Nothing waiting is not a warning.
+          icon={review ? "alert" : "check"}
+          tone={review ? "g-amber" : "g-green"}
           name={t("Needs review")}
           value={review}
-          chip={String(Math.abs(STATS.reviewVsYesterday))}
-          // Fewer waiting than yesterday is good news and is drawn like the other good changes; more is the warning.
-          trend={STATS.reviewVsYesterday > 0 ? "trendUp" : "trendDown"}
-          warm={STATS.reviewVsYesterday > 0}
+          change={change(STATS.reviewVsLastWeek, String(Math.abs(STATS.reviewVsLastWeek)), "down")}
           note={review ? fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) }) : ""}
           to="queue"
           params={{ filter: "review" }}
@@ -122,8 +126,7 @@ export default function Overview() {
           tone="g-teal"
           name={t("Sent to SoftOne")}
           value={shown.filter((o) => o.sent).length}
-          chip={isToday ? `${decimal(STATS.sentVsLastWeek, lang)}%` : undefined}
-          trend="trendUp"
+          change={change(STATS.sentVsLastWeek, `${decimal(STATS.sentVsLastWeek, lang)}%`, "up")}
           note={fill(t("{n} without edits"), { n: shown.filter((o) => o.sent && !o.edited).length })}
           to="sent"
           params={isToday ? { span: "today" } : range === "yesterday" ? { span: "earlier" } : undefined}
@@ -133,11 +136,15 @@ export default function Overview() {
           tone="g-green"
           name={t("Time to order")}
           value={STATS.timePerOrder}
-          chip={STATS.timeSaved}
-          trend="trendDown"
+          change={change(
+            STATS.timeVsLastWeek,
+            `${Math.floor(Math.abs(STATS.timeVsLastWeek) / 60)}:${String(Math.abs(STATS.timeVsLastWeek) % 60).padStart(2, "0")}`,
+            "down",
+          )}
           note={t("message to ERP")}
         />
       </div>
+      {isToday && <p className="oi-sub oi-kpis-vs">{t("Changes are against the same day last week.")}</p>}
 
       {range !== "yesterday" && next.length > 0 && (
         <section className="oi-tray oi-next" aria-labelledby="oi-next-title">
@@ -381,15 +388,19 @@ function StepTop({ n, icon, tone }: { n: number; icon: IconName; tone: string })
   );
 }
 
+/**
+ * How a figure moved. The arrow follows the direction; the colour says whether that direction is good for this
+ * figure: more orders is good, more waiting for review is not.
+ */
+type Change = { rose: boolean; text: string; good: "up" | "down"; said: string };
+
 function Kpi({
   icon,
   tone,
   name,
   value,
-  chip,
-  trend,
+  change,
   note,
-  warm = false,
   to,
   params,
 }: {
@@ -398,10 +409,8 @@ function Kpi({
   name: string;
   value: number | string;
   /** A change against an earlier period. Left out when there is nothing to compare with. */
-  chip?: string;
-  trend: IconName;
+  change?: Change;
   note: string;
-  warm?: boolean;
   /** The screen this figure opens, with the filter to start on. */
   to?: View;
   params?: Record<string, string>;
@@ -425,10 +434,13 @@ function Kpi({
         <span className="oi-kpi-value oi-num">{value}</span>
       </div>
       <div className="oi-kpi-foot">
-        {chip !== undefined && (
-          <span className={warm ? "oi-chip is-warm oi-num" : "oi-chip oi-num"}>
-            <Icon name={trend} size={12} stroke={2.4} />
-            {chip}
+        {change && (
+          <span
+            className={change.rose === (change.good === "up") ? "oi-chip oi-num" : "oi-chip is-warm oi-num"}
+          >
+            <Icon name={change.rose ? "trendUp" : "trendDown"} size={12} stroke={2.4} />
+            <span className="oi-sr">{change.said} </span>
+            {change.text}
           </span>
         )}
         <span className="oi-sub oi-clip">{note}</span>
