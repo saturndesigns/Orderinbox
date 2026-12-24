@@ -1032,6 +1032,16 @@ a.oi-kpi:active {
   flex-direction: column;
   overflow: hidden;
 }
+/* The rows' box. The app keeps it as tall as its fullest page (min-height, set by Steady), so a shorter page
+   leaves room under the rows and nothing jumps. An empty state fills the room and sits in its middle. */
+.oi-steady {
+  display: flex;
+  flex-direction: column;
+}
+.oi-steady > .oi-empty {
+  flex: 1 0 auto;
+  justify-content: center;
+}
 .oi-queue-head {
   display: flex;
   justify-content: space-between;

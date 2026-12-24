@@ -1,7 +1,7 @@
 "use client";
 
 // What every app screen shares: the orders, what a person can do with them, and a few small layout pieces.
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
 import type { Alias, Customer, Member, Order, Sample, Size } from "@/lib/app/data";
 import { fill } from "@/lib/app/logic";
@@ -166,6 +166,67 @@ export function Empty({
 }
 
 /**
+ * The box a list's rows sit in. It stays as tall as the fullest page of rows it has shown, so nothing on the
+ * screen moves when a tab, the search or the pager swaps the rows: a shorter page leaves room under it.
+ * An iPhone needs this more than most: it measures the page while the old rows are out and the new ones are
+ * not yet in, and scrolls up to fit that shorter page. The height starts again when `of` changes (what is
+ * listed) or the window's width does.
+ */
+export function Steady({ of, children }: { of: string; children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const kept = useRef({ of, height: 0 });
+  const measure = () => {
+    const el = box.current;
+    if (!el) return;
+    // What the rows take up. The empty state is left out: it fills whatever height is being kept.
+    const rows = Array.from(el.children)
+      .filter((child) => !child.classList.contains("oi-empty"))
+      .reduce((sum, child) => sum + child.getBoundingClientRect().height, 0);
+    kept.current.height = Math.max(kept.current.height, rows);
+    el.style.minHeight = kept.current.height ? `${kept.current.height}px` : "";
+  };
+  useLayoutEffect(() => {
+    if (kept.current.of !== of) kept.current = { of, height: 0 };
+    measure();
+  });
+  useEffect(() => {
+    let width = window.innerWidth;
+    const again = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      kept.current.height = 0;
+      measure();
+    };
+    window.addEventListener("resize", again);
+    return () => window.removeEventListener("resize", again);
+  }, []);
+  return (
+    <div className="oi-steady" ref={box}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Makes a change that swaps what sits under a control (a tab, the pager), and keeps that control where it
+ * was on the screen. `Steady` already stops the page from getting shorter; this puts the page back if a
+ * browser moves it all the same.
+ */
+export function still(control: Element, change: () => void) {
+  const top = control.getBoundingClientRect().top;
+  change();
+  const put = () => {
+    if (!control.isConnected) return;
+    const moved = control.getBoundingClientRect().top - top;
+    if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, behavior: "instant" });
+  };
+  requestAnimationFrame(() => {
+    put();
+    requestAnimationFrame(put);
+  });
+}
+
+/**
  * Splits a list into pages. Going back to the first page when `resetOn` changes (the search text, a filter)
  * is worked out here, so no screen has to remember to do it.
  */
@@ -202,7 +263,7 @@ export function Pager({
         className="oi-iconbtn is-26"
         aria-label={t("Previous page")}
         disabled={at === 0}
-        onClick={() => setPage(at - 1)}
+        onClick={(e) => still(e.currentTarget, () => setPage(at - 1))}
       >
         <Icon name="left" />
       </button>
@@ -211,7 +272,7 @@ export function Pager({
         className="oi-iconbtn is-26"
         aria-label={t("Next page")}
         disabled={at >= pages - 1}
-        onClick={() => setPage(at + 1)}
+        onClick={(e) => still(e.currentTarget, () => setPage(at + 1))}
       >
         <Icon name="right" />
       </button>

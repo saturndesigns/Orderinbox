@@ -3,7 +3,7 @@
 // Customers and products: what the app knows from the ERP, with what it has learned on top.
 import { PRODUCTS, UNITS, type UnitId } from "@/lib/app/data";
 import { fill, momentOf, orderedToday, qtyText, statusOf } from "@/lib/app/logic";
-import { Empty, ListSearch, PageHead, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
+import { Empty, ListSearch, PageHead, Pager, Steady, ViewLink, useApp, usePages } from "@/components/app/app";
 import { ordersOf, usualSource } from "@/components/app/CustomerDrawer";
 import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
 
@@ -47,106 +47,110 @@ export function Customers() {
                 <ListSearch label={t("Search customers")} />
               </div>
             </div>
-            {rows.length === 0 ? (
-              <Empty title={t("Nothing matches")} note={t("Try other words or clear the search.")}>
-                <button type="button" className="oi-btn" onClick={() => setQuery("")}>
-                  {t("Clear")}
-                </button>
-              </Empty>
-            ) : (
-              <>
-                <div className="oi-tablewrap">
-                  <table className="oi-tb">
-                    <thead>
-                      <tr>
-                        <th scope="col" style={{ width: "30%" }}>
-                          {t("Customer")}
-                        </th>
-                        <th scope="col" className="oi-drop" style={{ width: "18%" }}>
-                          {t("Usual channel")}
-                        </th>
-                        <th scope="col" style={{ width: "12%" }}>
-                          {t("Orders")}
-                        </th>
-                        <th scope="col" style={{ width: "20%" }}>
-                          {t("Last order")}
-                        </th>
-                        <th scope="col" style={{ width: "20%" }}>
-                          {t("Today")}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody key={`${q}/${at}`}>
-                      {rows.map((c, i) => {
-                        const { list, usual, today } = facts(c.code);
-                        return (
-                          <tr
-                            key={c.code}
-                            style={{ ["--i" as string]: i }}
-                            onClick={() => openCustomer(c.code)}
-                          >
-                            <td>
-                              <div className="oi-who">
-                                <i className="oi-initial" aria-hidden="true">
-                                  {initial(c.name[lang])}
-                                </i>
-                                <span>
-                                  <button type="button" className="oi-open oi-clip">
-                                    {c.name[lang]}
-                                  </button>
-                                  <span className="oi-sub oi-num">{c.code}</span>
-                                </span>
-                              </div>
-                            </td>
-                            <td className="oi-drop">
-                              {usual && (
+            <Steady of={String(all.length)}>
+              {rows.length === 0 ? (
+                <Empty title={t("Nothing matches")} note={t("Try other words or clear the search.")}>
+                  <button type="button" className="oi-btn" onClick={() => setQuery("")}>
+                    {t("Clear")}
+                  </button>
+                </Empty>
+              ) : (
+                <>
+                  <div className="oi-tablewrap">
+                    <table className="oi-tb">
+                      <thead>
+                        <tr>
+                          <th scope="col" style={{ width: "30%" }}>
+                            {t("Customer")}
+                          </th>
+                          <th scope="col" className="oi-drop" style={{ width: "18%" }}>
+                            {t("Usual channel")}
+                          </th>
+                          <th scope="col" style={{ width: "12%" }}>
+                            {t("Orders")}
+                          </th>
+                          <th scope="col" style={{ width: "20%" }}>
+                            {t("Last order")}
+                          </th>
+                          <th scope="col" style={{ width: "20%" }}>
+                            {t("Today")}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody key={`${q}/${at}`}>
+                        {rows.map((c, i) => {
+                          const { list, usual, today } = facts(c.code);
+                          return (
+                            <tr
+                              key={c.code}
+                              style={{ ["--i" as string]: i }}
+                              onClick={() => openCustomer(c.code)}
+                            >
+                              <td>
                                 <div className="oi-who">
-                                  <SourceTile source={usual} />
-                                  <span>{sourceName(usual, t)}</span>
+                                  <i className="oi-initial" aria-hidden="true">
+                                    {initial(c.name[lang])}
+                                  </i>
+                                  <span>
+                                    <button type="button" className="oi-open oi-clip">
+                                      {c.name[lang]}
+                                    </button>
+                                    <span className="oi-sub oi-num">{c.code}</span>
+                                  </span>
                                 </div>
-                              )}
-                            </td>
-                            <td className="oi-num">{list.length}</td>
-                            <td className="oi-num">{list[0] ? dayText(momentOf(list[0])) : "–"}</td>
-                            <td>
-                              {today ? (
-                                <StatusBadge status={statusOf(today)} t={t} />
-                              ) : (
-                                <span className="oi-sub">–</span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                <ul className="oi-rows">
-                  {rows.map((c) => {
-                    const { list, today } = facts(c.code);
-                    return (
-                      <li key={c.code}>
-                        <button type="button" className="oi-row" onClick={() => openCustomer(c.code)}>
-                          <i className="oi-initial is-32" aria-hidden="true">
-                            {initial(c.name[lang])}
-                          </i>
-                          <span>
-                            <b className="oi-clip">{c.name[lang]}</b>
-                            <span className="oi-sub oi-num">
-                              {c.code} · {count(list.length)}
+                              </td>
+                              <td className="oi-drop">
+                                {usual && (
+                                  <div className="oi-who">
+                                    <SourceTile source={usual} />
+                                    <span>{sourceName(usual, t)}</span>
+                                  </div>
+                                )}
+                              </td>
+                              <td className="oi-num">{list.length}</td>
+                              <td className="oi-num">{list[0] ? dayText(momentOf(list[0])) : "–"}</td>
+                              <td>
+                                {today ? (
+                                  <StatusBadge status={statusOf(today)} t={t} />
+                                ) : (
+                                  <span className="oi-sub">–</span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <ul className="oi-rows">
+                    {rows.map((c) => {
+                      const { list, today } = facts(c.code);
+                      return (
+                        <li key={c.code}>
+                          <button type="button" className="oi-row" onClick={() => openCustomer(c.code)}>
+                            <i className="oi-initial is-32" aria-hidden="true">
+                              {initial(c.name[lang])}
+                            </i>
+                            <span>
+                              <b className="oi-clip">{c.name[lang]}</b>
+                              <span className="oi-sub oi-num">
+                                {c.code} · {count(list.length)}
+                              </span>
                             </span>
-                          </span>
-                          <span>
-                            {today && <StatusBadge status={statusOf(today)} t={t} />}
-                            <span className="oi-sub oi-num">{list[0] ? dayText(momentOf(list[0])) : ""}</span>
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            )}
+                            <span>
+                              {today && <StatusBadge status={statusOf(today)} t={t} />}
+                              <span className="oi-sub oi-num">
+                                {list[0] ? dayText(momentOf(list[0])) : ""}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+            </Steady>
             <div className="oi-queue-foot">
               <span className="oi-sub oi-num">{fill(t("{n} customers"), { n: listed.length })}</span>
               <Pager at={at} pages={pages} setPage={setPage} />
@@ -218,81 +222,83 @@ export function Products() {
                 <ListSearch label={t("Search products")} />
               </div>
             </div>
-            {rows.length === 0 ? (
-              <Empty title={t("Nothing matches")} note={t("Try other words or clear the search.")}>
-                <button type="button" className="oi-btn" onClick={() => setQuery("")}>
-                  {t("Clear")}
-                </button>
-              </Empty>
-            ) : (
-              <>
-                <div className="oi-tablewrap">
-                  <table className="oi-tb">
-                    <thead>
-                      <tr>
-                        <th scope="col" style={{ width: "30%" }}>
-                          {t("Product")}
-                        </th>
-                        <th scope="col" style={{ width: "14%" }}>
-                          {t("Code")}
-                        </th>
-                        <th scope="col" className="oi-drop" style={{ width: "12%" }}>
-                          {t("Unit")}
-                        </th>
-                        <th scope="col" style={{ width: "28%" }}>
-                          {t("Also called")}
-                        </th>
-                        <th scope="col" style={{ width: "16%" }}>
-                          {t("Ordered today")}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody key={`${q}/${at}`}>
-                      {rows.map((p, i) => (
-                        <tr key={p.id} className="is-static" style={{ ["--i" as string]: i }}>
-                          <td>
-                            <b className="oi-open oi-clip" style={{ display: "block" }}>
-                              {p.name[lang]}
-                            </b>
-                          </td>
-                          <td className="oi-mono oi-code-cell">{p.id}</td>
-                          <td className="oi-drop">{UNITS[p.unit].long[lang]}</td>
-                          <td>
-                            <span className="oi-words">
-                              {wordsFor(p.id, p.short[lang]).map((w) => (
-                                <span key={w} className="oi-word oi-clip">
-                                  {w}
-                                </span>
-                              ))}
-                            </span>
-                          </td>
-                          <td className="oi-num">{amount(p.id) || <span className="oi-sub">–</span>}</td>
+            <Steady of={String(all.length)}>
+              {rows.length === 0 ? (
+                <Empty title={t("Nothing matches")} note={t("Try other words or clear the search.")}>
+                  <button type="button" className="oi-btn" onClick={() => setQuery("")}>
+                    {t("Clear")}
+                  </button>
+                </Empty>
+              ) : (
+                <>
+                  <div className="oi-tablewrap">
+                    <table className="oi-tb">
+                      <thead>
+                        <tr>
+                          <th scope="col" style={{ width: "30%" }}>
+                            {t("Product")}
+                          </th>
+                          <th scope="col" style={{ width: "14%" }}>
+                            {t("Code")}
+                          </th>
+                          <th scope="col" className="oi-drop" style={{ width: "12%" }}>
+                            {t("Unit")}
+                          </th>
+                          <th scope="col" style={{ width: "28%" }}>
+                            {t("Also called")}
+                          </th>
+                          <th scope="col" style={{ width: "16%" }}>
+                            {t("Ordered today")}
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <ul className="oi-rows">
-                  {rows.map((p) => (
-                    <li key={p.id}>
-                      <div className="oi-row">
-                        <span>
-                          <b className="oi-clip">{p.name[lang]}</b>
-                          <span className="oi-sub oi-clip">
-                            <span className="oi-mono">{p.id}</span> ·{" "}
-                            {wordsFor(p.id, p.short[lang]).join(", ")}
+                      </thead>
+                      <tbody key={`${q}/${at}`}>
+                        {rows.map((p, i) => (
+                          <tr key={p.id} className="is-static" style={{ ["--i" as string]: i }}>
+                            <td>
+                              <b className="oi-open oi-clip" style={{ display: "block" }}>
+                                {p.name[lang]}
+                              </b>
+                            </td>
+                            <td className="oi-mono oi-code-cell">{p.id}</td>
+                            <td className="oi-drop">{UNITS[p.unit].long[lang]}</td>
+                            <td>
+                              <span className="oi-words">
+                                {wordsFor(p.id, p.short[lang]).map((w) => (
+                                  <span key={w} className="oi-word oi-clip">
+                                    {w}
+                                  </span>
+                                ))}
+                              </span>
+                            </td>
+                            <td className="oi-num">{amount(p.id) || <span className="oi-sub">–</span>}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <ul className="oi-rows">
+                    {rows.map((p) => (
+                      <li key={p.id}>
+                        <div className="oi-row">
+                          <span>
+                            <b className="oi-clip">{p.name[lang]}</b>
+                            <span className="oi-sub oi-clip">
+                              <span className="oi-mono">{p.id}</span> ·{" "}
+                              {wordsFor(p.id, p.short[lang]).join(", ")}
+                            </span>
                           </span>
-                        </span>
-                        <span>
-                          <b className="oi-num">{amount(p.id) || "–"}</b>
-                          <span className="oi-sub">{UNITS[p.unit].long[lang]}</span>
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+                          <span>
+                            <b className="oi-num">{amount(p.id) || "–"}</b>
+                            <span className="oi-sub">{UNITS[p.unit].long[lang]}</span>
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </Steady>
             <div className="oi-queue-foot">
               <span className="oi-sub oi-num">{fill(t("{n} products"), { n: listed.length })}</span>
               <Pager at={at} pages={pages} setPage={setPage} />

@@ -4,7 +4,7 @@
 // The Order queue is what is still to do; an order moves from there to here the moment it is sent.
 import { NOW, type Order } from "@/lib/app/data";
 import { fill, when } from "@/lib/app/logic";
-import { Empty, ListSearch, PageHead, Pager, useApp, usePages } from "@/components/app/app";
+import { Empty, ListSearch, PageHead, Pager, Steady, still, useApp, usePages } from "@/components/app/app";
 import { SourceTile, sourceOf } from "@/components/app/parts";
 
 type Span = "all" | "today" | "earlier";
@@ -74,7 +74,12 @@ export default function Sent() {
                       ["earlier", t("Earlier")],
                     ] as [Span, string][]
                   ).map(([s, name]) => (
-                    <button key={s} type="button" aria-pressed={span === s} onClick={() => setSpan(s)}>
+                    <button
+                      key={s}
+                      type="button"
+                      aria-pressed={span === s}
+                      onClick={(e) => still(e.currentTarget, () => setSpan(s))}
+                    >
                       {name}
                       <span className="oi-num">{tally[s]}</span>
                     </button>
@@ -83,88 +88,90 @@ export default function Sent() {
                 <ListSearch label={t("Search sent orders")} />
               </div>
             </div>
-            {rows.length === 0 ? (
-              <Empty title={t("Nothing matches")} note={t("Try other words or clear the search.")}>
-                <button
-                  type="button"
-                  className="oi-btn"
-                  onClick={() => {
-                    setQuery("");
-                    setSpan("all");
-                  }}
-                >
-                  {t("Clear")}
-                </button>
-              </Empty>
-            ) : (
-              <>
-                <div className="oi-tablewrap">
-                  <table className="oi-tb">
-                    <thead>
-                      <tr>
-                        <th scope="col" style={{ width: "30%" }}>
-                          {t("Customer")}
-                        </th>
-                        <th scope="col" style={{ width: "22%" }}>
-                          {t("Sent", "column")}
-                        </th>
-                        <th scope="col" className="oi-drop" style={{ width: "16%" }}>
-                          {t("Approved by")}
-                        </th>
-                        <th scope="col" style={{ width: "18%" }}>
-                          {t("SoftOne order")}
-                        </th>
-                        <th scope="col" style={{ width: "14%" }}>
-                          {t("Lines")}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody key={`${span}/${q}/${at}`}>
-                      {rows.map((o, i) => (
-                        <tr key={o.id} style={{ ["--i" as string]: i }} onClick={() => open(o.id)}>
-                          <td>
-                            <div className="oi-who">
-                              <SourceTile source={o.source} />
-                              <span>
-                                <button type="button" className="oi-open oi-clip">
-                                  {o.customer.name[lang]}
-                                </button>
-                                <span className="oi-sub oi-num">
-                                  {o.id} · {sourceOf(o, t)}
-                                </span>
-                              </span>
-                            </div>
-                          </td>
-                          <td className="oi-num">{sentOn(o)}</td>
-                          <td className="oi-drop">{o.approvedBy?.[lang]}</td>
-                          <td className="oi-mono oi-code-cell">{o.erpNo}</td>
-                          <td className="oi-num">{o.lines.length}</td>
+            <Steady of={String(all.length)}>
+              {rows.length === 0 ? (
+                <Empty title={t("Nothing matches")} note={t("Try other words or clear the search.")}>
+                  <button
+                    type="button"
+                    className="oi-btn"
+                    onClick={() => {
+                      setQuery("");
+                      setSpan("all");
+                    }}
+                  >
+                    {t("Clear")}
+                  </button>
+                </Empty>
+              ) : (
+                <>
+                  <div className="oi-tablewrap">
+                    <table className="oi-tb">
+                      <thead>
+                        <tr>
+                          <th scope="col" style={{ width: "30%" }}>
+                            {t("Customer")}
+                          </th>
+                          <th scope="col" style={{ width: "22%" }}>
+                            {t("Sent", "column")}
+                          </th>
+                          <th scope="col" className="oi-drop" style={{ width: "16%" }}>
+                            {t("Approved by")}
+                          </th>
+                          <th scope="col" style={{ width: "18%" }}>
+                            {t("SoftOne order")}
+                          </th>
+                          <th scope="col" style={{ width: "14%" }}>
+                            {t("Lines")}
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <ul className="oi-rows">
-                  {rows.map((o) => (
-                    <li key={o.id}>
-                      <button type="button" className="oi-row" onClick={() => open(o.id)}>
-                        <SourceTile source={o.source} large />
-                        <span>
-                          <b className="oi-clip">{o.customer.name[lang]}</b>
-                          <span className="oi-sub oi-clip">
-                            <span className="oi-mono">{o.erpNo}</span> · {o.approvedBy?.[lang]}
+                      </thead>
+                      <tbody key={`${span}/${q}/${at}`}>
+                        {rows.map((o, i) => (
+                          <tr key={o.id} style={{ ["--i" as string]: i }} onClick={() => open(o.id)}>
+                            <td>
+                              <div className="oi-who">
+                                <SourceTile source={o.source} />
+                                <span>
+                                  <button type="button" className="oi-open oi-clip">
+                                    {o.customer.name[lang]}
+                                  </button>
+                                  <span className="oi-sub oi-num">
+                                    {o.id} · {sourceOf(o, t)}
+                                  </span>
+                                </span>
+                              </div>
+                            </td>
+                            <td className="oi-num">{sentOn(o)}</td>
+                            <td className="oi-drop">{o.approvedBy?.[lang]}</td>
+                            <td className="oi-mono oi-code-cell">{o.erpNo}</td>
+                            <td className="oi-num">{o.lines.length}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <ul className="oi-rows">
+                    {rows.map((o) => (
+                      <li key={o.id}>
+                        <button type="button" className="oi-row" onClick={() => open(o.id)}>
+                          <SourceTile source={o.source} large />
+                          <span>
+                            <b className="oi-clip">{o.customer.name[lang]}</b>
+                            <span className="oi-sub oi-clip">
+                              <span className="oi-mono">{o.erpNo}</span> · {o.approvedBy?.[lang]}
+                            </span>
                           </span>
-                        </span>
-                        <span>
-                          <b className="oi-num oi-sent-on">{sentOn(o)}</b>
-                          <span className="oi-sub oi-num">{linesText(o.lines.length)}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+                          <span>
+                            <b className="oi-num oi-sent-on">{sentOn(o)}</b>
+                            <span className="oi-sub oi-num">{linesText(o.lines.length)}</span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </Steady>
             <div className="oi-queue-foot">
               <span className="oi-sub oi-num">{fill(t("{n} sent orders"), { n: listed.length })}</span>
               <Pager at={at} pages={pages} setPage={setPage} />

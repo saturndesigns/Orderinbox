@@ -14,7 +14,7 @@ import {
   statusOf,
   when,
 } from "@/lib/app/logic";
-import { Empty, ListSearch, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
+import { Empty, ListSearch, Pager, Steady, ViewLink, still, useApp, usePages } from "@/components/app/app";
 import Icon from "@/components/app/Icon";
 import Picker, { Menu } from "@/components/app/Picker";
 import { SourceTile, StatusBadge, sourceName, sourceOf } from "@/components/app/parts";
@@ -118,7 +118,12 @@ export default function OrderList({
                 )
                   .filter(([f]) => tabs.includes(f))
                   .map(([f, name]) => (
-                    <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                    <button
+                      key={f}
+                      type="button"
+                      aria-pressed={filter === f}
+                      onClick={(e) => still(e.currentTarget, () => setFilter(f))}
+                    >
                       {name}
                       <span className="oi-num">{tally[f]}</span>
                     </button>
@@ -169,164 +174,166 @@ export default function OrderList({
         </div>
       )}
 
-      {base.length === 0 && caughtUp && orders.length > 0 ? (
-        <Empty icon="check" title={t("All caught up")} note={t("Every order for today is in SoftOne.")}>
-          <ViewLink to="sent" className="oi-btn">
-            {t("See sent orders")}
-          </ViewLink>
-        </Empty>
-      ) : base.length === 0 ? (
-        <Empty
-          icon="inbox"
-          title={t("No orders yet")}
-          note={t("Orders you forward will appear here, soonest delivery first.")}
-        />
-      ) : rows.length === 0 ? (
-        <Empty title={t("No orders match")} note={t("Try another filter or clear the search.")}>
-          <button
-            type="button"
-            className="oi-btn"
-            onClick={() => {
-              setQuery("");
-              setFilter("all");
-              clearMore();
-            }}
-          >
-            {t("Clear")}
-          </button>
-        </Empty>
-      ) : (
-        <>
-          <div className="oi-tablewrap">
-            <table className="oi-tb">
-              <thead>
-                <tr>
-                  <th scope="col" className="oi-c1">
-                    {t("Customer")}
-                  </th>
-                  <th scope="col" className="oi-c2">
-                    {t("Delivery")}
-                  </th>
-                  <th scope="col" className="oi-c3">
-                    <span className="oi-long">{t("Lines matched")}</span>
-                    <span className="oi-short">{t("Lines")}</span>
-                  </th>
-                  <th scope="col" className="oi-c4">
-                    {t("Status")}
-                  </th>
-                  <th scope="col" className="oi-c5">
-                    <span className="oi-sr">{t("More actions")}</span>
-                  </th>
-                </tr>
-              </thead>
-              {/* The key replays the rows' entrance when the page or the filter changes. */}
-              <tbody key={`${filter}/${channel}/${day}/${at}`}>
-                {rows.map((o, i) => {
-                  const w = when(o.delivery, lang);
-                  const tenths = matchedTenths(o);
-                  return (
-                    <tr key={o.id} style={{ ["--i" as string]: i }} onClick={() => open(o.id)}>
-                      <td>
-                        <div className="oi-who">
-                          <SourceTile source={o.source} />
-                          <span>
-                            {/* The name is the row's button, so the row opens from the keyboard too. */}
-                            <button type="button" className="oi-open oi-clip">
-                              {o.customer.name[lang]}
-                            </button>
-                            <span className="oi-sub oi-num">
-                              {sourceOf(o, t)} · {o.received}
+      <Steady of={`${perPage}/${mine.length}`}>
+        {base.length === 0 && caughtUp && orders.length > 0 ? (
+          <Empty icon="check" title={t("All caught up")} note={t("Every order for today is in SoftOne.")}>
+            <ViewLink to="sent" className="oi-btn">
+              {t("See sent orders")}
+            </ViewLink>
+          </Empty>
+        ) : base.length === 0 ? (
+          <Empty
+            icon="inbox"
+            title={t("No orders yet")}
+            note={t("Orders you forward will appear here, soonest delivery first.")}
+          />
+        ) : rows.length === 0 ? (
+          <Empty title={t("No orders match")} note={t("Try another filter or clear the search.")}>
+            <button
+              type="button"
+              className="oi-btn"
+              onClick={() => {
+                setQuery("");
+                setFilter("all");
+                clearMore();
+              }}
+            >
+              {t("Clear")}
+            </button>
+          </Empty>
+        ) : (
+          <>
+            <div className="oi-tablewrap">
+              <table className="oi-tb">
+                <thead>
+                  <tr>
+                    <th scope="col" className="oi-c1">
+                      {t("Customer")}
+                    </th>
+                    <th scope="col" className="oi-c2">
+                      {t("Delivery")}
+                    </th>
+                    <th scope="col" className="oi-c3">
+                      <span className="oi-long">{t("Lines matched")}</span>
+                      <span className="oi-short">{t("Lines")}</span>
+                    </th>
+                    <th scope="col" className="oi-c4">
+                      {t("Status")}
+                    </th>
+                    <th scope="col" className="oi-c5">
+                      <span className="oi-sr">{t("More actions")}</span>
+                    </th>
+                  </tr>
+                </thead>
+                {/* The key replays the rows' entrance when the page or the filter changes. */}
+                <tbody key={`${filter}/${channel}/${day}/${at}`}>
+                  {rows.map((o, i) => {
+                    const w = when(o.delivery, lang);
+                    const tenths = matchedTenths(o);
+                    return (
+                      <tr key={o.id} style={{ ["--i" as string]: i }} onClick={() => open(o.id)}>
+                        <td>
+                          <div className="oi-who">
+                            <SourceTile source={o.source} />
+                            <span>
+                              {/* The name is the row's button, so the row opens from the keyboard too. */}
+                              <button type="button" className="oi-open oi-clip">
+                                {o.customer.name[lang]}
+                              </button>
+                              <span className="oi-sub oi-num">
+                                {sourceOf(o, t)} · {o.received}
+                              </span>
+                            </span>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="oi-when oi-num">
+                            <Icon name="calendar" size={12} />
+                            <span>
+                              <span className="oi-weekday">{w.weekday} </span>
+                              {w.day} {w.month} · {w.time}
                             </span>
                           </span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="oi-when oi-num">
-                          <Icon name="calendar" size={12} />
-                          <span>
-                            <span className="oi-weekday">{w.weekday} </span>
-                            {w.day} {w.month} · {w.time}
-                          </span>
-                        </span>
-                      </td>
-                      <td>
-                        <div className="oi-match">
-                          <span className="oi-num">{o.lines.length}</span>
-                          <span
-                            className={`oi-seg is-${statusOf(o)}`}
-                            role="img"
-                            aria-label={`${tenths} / 10`}
-                          >
-                            {Array.from({ length: 10 }, (_, k) => (
-                              <i key={k} className={k < tenths ? "on" : undefined} />
-                            ))}
-                          </span>
-                        </div>
-                      </td>
-                      <td>
-                        <StatusBadge status={statusOf(o)} t={t} wording="auto" />
-                      </td>
-                      <td className="oi-c5">
-                        <div className="oi-end">
-                          <Menu
-                            label={t("More actions")}
-                            className="oi-iconbtn is-26"
-                            onClick={(e) => e.stopPropagation()}
-                            actions={[
-                              { name: t("Open order"), run: () => open(o.id) },
-                              ...(statusOf(o) === "ready"
-                                ? [{ name: t("Approve and send"), run: () => sendOne(o.id) }]
-                                : []),
-                              {
-                                name: t("See this customer’s orders"),
-                                run: () => openCustomer(o.customer.code),
-                              },
-                              {
-                                name: t("Copy order number"),
-                                run: () => {
-                                  copyText(o.id).then((ok) =>
-                                    say(ok ? fill(t("{id} copied"), { id: o.id }) : o.id),
-                                  );
+                        </td>
+                        <td>
+                          <div className="oi-match">
+                            <span className="oi-num">{o.lines.length}</span>
+                            <span
+                              className={`oi-seg is-${statusOf(o)}`}
+                              role="img"
+                              aria-label={`${tenths} / 10`}
+                            >
+                              {Array.from({ length: 10 }, (_, k) => (
+                                <i key={k} className={k < tenths ? "on" : undefined} />
+                              ))}
+                            </span>
+                          </div>
+                        </td>
+                        <td>
+                          <StatusBadge status={statusOf(o)} t={t} wording="auto" />
+                        </td>
+                        <td className="oi-c5">
+                          <div className="oi-end">
+                            <Menu
+                              label={t("More actions")}
+                              className="oi-iconbtn is-26"
+                              onClick={(e) => e.stopPropagation()}
+                              actions={[
+                                { name: t("Open order"), run: () => open(o.id) },
+                                ...(statusOf(o) === "ready"
+                                  ? [{ name: t("Approve and send"), run: () => sendOne(o.id) }]
+                                  : []),
+                                {
+                                  name: t("See this customer’s orders"),
+                                  run: () => openCustomer(o.customer.code),
                                 },
-                              },
-                            ]}
-                          >
-                            <Icon name="dots" />
-                          </Menu>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <ul className="oi-rows">
-            {rows.map((o) => {
-              const w = when(o.delivery, lang);
-              return (
-                <li key={o.id}>
-                  <button type="button" className="oi-row" onClick={() => open(o.id)}>
-                    <SourceTile source={o.source} large />
-                    <span>
-                      <b className="oi-clip">{o.customer.name[lang]}</b>
-                      <span className="oi-sub oi-num">
-                        {sourceOf(o, t)} · {linesText(o.lines.length)}
+                                {
+                                  name: t("Copy order number"),
+                                  run: () => {
+                                    copyText(o.id).then((ok) =>
+                                      say(ok ? fill(t("{id} copied"), { id: o.id }) : o.id),
+                                    );
+                                  },
+                                },
+                              ]}
+                            >
+                              <Icon name="dots" />
+                            </Menu>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <ul className="oi-rows">
+              {rows.map((o) => {
+                const w = when(o.delivery, lang);
+                return (
+                  <li key={o.id}>
+                    <button type="button" className="oi-row" onClick={() => open(o.id)}>
+                      <SourceTile source={o.source} large />
+                      <span>
+                        <b className="oi-clip">{o.customer.name[lang]}</b>
+                        <span className="oi-sub oi-num">
+                          {sourceOf(o, t)} · {linesText(o.lines.length)}
+                        </span>
                       </span>
-                    </span>
-                    <span>
-                      <StatusBadge status={statusOf(o)} t={t} />
-                      <span className="oi-sub oi-num">
-                        {w.day} {w.month} · {w.time}
+                      <span>
+                        <StatusBadge status={statusOf(o)} t={t} />
+                        <span className="oi-sub oi-num">
+                          {w.day} {w.month} · {w.time}
+                        </span>
                       </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </Steady>
 
       {mine.length > 0 && (
         <div className="oi-queue-foot">
