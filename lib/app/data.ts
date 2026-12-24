@@ -101,6 +101,15 @@ export const CUSTOMERS: Customer[] = (
     ["Pigi Catering", "Catering Η Πηγή"],
     ["Nisos Suites", "Nisos Suites"],
     ["Dromos Deli", "Deli Ο Δρόμος"],
+    // The eight below have no order today. The first five ordered on earlier days; the last three never have.
+    ["Kochyli Taverna", "Ταβέρνα Το Κοχύλι"],
+    ["Roloi Bar", "Bar Το Ρολόι"],
+    ["Liostasi Hotel", "Ξενοδοχείο Λιοστάσι"],
+    ["Petra Bakery", "Φούρνος Η Πέτρα"],
+    ["Akrogiali Fish Tavern", "Ψαροταβέρνα Το Ακρογιάλι"],
+    ["Plateia Café", "Καφέ Η Πλατεία"],
+    ["Ilios Catering", "Catering Ο Ήλιος"],
+    ["Ammos Beach Bar", "Beach Bar Η Άμμος"],
   ] as const
 ).map(([en, el], i) => ({ code: i === 0 ? "C-00418" : `C-00${300 + i * 7}`, name: { en, el } }));
 
@@ -483,7 +492,8 @@ export const SENT_HISTORY: Order[] = ["21", "20", "19", "18", "17", "16", "15", 
     const minute = 20 + ((k * 53) % 400);
     const order: Order = {
       id: `ORD-${2190 - k}`,
-      customer: CUSTOMERS[(k * 7 + 3) % CUSTOMERS.length],
+      // Earlier orders are spread over every customer but the last three, who have never ordered.
+      customer: CUSTOMERS[(k * 7 + 3) % (CUSTOMERS.length - 3)],
       source,
       via: source === "voice" || source === "photo" ? (k % 2 ? "viber" : "whatsapp") : undefined,
       received: `${String(6 + Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`,
