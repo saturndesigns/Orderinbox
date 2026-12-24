@@ -2700,8 +2700,8 @@ a.oi-kpi:active {
 .oi-hero .oi-head h1 {
   margin: 0;
   font-family: "Noto Serif Display", Georgia, serif;
-  font-size: 44px;
-  line-height: 1.05;
+  font-size: 34px;
+  line-height: 1.1;
   font-weight: 400;
   letter-spacing: -0.2px;
 }
@@ -3302,7 +3302,7 @@ a.oi-kpi:active {
   }
   /* Filled line by line, so "Good morning," stays together and the name drops under it. */
   .oi-hero .oi-head h1 {
-    font-size: 28px;
+    font-size: 25px;
     text-wrap: wrap;
   }
   .oi-hero .oi-hero-statue {
