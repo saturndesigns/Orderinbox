@@ -3824,8 +3824,38 @@ html.oi-under-sky {
   }
   /* 16px stops iOS zooming the page when a field takes focus. */
   .oi-field input,
-  .oi-field select {
+  .oi-field select,
+  .oi-field textarea {
     font-size: 16px;
+  }
+  .oi-field.is-area textarea {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  /* "Add order" is one height whichever of its three ways is showing, so the sheet does not jump when you switch.
+     The tallest way sets it; the box to write in takes up the room the shorter one leaves. */
+  .oi-dialog.is-new[open] {
+    height: min(640px, calc(100dvh - 28px));
+  }
+  .oi-dialog.is-new form {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .oi-dialog.is-new .oi-sheet-body {
+    min-height: 0;
+  }
+  .oi-dialog.is-new .oi-write {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .oi-dialog.is-new .oi-write .oi-field.is-area {
+    flex: 1 0 auto;
+    align-items: stretch;
+  }
+  .oi-dialog.is-new .oi-write textarea {
+    resize: none;
   }
   .oi-step-actions .oi-btn {
     height: 44px;

@@ -49,7 +49,7 @@ export default function NewOrder({
 }) {
   const modal = useModal(open, onClose);
   return (
-    <dialog className="oi-dialog" aria-labelledby="oi-new-title" {...modal}>
+    <dialog className="oi-dialog is-new" aria-labelledby="oi-new-title" {...modal}>
       {/* The key starts the form afresh each time it opens. */}
       {open && <Form key={nextId} lang={lang} t={t} nextId={nextId} onAdd={onAdd} onClose={onClose} />}
     </dialog>
@@ -215,7 +215,7 @@ function Form({
         </div>
 
         {how === "write" && (
-          <label>
+          <label className="oi-write">
             <span className="oi-label">{t("Who it is for, when, and what they want")}</span>
             <span className={tried && words.trim() === "" ? "oi-field is-area is-wrong" : "oi-field is-area"}>
               <textarea
