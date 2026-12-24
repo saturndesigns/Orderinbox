@@ -29,11 +29,13 @@ const el: Dict = {
   "Send {n} ready": "Αποστολή {n} έτοιμων",
   "Orders today": "Παραγγελίες σήμερα",
   "from {n} customers": "από {n} πελάτες",
-  "Changes are against the same day last week.": "Οι μεταβολές είναι σε σύγκριση με την ίδια μέρα της προηγούμενης εβδομάδας.",
+  "Changes are against the same day last week, by this time.":
+    "Οι μεταβολές είναι σε σύγκριση με την ίδια μέρα της προηγούμενης εβδομάδας, έως αυτή την ώρα.",
   up: "αύξηση",
   down: "μείωση",
   "Needs review": "Προς έλεγχο",
   "oldest waiting {t}": "η παλαιότερη {t}",
+  "oldest {t}": "η παλαιότερη {t}",
   "Sent to SoftOne": "Στο SoftOne",
   "{n} without edits": "{n} χωρίς αλλαγές",
   "Time to order": "Χρόνος έως την παραγγελία",
@@ -102,12 +104,18 @@ const el: Dict = {
   "Write it out": "Γράψε την",
   "Upload a file": "Ανέβασε αρχείο",
   "Who it is for, when, and what they want": "Για ποιον είναι, πότε, και τι θέλει",
-  "Akti Hotel, Thursday 7am: 2 cs feta, 5 kg tomatoes, 3 olive oil": "Ξενοδοχείο Ακτή, Πέμπτη 7πμ: 2 κιβ. φέτα, 5 κιλά ντομάτες, 3 ελαιόλαδο",
-  "Write it all in one go. Order Inbox reads the customer, the delivery and each line, and marks anything it is unsure of.": "Γράψε τα όλα μαζί. Το Order Inbox διαβάζει τον πελάτη, την παράδοση και κάθε γραμμή, και επισημαίνει ό,τι δεν είναι σίγουρο.",
-  "That says who and when, but not what they want. Add the products.": "Λέει για ποιον και πότε, αλλά όχι τι θέλει. Πρόσθεσε τα προϊόντα.",
-  "The words don’t say who it is for or when. Fill those in below.": "Το κείμενο δεν λέει για ποιον είναι ούτε πότε. Συμπλήρωσέ τα παρακάτω.",
-  "The words don’t say who it is for. Choose the customer below.": "Το κείμενο δεν λέει για ποιον είναι. Διάλεξε τον πελάτη παρακάτω.",
-  "The words don’t say when it is wanted. Set the delivery below.": "Το κείμενο δεν λέει πότε τη θέλει. Όρισε την παράδοση παρακάτω.",
+  "Akti Hotel, Thursday 7am: 2 cs feta, 5 kg tomatoes, 3 olive oil":
+    "Ξενοδοχείο Ακτή, Πέμπτη 7πμ: 2 κιβ. φέτα, 5 κιλά ντομάτες, 3 ελαιόλαδο",
+  "Write it all in one go. Order Inbox reads the customer, the delivery and each line, and marks anything it is unsure of.":
+    "Γράψε τα όλα μαζί. Το Order Inbox διαβάζει τον πελάτη, την παράδοση και κάθε γραμμή, και επισημαίνει ό,τι δεν είναι σίγουρο.",
+  "That says who and when, but not what they want. Add the products.":
+    "Λέει για ποιον και πότε, αλλά όχι τι θέλει. Πρόσθεσε τα προϊόντα.",
+  "The words don’t say who it is for or when. Fill those in below.":
+    "Το κείμενο δεν λέει για ποιον είναι ούτε πότε. Συμπλήρωσέ τα παρακάτω.",
+  "The words don’t say who it is for. Choose the customer below.":
+    "Το κείμενο δεν λέει για ποιον είναι. Διάλεξε τον πελάτη παρακάτω.",
+  "The words don’t say when it is wanted. Set the delivery below.":
+    "Το κείμενο δεν λέει πότε τη θέλει. Όρισε την παράδοση παρακάτω.",
   "The customer’s file": "Το αρχείο του πελάτη",
   "Choose a file": "Διάλεξε αρχείο",
   "Excel, CSV, PDF or a photo of a written order": "Excel, CSV, PDF ή φωτογραφία χειρόγραφης παραγγελίας",
@@ -295,7 +303,8 @@ const el: Dict = {
   "Forward an order email here, or set your mailbox to forward them all.":
     "Προώθησε εδώ ένα email με παραγγελία ή ρύθμισε το γραμματοκιβώτιό σου να τα προωθεί όλα.",
   "The customer is recognised from the original sender.": "Ο πελάτης αναγνωρίζεται από τον αρχικό αποστολέα.",
-  "Attached Excel files, PDFs and photos are read too.": "Διαβάζονται και τα συνημμένα αρχεία Excel, τα PDF και οι φωτογραφίες.",
+  "Attached Excel files, PDFs and photos are read too.":
+    "Διαβάζονται και τα συνημμένα αρχεία Excel, τα PDF και οι φωτογραφίες.",
   Item: "Είδος",
   Qty: "Ποσ.",
   "{n} rows read from the file": "{n} γραμμές διαβάστηκαν από το αρχείο",

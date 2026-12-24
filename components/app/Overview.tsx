@@ -116,8 +116,23 @@ export default function Overview() {
           tone={review ? "g-amber" : "g-green"}
           name={t("Needs review")}
           value={review}
-          change={change(STATS.reviewVsLastWeek, String(Math.abs(STATS.reviewVsLastWeek)), "down")}
-          note={review ? fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) }) : ""}
+          // A count of what is waiting now has no like day to set it against; how long the oldest has waited says more.
+          keepNote
+          note={
+            review ? (
+              <>
+                {/* A phone's card is too narrow for the full wording. */}
+                <span className="oi-foot-wide">
+                  {fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) })}
+                </span>
+                <span className="oi-only-phone">
+                  {fill(t("oldest {t}"), { t: duration(oldestWait(orders), lang) })}
+                </span>
+              </>
+            ) : (
+              ""
+            )
+          }
           to="queue"
           params={{ filter: "review" }}
         />
@@ -144,7 +159,9 @@ export default function Overview() {
           note={t("message to ERP")}
         />
       </div>
-      {isToday && <p className="oi-sub oi-kpis-vs">{t("Changes are against the same day last week.")}</p>}
+      {isToday && (
+        <p className="oi-sub oi-kpis-vs">{t("Changes are against the same day last week, by this time.")}</p>
+      )}
 
       {range !== "yesterday" && next.length > 0 && (
         <section className="oi-tray oi-next" aria-labelledby="oi-next-title">
@@ -401,6 +418,7 @@ function Kpi({
   value,
   change,
   note,
+  keepNote = false,
   to,
   params,
 }: {
@@ -410,7 +428,9 @@ function Kpi({
   value: number | string;
   /** A change against an earlier period. Left out when there is nothing to compare with. */
   change?: Change;
-  note: string;
+  note: React.ReactNode;
+  /** Show the note on a phone as well, where the others are left out for room. */
+  keepNote?: boolean;
   /** The screen this figure opens, with the filter to start on. */
   to?: View;
   params?: Record<string, string>;
@@ -443,7 +463,7 @@ function Kpi({
             {change.text}
           </span>
         )}
-        <span className="oi-sub oi-clip">{note}</span>
+        <span className={keepNote ? "oi-sub oi-clip is-kept" : "oi-sub oi-clip"}>{note}</span>
       </div>
     </>
   );

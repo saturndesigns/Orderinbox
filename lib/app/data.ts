@@ -549,7 +549,6 @@ export const SENT_HISTORY: Order[] = ["21", "20", "19", "18", "17", "16", "15", 
 export const STATS = {
   // Every change is against the same day last week, because orders follow the weekday. A minus is a fall.
   ordersVsLastWeek: 8.2,
-  reviewVsLastWeek: -2,
   sentVsLastWeek: 11.2,
   timePerOrder: "1:42",
   /** Seconds. */

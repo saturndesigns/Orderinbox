@@ -3500,6 +3500,9 @@ html.oi-under-sky {
   .oi-foot-wide {
     display: none;
   }
+  .oi-kpi-foot .oi-sub.is-kept {
+    display: block;
+  }
   .oi-only-phone {
     display: inline;
   }
