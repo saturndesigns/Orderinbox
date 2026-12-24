@@ -14,7 +14,7 @@ import {
   type Order,
   type UnitId,
 } from "@/lib/app/data";
-import { parseQty, qtyText, readTyped, when } from "@/lib/app/logic";
+import { parseQty, qtyText, readHeading, readTyped, when } from "@/lib/app/logic";
 import type { Lang, T } from "@/lib/i18n";
 import Icon from "@/components/app/Icon";
 import { useModal } from "@/components/app/OrderDrawer";
@@ -79,6 +79,9 @@ function Form({
   const [file, setFile] = useState<string>("");
   const [words, setWords] = useState("");
   const [reading, setReading] = useState(false);
+  // Written out, the order says who it is for and when as well. A field shows only for what the words left out.
+  const [ask, setAsk] = useState({ customer: false, day: false });
+  const [noLines, setNoLines] = useState(false);
 
   const customers = [...CUSTOMERS].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
   const products = [...PRODUCTS].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
@@ -88,24 +91,22 @@ function Form({
   const badQty = (r: Row) => parseQty(r.qty) === null;
   const timeOk = /^\d\d:\d\d$/.test(time);
   const ready =
-    customer !== "" &&
-    timeOk &&
-    (how === "write"
+    how === "write"
       ? words.trim() !== ""
-      : how === "file"
-        ? file !== ""
-        : filled.length > 0 && !filled.some(badQty));
+      : customer !== "" &&
+        timeOk &&
+        (how === "file" ? file !== "" : filled.length > 0 && !filled.some(badQty));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setTried(true);
     if (!ready) return;
-    const order = (lines: Line[]): Order => ({
+    const order = (lines: Line[], who = customer, at = `${day}T${time}`): Order => ({
       id: nextId,
-      customer: CUSTOMERS.find((c) => c.code === customer)!,
+      customer: CUSTOMERS.find((c) => c.code === who)!,
       source: "typed",
       received: NOW.slice(11),
-      delivery: `${day}T${time}`,
+      delivery: at,
       greet: { en: "", el: "" },
       bye: { en: "", el: "" },
       lines,
@@ -128,8 +129,25 @@ function Form({
     }
     if (how === "write") {
       // The pause stands in for the reader's work; the back end will answer here.
+      const read = readHeading(words, CUSTOMERS, NOW);
+      // A field the person filled in wins over the words; one still hidden is whatever the words said.
+      const who = (ask.customer && customer) || read.customer;
+      const on = ask.day ? day : read.day;
+      const at = ask.day ? time : (read.time ?? "07:00");
+      const lines = readTyped(read.rest, lang, PRODUCTS, (n) => `${nextId}-${n}`);
       setReading(true);
-      setTimeout(() => onAdd(order(readTyped(words, lang, PRODUCTS, (n) => `${nextId}-${n}`))), 900);
+      setTimeout(() => {
+        const missing = { customer: !who, day: !on || !/^\d\d:\d\d$/.test(at) };
+        setNoLines(lines.length === 0);
+        if (missing.customer || missing.day || lines.length === 0) {
+          setAsk((now) => ({ customer: now.customer || missing.customer, day: now.day || missing.day }));
+          if (!ask.day && read.day) setDay(read.day);
+          if (!ask.day && read.time) setTime(read.time);
+          setReading(false);
+          return;
+        }
+        onAdd(order(lines, who!, `${on}T${at}`));
+      }, 900);
       return;
     }
     const lines: Line[] = filled.map((r, i) => {
@@ -166,47 +184,6 @@ function Form({
       </header>
 
       <div className="oi-sheet-body">
-        <div>
-          <span className="oi-label">{t("Customer")}</span>
-          <Picker
-            label={t("Customer")}
-            value={customer}
-            wide
-            onChange={setCustomer}
-            choices={[
-              { value: "", name: t("Choose a customer") },
-              ...customers.map((c) => ({ value: c.code, name: c.name[lang], meta: c.code })),
-            ]}
-          />
-          {tried && customer === "" && (
-            <span className="oi-wrong" role="alert">
-              {t("Choose who the order is for")}
-            </span>
-          )}
-        </div>
-
-        <div className="oi-pair">
-          <div>
-            <span className="oi-label">{t("Delivery day")}</span>
-            <Picker
-              label={t("Delivery day")}
-              value={day}
-              wide
-              onChange={setDay}
-              choices={days().map((d) => {
-                const w = when(`${d}T00:00`, lang);
-                return { value: d, name: `${w.weekday} ${w.day} ${w.month}` };
-              })}
-            />
-          </div>
-          <label>
-            <span className="oi-label">{t("Time")}</span>
-            <span className="oi-field">
-              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-            </span>
-          </label>
-        </div>
-
         <div className="oi-how" role="group" aria-label={t("How to enter the order")}>
           <button
             type="button"
@@ -239,18 +216,18 @@ function Form({
 
         {how === "write" && (
           <label>
-            <span className="oi-label">{t("The order, as the customer said it")}</span>
+            <span className="oi-label">{t("Who it is for, when, and what they want")}</span>
             <span className={tried && words.trim() === "" ? "oi-field is-area is-wrong" : "oi-field is-area"}>
               <textarea
                 rows={5}
                 value={words}
-                placeholder={t("2 cs feta, 5 kg tomatoes, 3 olive oil")}
+                placeholder={t("Akti Hotel, Thursday 7am: 2 cs feta, 5 kg tomatoes, 3 olive oil")}
                 onChange={(e) => setWords(e.target.value)}
               />
             </span>
             <span className="oi-sub">
               {t(
-                "Order Inbox reads it into lines and marks any it is unsure of. You check them before sending.",
+                "Write it all in one go. Order Inbox reads the customer, the delivery and each line, and marks anything it is unsure of.",
               )}
             </span>
             {tried && words.trim() === "" && (
@@ -259,6 +236,64 @@ function Form({
               </span>
             )}
           </label>
+        )}
+
+        {how === "write" && (ask.customer || ask.day || noLines) && (
+          <p className="oi-unread" role="alert">
+            <Icon name="alert" size={14} />
+            {noLines
+              ? t("That says who and when, but not what they want. Add the products.")
+              : ask.customer && ask.day && !customer
+                ? t("The words don’t say who it is for or when. Fill those in below.")
+                : ask.customer && !customer
+                  ? t("The words don’t say who it is for. Choose the customer below.")
+                  : t("The words don’t say when it is wanted. Set the delivery below.")}
+          </p>
+        )}
+
+        {(how !== "write" || ask.customer) && (
+          <div>
+            <span className="oi-label">{t("Customer")}</span>
+            <Picker
+              label={t("Customer")}
+              value={customer}
+              wide
+              onChange={setCustomer}
+              choices={[
+                { value: "", name: t("Choose a customer") },
+                ...customers.map((c) => ({ value: c.code, name: c.name[lang], meta: c.code })),
+              ]}
+            />
+            {tried && customer === "" && how !== "write" && (
+              <span className="oi-wrong" role="alert">
+                {t("Choose who the order is for")}
+              </span>
+            )}
+          </div>
+        )}
+
+        {(how !== "write" || ask.day) && (
+          <div className="oi-pair">
+            <div>
+              <span className="oi-label">{t("Delivery day")}</span>
+              <Picker
+                label={t("Delivery day")}
+                value={day}
+                wide
+                onChange={setDay}
+                choices={days().map((d) => {
+                  const w = when(`${d}T00:00`, lang);
+                  return { value: d, name: `${w.weekday} ${w.day} ${w.month}` };
+                })}
+              />
+            </div>
+            <label>
+              <span className="oi-label">{t("Time")}</span>
+              <span className="oi-field">
+                <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+              </span>
+            </label>
+          </div>
         )}
 
         {how === "file" && (

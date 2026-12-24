@@ -1862,6 +1862,22 @@ a.oi-kpi:active {
   color: var(--surface);
   box-shadow: none;
 }
+.oi-unread {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fbe9d7;
+  color: #6b3a10;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.oi-unread svg {
+  flex: none;
+  margin-top: 2px;
+}
 .oi-drop {
   display: flex;
   align-items: center;

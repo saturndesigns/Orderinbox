@@ -173,6 +173,133 @@ export function readTyped(text: string, lang: Lang, all: Product[], idOf: (n: nu
     });
 }
 
+const WORD = (w: string) =>
+  [...w.normalize("NFD").replace(/\p{M}/gu, "")]
+    .map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\p{M}*")
+    .join("");
+const whole = (alt: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${alt})(?![\\p{L}\\p{N}])`, "giu");
+/** Words that say what kind of place a customer is, not which one. */
+const KINDS = new Set(
+  "taverna cafe grill meze hotel fish tavern bistro souvlaki bakery beach restaurant wine ταβερνα καφε ψησταρια μεζεδοπωλειο ξενοδοχειο ψαροταβερνα μπιστρο σουβλακι αρτοποιειο εστιατοριο".split(
+    " ",
+  ),
+);
+const WEEKDAYS = [
+  "sunday|sun|κυριακη",
+  "monday|mon|δευτερα",
+  "tuesday|tues?|τριτη",
+  "wednesday|wed|τεταρτη",
+  "thursday|thurs?|thu|πεμπτη",
+  "friday|fri|παρασκευη",
+  "saturday|sat|σαββατο",
+];
+const FILLER =
+  "for|on|at|to|by|deliver|delivery|order|morning|για|την|τη|το|τον|στις|στη|στην|στο|παραδοση|ωρα|πρωι";
+
+/**
+ * Who an order is for and when it is wanted, read out of the same words as the order itself: "Akti Hotel,
+ * Thursday 7am: 2 cs feta". A stand-in for the AI reader. Whatever it finds is taken out of the text; `rest` is
+ * what remains, the lines. A customer is known by its full name, or by the one word of it no other customer has.
+ */
+export function readHeading(text: string, customers: { code: string; name: L }[], now: string) {
+  const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+  const tokens = (c: { name: L }) =>
+    [c.name.en, c.name.el]
+      .flatMap((n) => plain(n).split(/[^\p{L}\p{N}]+/u))
+      .filter((w) => w.length >= 4 && !KINDS.has(w));
+  const count = new Map<string, number>();
+  for (const c of customers) for (const w of new Set(tokens(c))) count.set(w, (count.get(w) ?? 0) + 1);
+
+  let customer: string | null = null;
+  let day: string | null = null;
+  let time: string | null = null;
+  const date = (plus: number) => {
+    const d = new Date(`${now.slice(0, 10)}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + plus);
+    return d.toISOString().slice(0, 10);
+  };
+  const today = new Date(`${now.slice(0, 10)}T12:00:00Z`).getUTCDay();
+  const hhmm = (h: number, m: number) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+
+  const rest = text
+    .normalize("NFD")
+    .split(/[\n,;]+|:\s+|\s+(?:and|και)\s+/i)
+    .map((seg) => {
+      let s = seg;
+      const take = (re: RegExp, on: (m: RegExpExecArray) => boolean | void) => {
+        const m = re.exec(s);
+        if (m && on(m) !== false) s = s.slice(0, m.index) + " " + s.slice(m.index + m[0].length);
+      };
+      if (!customer) {
+        for (const c of customers) {
+          const names = [c.name.en, c.name.el].map(WORD).join("|");
+          take(whole(names), () => void (customer = c.code));
+          if (customer) break;
+        }
+      }
+      // One telling word is enough, but never inside a line that opens with an amount: "3 ελιές" is olives.
+      if (!customer && !/^\s*\d/.test(s)) {
+        for (const c of customers) {
+          const own = tokens(c).filter((w) => count.get(w) === 1);
+          if (own.length === 0) continue;
+          take(whole(own.map(WORD).join("|")), () => void (customer = c.code));
+          if (customer) {
+            // The rest of the name ("Hotel", "Ο") goes with it.
+            s = s.replace(whole([...KINDS, "ο", "η", "το", "the"].map(WORD).join("|")), " ");
+            break;
+          }
+        }
+      }
+      if (!day) {
+        take(whole("today|σημερα".split("|").map(WORD).join("|")), () => void (day = date(0)));
+        take(whole("tomorrow|αυριο".split("|").map(WORD).join("|")), () => void (day ??= date(1)));
+        WEEKDAYS.forEach((names, n) =>
+          take(
+            whole(
+              names
+                .split("|")
+                .map((w) => (w.endsWith("?") ? w : WORD(w)))
+                .join("|"),
+            ),
+            () => {
+              if (day) return false;
+              day = date((n - today + 7) % 7 || 7);
+            },
+          ),
+        );
+      }
+      if (!time) {
+        const half = (h: number, m: number, ap: string | undefined) => {
+          const p = ap ? plain(ap).replace(/\./g, "") : "";
+          const hour = (p === "pm" || p === "μμ") && h < 12 ? h + 12 : h;
+          if (hour > 23 || m > 59) return false;
+          time = hhmm(hour, m);
+        };
+        const AP = "(a\\.?m\\.?|p\\.?m\\.?|π\\.?μ\\.?|μ\\.?μ\\.?)";
+        take(new RegExp(`(?<!\\d)(\\d{1,2}):(\\d\\d)(?!\\d)\\s*${AP}?(?![\\p{L}])`, "iu"), (m) =>
+          half(+m[1], +m[2], m[3]),
+        );
+        if (!time)
+          take(new RegExp(`(?<![\\d.,])(\\d{1,2})\\s*${AP}(?![\\p{L}])`, "iu"), (m) => half(+m[1], 0, m[2]));
+        if (!time)
+          take(new RegExp(`(?<![\\p{L}])(?:at|${WORD("στις")})\\s+(\\d{1,2})(?![\\d.,:])`, "iu"), (m) =>
+            half(+m[1], 0, undefined),
+          );
+      }
+      const left = s.replace(whole(FILLER.split("|").map(WORD).join("|")), " ");
+      return s === seg || /[\p{L}\p{N}]/u.test(left) ? s.replace(/\s+/g, " ").trim() : "";
+    })
+    .filter(Boolean)
+    .join("\n")
+    .normalize("NFC");
+  return {
+    customer: customer as string | null,
+    day: day as string | null,
+    time: time as string | null,
+    rest,
+  };
+}
+
 /** Products whose name, short name or code contains what was typed. */
 export function searchProducts(query: string, lang: Lang, all: { id: string; name: L; short: L }[]) {
   const q = query.trim().toLocaleLowerCase(lang);
