@@ -75,7 +75,138 @@ export const product = (id: string | null) => PRODUCTS.find((x) => x.id === id) 
 
 export type Customer = { code: string; name: L };
 
-export const CUSTOMERS: Customer[] = (
+/**
+ * The rest of the customer list, enough for the largest supplier the sample describes. Each is a kind of
+ * business and a name, put together the way such places are named. None of
+ * the names is used by the customers written out by hand, so those can still be told apart by one word.
+ */
+function moreCustomers(count: number): [string, string][] {
+  const kinds: [string, string][] = [
+    ["Taverna", "Ταβέρνα"],
+    ["Café", "Καφέ"],
+    ["Grill", "Ψησταριά"],
+    ["Restaurant", "Εστιατόριο"],
+    ["Hotel", "Ξενοδοχείο"],
+    ["Meze", "Μεζεδοπωλείο"],
+    ["Fish Tavern", "Ψαροταβέρνα"],
+    ["Bakery", "Αρτοποιείο"],
+    ["Souvlaki", "Σουβλάκι"],
+    ["Bar", "Μπαρ"],
+    ["Pizzeria", "Πιτσαρία"],
+    ["Ouzeri", "Ουζερί"],
+    ["Patisserie", "Ζαχαροπλαστείο"],
+    ["Kafeneio", "Καφενείο"],
+    ["Mini Market", "Μίνι Μάρκετ"],
+    ["Bistro", "Μπιστρό"],
+    ["Canteen", "Κυλικείο"],
+  ];
+  const names: [string, string][] = [
+    ["Glaros", "Ο Γλάρος"],
+    ["Limani", "Το Λιμάνι"],
+    ["Varka", "Η Βάρκα"],
+    ["Zefyros", "Ο Ζέφυρος"],
+    ["Karavi", "Το Καράβι"],
+    ["Gefyra", "Η Γέφυρα"],
+    ["Kavos", "Ο Κάβος"],
+    ["Pigadi", "Το Πηγάδι"],
+    ["Klimataria", "Η Κληματαριά"],
+    ["Molos", "Ο Μώλος"],
+    ["Kastro", "Το Κάστρο"],
+    ["Rematia", "Η Ρεματιά"],
+    ["Pyrgos", "Ο Πύργος"],
+    ["Perivoli", "Το Περιβόλι"],
+    ["Agkyra", "Η Άγκυρα"],
+    ["Kampos", "Ο Κάμπος"],
+    ["Alati", "Το Αλάτι"],
+    ["Kalyva", "Η Καλύβα"],
+    ["Vrachos", "Ο Βράχος"],
+    ["Koutouki", "Το Κουτούκι"],
+    ["Ammoudia", "Η Αμμουδιά"],
+    ["Lofos", "Ο Λόφος"],
+    ["Spiti", "Το Σπίτι"],
+    ["Liakada", "Η Λιακάδα"],
+    ["Anemos", "Ο Άνεμος"],
+    ["Chorio", "Το Χωριό"],
+    ["Gonia", "Η Γωνιά"],
+    ["Elaionas", "Ο Ελαιώνας"],
+    ["Nisi", "Το Νησί"],
+    ["Paragka", "Η Παράγκα"],
+    ["Ampelonas", "Ο Αμπελώνας"],
+    ["Feggari", "Το Φεγγάρι"],
+    ["Rodia", "Η Ροδιά"],
+    ["Psaras", "Ο Ψαράς"],
+    ["Panorama", "Το Πανόραμα"],
+    ["Sykia", "Η Συκιά"],
+    ["Kapetanios", "Ο Καπετάνιος"],
+    ["Balkoni", "Το Μπαλκόνι"],
+    ["Mouria", "Η Μουριά"],
+    ["Naftilos", "Ο Ναυτίλος"],
+    ["Platani", "Το Πλατάνι"],
+    ["Skala", "Η Σκάλα"],
+    ["Kavouras", "Ο Κάβουρας"],
+    ["Tzaki", "Το Τζάκι"],
+    ["Vrysi", "Η Βρύση"],
+    ["Tzitzikas", "Ο Τζίτζικας"],
+    ["Monopati", "Το Μονοπάτι"],
+    ["Agora", "Η Αγορά"],
+    ["Baxes", "Ο Μπαξές"],
+    ["Liotrivi", "Το Λιοτρίβι"],
+    ["Geitonia", "Η Γειτονιά"],
+    ["Vasilikos", "Ο Βασιλικός"],
+    ["Deilino", "Το Δειλινό"],
+    ["Paralia", "Η Παραλία"],
+    ["Dyosmos", "Ο Δυόσμος"],
+    ["Thymari", "Το Θυμάρι"],
+    ["Anatoli", "Η Ανατολή"],
+    ["Kelari", "Το Κελάρι"],
+    ["Avra", "Η Αύρα"],
+    ["Bostani", "Το Μποστάνι"],
+    ["Karydia", "Η Καρυδιά"],
+    ["Agnanti", "Το Αγνάντι"],
+    ["Lemonia", "Η Λεμονιά"],
+    ["Sokaki", "Το Σοκάκι"],
+    ["Dafni", "Η Δάφνη"],
+    ["Trata", "Η Τράτα"],
+    // Places named after whoever runs them.
+    ["Giorgos", "Ο Γιώργος"],
+    ["Marika", "Η Μαρίκα"],
+    ["Thanasis", "Ο Θανάσης"],
+    ["Stelios", "Ο Στέλιος"],
+    ["Roula", "Η Ρούλα"],
+    ["Vaggelis", "Ο Βαγγέλης"],
+    ["Takis", "Ο Τάκης"],
+    ["Katerina", "Η Κατερίνα"],
+    ["Spyros", "Ο Σπύρος"],
+    ["Manolis", "Ο Μανώλης"],
+    ["Voula", "Η Βούλα"],
+    ["Lefteris", "Ο Λευτέρης"],
+    ["Antonis", "Ο Αντώνης"],
+    ["Sofia", "Η Σοφία"],
+    ["Pantelis", "Ο Παντελής"],
+    ["Babis", "Ο Μπάμπης"],
+    ["Giannis", "Ο Γιάννης"],
+    ["Dimitris", "Ο Δημήτρης"],
+    ["Argyris", "Ο Αργύρης"],
+    ["Stavros", "Ο Σταύρος"],
+    ["Fotis", "Ο Φώτης"],
+    ["Christos", "Ο Χρήστος"],
+    ["Petros", "Ο Πέτρος"],
+    ["Ilias", "Ο Ηλίας"],
+    ["Michalis", "Ο Μιχάλης"],
+    ["Tasos", "Ο Τάσος"],
+    ["Aris", "Ο Άρης"],
+  ];
+  const made = new Map<string, [string, string]>();
+  for (let i = 0; made.size < count; i++) {
+    const [en, el] = names[i % names.length];
+    const [kindEn, kindEl] = kinds[(i * 5 + Math.floor(i / names.length) * 3) % kinds.length];
+    made.set(`${en} ${kindEn}`, [`${en} ${kindEn}`, `${kindEl} ${el}`]);
+  }
+  return [...made.values()];
+}
+
+/** Every customer the sample can draw on. A supplier of a given size has the first so many of them. */
+const ALL_CUSTOMERS: Customer[] = (
   [
     ["Platanos Taverna", "Ταβέρνα Ο Πλάτανος"],
     ["Café Aigli", "Καφέ Αίγλη"],
@@ -102,6 +233,7 @@ export const CUSTOMERS: Customer[] = (
     ["Nisos Suites", "Nisos Suites"],
     ["Dromos Deli", "Deli Ο Δρόμος"],
     // The eight below have no order today. The first five ordered on earlier days; the last three never have.
+    // After them comes the rest of the list, made up by moreCustomers.
     ["Kochyli Taverna", "Ταβέρνα Το Κοχύλι"],
     ["Roloi Bar", "Bar Το Ρολόι"],
     ["Liostasi Hotel", "Ξενοδοχείο Λιοστάσι"],
@@ -110,8 +242,13 @@ export const CUSTOMERS: Customer[] = (
     ["Plateia Café", "Καφέ Η Πλατεία"],
     ["Ilios Catering", "Catering Ο Ήλιος"],
     ["Ammos Beach Bar", "Beach Bar Η Άμμος"],
-  ] as const
-).map(([en, el], i) => ({ code: i === 0 ? "C-00418" : `C-00${300 + i * 7}`, name: { en, el } }));
+  ] as [string, string][]
+)
+  .concat(moreCustomers(388))
+  .map(([en, el], i) => ({
+    code: i === 0 ? "C-00418" : `C-${String(300 + i * 7).padStart(5, "0")}`,
+    name: { en, el },
+  }));
 
 /** How the order reached us. Voice notes and photos arrive inside Viber or WhatsApp; `via` says which.
  * "typed" is an order a person at the desk typed in themselves, after a call or a visit. */
@@ -276,7 +413,7 @@ const BYE: L[] = [
 const featured: Order[] = [
   {
     id: "ORD-2291",
-    customer: CUSTOMERS[0],
+    customer: ALL_CUSTOMERS[0],
     source: "viber",
     received: "08:42",
     delivery: "2026-12-23T07:00",
@@ -297,7 +434,7 @@ const featured: Order[] = [
   },
   {
     id: "ORD-2288",
-    customer: CUSTOMERS[1],
+    customer: ALL_CUSTOMERS[1],
     source: "whatsapp",
     received: "08:15",
     delivery: "2026-12-23T07:30",
@@ -316,7 +453,7 @@ const featured: Order[] = [
   },
   {
     id: "ORD-2285",
-    customer: CUSTOMERS[2],
+    customer: ALL_CUSTOMERS[2],
     source: "voice",
     via: "viber",
     received: "07:58",
@@ -335,7 +472,7 @@ const featured: Order[] = [
   },
   {
     id: "ORD-2281",
-    customer: CUSTOMERS[3],
+    customer: ALL_CUSTOMERS[3],
     source: "photo",
     via: "whatsapp",
     received: "07:40",
@@ -360,7 +497,7 @@ const featured: Order[] = [
   },
   {
     id: "ORD-2274",
-    customer: CUSTOMERS[4],
+    customer: ALL_CUSTOMERS[4],
     source: "email",
     received: "07:12",
     delivery: "2026-12-24T07:00",
@@ -449,7 +586,7 @@ const generated: Order[] = SOURCES.map((source, n) => {
   const minute = 5 + ((k * 37) % 170);
   return {
     id: `ORD-${2230 + k}`,
-    customer: CUSTOMERS[k],
+    customer: ALL_CUSTOMERS[k],
     source,
     via: source === "voice" || source === "photo" ? (k % 2 ? "viber" : "whatsapp") : undefined,
     received: `${String(6 + Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`,
@@ -464,7 +601,10 @@ const generated: Order[] = SOURCES.map((source, n) => {
 });
 
 // One of the day's email orders came as an Excel file: more lines than a message holds, each one a row of the customer's sheet.
-const row = (id: string, qty: number, productId: string): Line => ({ ...sure(id, qty, productId), said: product(productId)!.short });
+const row = (id: string, qty: number, productId: string): Line => ({
+  ...sure(id, qty, productId),
+  said: product(productId)!.short,
+});
 const sheetOrder = generated.find((o) => o.id === "ORD-2247")!;
 sheetOrder.attachment = { name: { en: "order-week-52.xlsx", el: "παραγγελία-εβδ-52.xlsx" }, kind: "sheet" };
 sheetOrder.greet = {
@@ -493,20 +633,30 @@ sheetOrder.lines = [
   row("n", 3, "FLO-0070"),
 ];
 
+/** A small repeatable source of numbers between 0 and 1, so the sample is the same on every load. */
+const dice = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const clock = (min: number) =>
+  `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+/** The desk opens at half past six. What came in before then is waiting, and is sent first, one after another. */
+const OPENS = 6 * 60 + 30;
+
 /** The lines a file uploaded in "Add order" is read into. Every upload gets these: nothing reads the real file yet. */
 export const UPLOAD_SAMPLE: Line[] = sheetOrder.lines;
 
 const KOSTAS: L = { en: "Kostas", el: "Κώστας" };
-const plus = (hhmm: string, min: number) => {
-  const total = Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5)) + min;
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-};
 /** Fills in what the ERP hands back for a sent order. The numbers are samples; the real ones come from SoftOne. */
 const stamp = (o: Order, day: string, n: number): Order =>
   o.sent
     ? {
         ...o,
-        sentAt: `${day}T${plus(o.received, 4 + (n % 7))}`,
+        // Nothing is sent before the desk opens.
+        sentAt: o.sentAt ?? `${day}T${clock(Math.max(minutesOf(o.received), OPENS) + 4 + (n % 7))}`,
         approvedBy: n % 3 === 0 ? KOSTAS : USER.name,
         erpNo: erpNumber(4700 + n),
       }
@@ -515,45 +665,322 @@ export const erpNumber = (n: number) => `SO-${String(n).padStart(6, "0")}`;
 /** The number the next order sent from the screen gets. */
 export const NEXT_ERP_NO = 4900;
 
-export const SAMPLE_ORDERS: Order[] = [...featured, ...generated].map((o, i) =>
-  stamp(o, NOW.slice(0, 10), 100 + i),
-);
+/**
+ * How big a supplier the sample describes. It is chosen in "Your settings", so the same prototype can be shown
+ * to a family firm and to a regional distributor with figures each would recognise.
+ */
+export type Size = "small" | "medium" | "large";
+export const SIZES: Size[] = ["small", "medium", "large"];
+type Shape = {
+  /** Orders on an ordinary weekday. */
+  perDay: number;
+  customers: number;
+  /** Products in the supplier's own list. The screen shows the ones ordered most. */
+  products: number;
+  /** Which of the nineteen patterned orders of today this size has. All of them when left out. */
+  keep?: number[];
+  /** Orders that came in before the desk opened. */
+  overnight: number;
+  /** Further orders of this morning: sent already, ready to send, and waiting on a person. */
+  more: { sent: number; ready: number; review: number };
+  /** Which run of made-up earlier days is used: one where last week sits a little under today. */
+  seed: number;
+};
+export const SHAPES: Record<Size, Shape> = {
+  small: {
+    perDay: 25,
+    customers: 70,
+    products: 1900,
+    keep: [5, 7, 8, 11, 12, 17],
+    overnight: 5,
+    more: { sent: 0, ready: 0, review: 0 },
+    seed: 23,
+  },
+  medium: {
+    perDay: 60,
+    customers: 180,
+    products: 6480,
+    overnight: 14,
+    more: { sent: 0, ready: 0, review: 0 },
+    seed: 16,
+  },
+  large: {
+    perDay: 150,
+    customers: 420,
+    products: 14200,
+    overnight: 34,
+    more: { sent: 15, ready: 13, review: 5 },
+    seed: 1,
+  },
+};
 
-/** Orders sent on earlier days: what the Sent screen keeps once the day's list has moved on. */
-export const SENT_HISTORY: Order[] = ["21", "20", "19", "18", "17", "16", "15", "14"].flatMap((day, d) =>
-  Array.from({ length: 6 }, (_, n) => {
-    const k = d * 6 + n;
-    const source = SOURCES[(k * 5 + 2) % SOURCES.length];
-    const minute = 20 + ((k * 53) % 400);
-    const order: Order = {
-      id: `ORD-${2190 - k}`,
-      // Earlier orders are spread over every customer but the last three, who have never ordered.
-      customer: CUSTOMERS[(k * 7 + 3) % (CUSTOMERS.length - 3)],
+/**
+ * Tavernas and bars order after they close. These came in between midnight and the desk opening, for delivery
+ * this morning, and were the first sent.
+ */
+const overnight = (count: number): Order[] => {
+  const late = Math.round(count * 0.64);
+  return Array.from({ length: count }, (_, n) => {
+    const roll = dice(700 + n);
+    const minute =
+      n < late
+        ? 6 + Math.floor((n * 94) / late) + Math.floor(roll() * 6)
+        : 320 + Math.floor(((n - late) * 64) / (count - late)) + Math.floor(roll() * 5);
+    const source: Source = (["viber", "whatsapp", "viber", "voice", "viber", "whatsapp", "email"] as const)[
+      n % 7
+    ];
+    const from = Math.floor(roll() * POOL.length);
+    return {
+      // Numbered just below the morning's orders, the last of them highest.
+      id: `ORD-${2234 - (count - 1 - n)}`,
+      customer: ALL_CUSTOMERS[32 + n],
       source,
-      via: source === "voice" || source === "photo" ? (k % 2 ? "viber" : "whatsapp") : undefined,
-      received: `${String(6 + Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`,
-      delivery: `2026-12-${Number(day) + 1}T${String(7 + (k % 5)).padStart(2, "0")}:${k % 2 ? "30" : "00"}`,
-      greet: source === "photo" ? { en: "", el: "" } : HELLO[k % HELLO.length],
-      bye: source === "photo" ? { en: "", el: "" } : BYE[k % BYE.length],
-      lines: Array.from({ length: 2 + ((k * 3) % 6) }, (_, j) =>
-        sure(String.fromCharCode(97 + j), 1 + ((k + j * 4) % 9), POOL[(k * 2 + j * 7) % POOL.length].id),
+      via: source === "voice" ? (n % 2 ? "viber" : "whatsapp") : undefined,
+      received: clock(minute),
+      delivery: `2026-12-22T${clock(8 * 60 + ((n * 15) % 240))}`,
+      greet: HELLO[(n + 1) % HELLO.length],
+      bye: BYE[n % BYE.length],
+      lines: Array.from({ length: 3 + Math.floor(roll() * 5) }, (_, j) =>
+        sure(String.fromCharCode(97 + j), 1 + Math.floor(roll() * 10), POOL[(from + j * 7) % POOL.length].id),
       ),
       sent: true,
-      edited: k % 4 === 1,
+      edited: n % 9 === 5,
+      sentAt: `${NOW.slice(0, 10)}T${clock(OPENS + 2 + n * (count > 20 ? 2 : 3))}`,
     };
-    return stamp(order, `2026-12-${day}`, 60 - k);
-  }),
-);
-
-/** Figures the screens show but that only history can give. Sample values, as drawn in the design. */
-export const STATS = {
-  // Every change is against the same day last week, because orders follow the weekday. A minus is a fall.
-  ordersVsLastWeek: 8.2,
-  sentVsLastWeek: 11.2,
-  timePerOrder: "1:42",
-  /** Seconds. */
-  timeVsLastWeek: -18,
+  });
 };
+
+/** Order numbers this morning's written-out orders leave free. */
+const SPARE = [
+  ...Array.from({ length: 20 }, (_, i) => 2254 + i),
+  ...[2275, 2276, 2277, 2278, 2279, 2280, 2282, 2283, 2284, 2286, 2287, 2289, 2290],
+];
+/** A busier desk's further orders of the morning, after the customers the night's orders came from. */
+const further = ({ sent, ready, review }: Shape["more"], firstCustomer: number): Order[] => {
+  const trouble = Object.values(TROUBLE);
+  return [
+    ...Array.from({ length: sent }, (_, i) => ({
+      kind: "sent" as const,
+      minute: 395 + Math.floor((i * 105) / sent),
+    })),
+    ...Array.from({ length: ready }, (_, i) => ({
+      kind: "ready" as const,
+      minute: 455 + Math.floor((i * 79) / ready),
+    })),
+    ...Array.from({ length: review }, (_, i) => ({
+      kind: "review" as const,
+      minute: 438 + Math.floor((i * 92) / review),
+    })),
+  ]
+    .sort((a, b) => a.minute - b.minute)
+    .slice(0, SPARE.length)
+    .map(({ kind, minute }, j) => {
+      const roll = dice(900 + j);
+      const source: Source = (
+        ["viber", "whatsapp", "email", "viber", "photo", "whatsapp", "viber", "voice"] as const
+      )[j % 8];
+      const from = Math.floor(roll() * POOL.length);
+      const lines = Array.from({ length: 2 + Math.floor(roll() * 6) }, (_, n) =>
+        sure(String.fromCharCode(97 + n), 1 + Math.floor(roll() * 10), POOL[(from + n * 7) % POOL.length].id),
+      );
+      if (kind === "review") lines[0] = trouble[j % trouble.length]();
+      return {
+        id: `ORD-${SPARE[j]}`,
+        customer: ALL_CUSTOMERS[firstCustomer + j],
+        source,
+        via: source === "voice" || source === "photo" ? (j % 2 ? "viber" : "whatsapp") : undefined,
+        received: clock(minute),
+        delivery: `2026-12-23T${clock(7 * 60 + ((j * 20) % 360))}`,
+        greet: source === "photo" ? { en: "", el: "" } : HELLO[j % HELLO.length],
+        bye: source === "photo" ? { en: "", el: "" } : BYE[j % BYE.length],
+        lines,
+        sent: kind === "sent",
+        edited: kind === "sent" && j % 6 === 2,
+        truckInMin: kind === "sent" ? undefined : 200 + j * 9,
+      };
+    });
+};
+
+/** How many orders each earlier day had for a supplier taking sixty on a weekday: more towards the weekend,
+ * fewer on Saturday and none on Sunday, when what is written at night is entered on Monday. */
+const EARLIER: [day: string, orders: number][] = [
+  ["21", 63],
+  ["20", 0],
+  ["19", 41],
+  ["18", 72],
+  ["17", 64],
+  ["16", 57],
+  ["15", 59],
+  ["14", 61],
+];
+/** When in the day an order arrives: late at night, around the desk opening, through the morning, or after. */
+const arrives = (roll: number, part: number) =>
+  Math.floor(
+    roll < 0.13
+      ? 5 + part * 95
+      : roll < 0.35
+        ? 330 + part * 90
+        : roll < 0.82
+          ? 420 + part * 240
+          : 660 + part * 210,
+  );
+const CHANNELS: [Source, number][] = [
+  ["viber", 0.46],
+  ["whatsapp", 0.7],
+  ["email", 0.82],
+  ["voice", 0.92],
+  ["photo", 0.97],
+  ["typed", 1],
+];
+/** After the opening run the desk sends what is ready together, a few times a day. */
+const ROUNDS = [
+  9 * 60 + 5,
+  10 * 60 + 20,
+  11 * 60 + 30,
+  12 * 60 + 45,
+  14 * 60 + 5,
+  15 * 60 + 20,
+  16 * 60 + 30,
+];
+
+/** Orders sent on earlier days: what the Sent screen keeps once the day's list has moved on. */
+const earlier = (shape: Shape, customers: Customer[]): Order[] => {
+  const roll = dice(shape.seed);
+  // How often a customer orders: the regulars most days, the next group a few times a week, most of the rest
+  // about weekly, and the last few not at all in these days. Three of the hand-written ones have never ordered.
+  const often = Math.max(24, Math.round(customers.length * 0.14));
+  const habit: number[] = customers.map((_, i) =>
+    i >= 24 && i < 29
+      ? 3
+      : i >= 29 && i < 32
+        ? 0
+        : i < often
+          ? 8
+          : i < customers.length * 0.45
+            ? 3
+            : i < customers.length * 0.92
+              ? 1
+              : 0,
+  );
+  const habits = habit.reduce((a, b) => a + b, 0);
+  const regular = () => {
+    let at = roll() * habits;
+    return customers[habit.findIndex((w) => (at -= w) < 0)];
+  };
+  let k = 0;
+  return EARLIER.flatMap(([day, sixty]) => {
+    const count = Math.round((sixty * shape.perDay) / 60);
+    const times = Array.from({ length: count }, () => arrives(roll(), roll())).sort((a, b) => a - b);
+    let desk = OPENS;
+    const queue = new Map<number, number>();
+    const sentAt = times.map((min) => {
+      // Before opening: sent in turn once the desk opens.
+      if (min < OPENS)
+        return (desk += shape.perDay > 100 ? 1 + Math.floor(roll() * 2) : 2 + Math.floor(roll() * 2));
+      // Some cannot wait and go within minutes. The rest go with the next round, or the one after if a line needed a person.
+      if (roll() < 0.25) return min + 4 + Math.floor(roll() * 7);
+      const next = ROUNDS.findIndex((r) => r > min);
+      if (next < 0) return min + 10 + Math.floor(roll() * 20);
+      const round = ROUNDS[Math.min(next + (roll() < 0.2 ? 1 : 0), ROUNDS.length - 1)];
+      queue.set(round, (queue.get(round) ?? -1) + 1);
+      return round + Math.floor(queue.get(round)! / (shape.perDay > 100 ? 2 : 1));
+    });
+    const seen = new Set<string>();
+    // Newest first, so order numbers fall as the list goes back in time.
+    return times
+      .map((min, n) => ({ min, sent: sentAt[n] }))
+      .reverse()
+      .map(({ min, sent }) => {
+        const at = roll();
+        const source = CHANNELS.find(([, upTo]) => at < upTo)![0];
+        const from = Math.floor(roll() * POOL.length);
+        // A customer orders once a day at most.
+        let customer = regular();
+        for (let tries = 0; seen.has(customer.code) && tries < 8; tries++) customer = regular();
+        seen.add(customer.code);
+        const order: Order = {
+          id: `ORD-${2190 - k}`,
+          customer,
+          source,
+          via: source === "voice" || source === "photo" ? (k % 2 ? "viber" : "whatsapp") : undefined,
+          received: clock(min),
+          delivery: `2026-12-${Number(day) + 1}T${String(7 + (k % 5)).padStart(2, "0")}:${k % 2 ? "30" : "00"}`,
+          greet: source === "photo" ? { en: "", el: "" } : HELLO[k % HELLO.length],
+          bye: source === "photo" ? { en: "", el: "" } : BYE[k % BYE.length],
+          lines: Array.from({ length: 2 + Math.floor(roll() * 7) }, (_, j) =>
+            sure(
+              String.fromCharCode(97 + j),
+              1 + Math.floor(roll() * 10),
+              POOL[(from + j * 7) % POOL.length].id,
+            ),
+          ),
+          sent: true,
+          edited: roll() < 0.18,
+          sentAt: `2026-12-${day}T${clock(Math.min(sent, 23 * 60 + 50))}`,
+          approvedBy: k % 3 === 0 ? KOSTAS : USER.name,
+          erpNo: erpNumber(4790 - k),
+        };
+        k++;
+        return order;
+      });
+  });
+};
+
+/** How long an order waited: from its message arriving, or from the desk opening if it came before, to the ERP. */
+export const waited = (o: Order) => minutesOf(o.sentAt!.slice(11)) - Math.max(minutesOf(o.received), OPENS);
+/** The average wait of the orders given, in minutes. */
+export const averageWait = (sent: Order[]) =>
+  sent.length ? Math.round(sent.reduce((n, o) => n + waited(o), 0) / sent.length) : 0;
+
+/** Everything the screens show for a supplier of one size. */
+export type Sample = {
+  size: Size;
+  customers: Customer[];
+  /** Today's orders. */
+  orders: Order[];
+  /** Orders sent on earlier days. */
+  history: Order[];
+  /** The same day last week up to this time of day, which today's figures are set against: orders in, orders
+   * sent to the ERP, and their average wait in minutes. */
+  lastWeekByNow: { orders: number; sent: number; wait: number };
+  /** How many products the supplier's own list holds. */
+  products: number;
+  perDay: number;
+};
+const made = new Map<Size, Sample>();
+/** The sample for a size. Built once, and the same every time. */
+export function sample(size: Size): Sample {
+  const ready = made.get(size);
+  if (ready) return ready;
+  const shape = SHAPES[size];
+  const customers = ALL_CUSTOMERS.slice(0, shape.customers);
+  const orders = [
+    ...featured,
+    ...generated.filter((_, n) => !shape.keep || shape.keep.includes(n + 5)),
+    ...overnight(shape.overnight),
+    ...further(shape.more, 32 + shape.overnight),
+  ].map((o, i) => stamp(o, NOW.slice(0, 10), 100 + i));
+  const history = earlier(shape, customers);
+  const day = new Date(`${NOW.slice(0, 10)}T12:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - 7);
+  const then = history.filter((o) => o.sentAt!.startsWith(day.toISOString().slice(0, 10)));
+  const gone = then.filter((o) => o.sentAt!.slice(11) <= NOW.slice(11));
+  const built: Sample = {
+    size,
+    customers,
+    orders,
+    history,
+    lastWeekByNow: {
+      orders: then.filter((o) => o.received <= NOW.slice(11)).length,
+      sent: gone.length,
+      wait: averageWait(gone),
+    },
+    products: shape.products,
+    perDay: shape.perDay,
+  };
+  made.set(size, built);
+  return built;
+}
 
 /** What a new person sends once to link their Viber or WhatsApp to their login. A sample value. */
 export const LINK_CODE = "482 913";

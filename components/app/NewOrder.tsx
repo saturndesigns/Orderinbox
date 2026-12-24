@@ -4,12 +4,12 @@
 // other, already matched, because the person picked each product themselves.
 import { useState } from "react";
 import {
-  CUSTOMERS,
   NOW,
   PRODUCTS,
   UNITS,
   UPLOAD_SAMPLE,
   product,
+  type Customer,
   type Line,
   type Order,
   type UnitId,
@@ -35,6 +35,7 @@ export default function NewOrder({
   open,
   lang,
   t,
+  customers,
   nextId,
   onAdd,
   onClose,
@@ -42,6 +43,8 @@ export default function NewOrder({
   open: boolean;
   lang: Lang;
   t: T;
+  /** The customers an order can be for. */
+  customers: Customer[];
   /** The number the new order takes, such as "ORD-2315". */
   nextId: string;
   onAdd: (order: Order) => void;
@@ -51,7 +54,17 @@ export default function NewOrder({
   return (
     <dialog className="oi-dialog is-new" aria-labelledby="oi-new-title" {...modal}>
       {/* The key starts the form afresh each time it opens. */}
-      {open && <Form key={nextId} lang={lang} t={t} nextId={nextId} onAdd={onAdd} onClose={onClose} />}
+      {open && (
+        <Form
+          key={nextId}
+          lang={lang}
+          t={t}
+          all={customers}
+          nextId={nextId}
+          onAdd={onAdd}
+          onClose={onClose}
+        />
+      )}
     </dialog>
   );
 }
@@ -59,12 +72,14 @@ export default function NewOrder({
 function Form({
   lang,
   t,
+  all,
   nextId,
   onAdd,
   onClose,
 }: {
   lang: Lang;
   t: T;
+  all: Customer[];
   nextId: string;
   onAdd: (order: Order) => void;
   onClose: () => void;
@@ -83,7 +98,7 @@ function Form({
   const [ask, setAsk] = useState({ customer: false, day: false });
   const [noLines, setNoLines] = useState(false);
 
-  const customers = [...CUSTOMERS].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
+  const customers = [...all].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
   const products = [...PRODUCTS].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
   const set = (key: number, to: Partial<Row>) =>
     setRows((now) => now.map((r) => (r.key === key ? { ...r, ...to } : r)));
@@ -103,7 +118,7 @@ function Form({
     if (!ready) return;
     const order = (lines: Line[], who = customer, at = `${day}T${time}`): Order => ({
       id: nextId,
-      customer: CUSTOMERS.find((c) => c.code === who)!,
+      customer: all.find((c) => c.code === who)!,
       source: "typed",
       received: NOW.slice(11),
       delivery: at,
@@ -129,7 +144,7 @@ function Form({
     }
     if (how === "write") {
       // The pause stands in for the reader's work; the back end will answer here.
-      const read = readHeading(words, CUSTOMERS, NOW);
+      const read = readHeading(words, all, NOW);
       // A field the person filled in wins over the words; one still hidden is whatever the words said.
       const who = (ask.customer && customer) || read.customer;
       const on = ask.day ? day : read.day;

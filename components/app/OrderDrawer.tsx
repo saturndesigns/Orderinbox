@@ -3,7 +3,7 @@
 // One order, opened from the list: what the customer wrote beside what was read from it, then approve.
 import { useEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
-import { CUSTOMERS, UNITS, product, type Line, type Order } from "@/lib/app/data";
+import { UNITS, product, type Customer, type Line, type Order } from "@/lib/app/data";
 import { duration, fill, lineName, messageParts, openLines, qtyText, statusOf, when } from "@/lib/app/logic";
 import Icon from "@/components/app/Icon";
 import Picker from "@/components/app/Picker";
@@ -46,6 +46,7 @@ export default function OrderDrawer({
   order,
   lang,
   t,
+  customers,
   sending,
   onClose,
   onLine,
@@ -57,6 +58,8 @@ export default function OrderDrawer({
   order: Order | null;
   lang: Lang;
   t: T;
+  /** The customers an order can be moved to. */
+  customers: Customer[];
   sending: boolean;
   onClose: () => void;
   onLine: (line: Line) => void;
@@ -77,6 +80,7 @@ export default function OrderDrawer({
           o={o}
           lang={lang}
           t={t}
+          customers={customers}
           sending={sending}
           onClose={onClose}
           onLine={onLine}
@@ -94,6 +98,7 @@ function Body({
   o,
   lang,
   t,
+  customers,
   sending,
   onClose,
   onLine,
@@ -105,6 +110,7 @@ function Body({
   o: Order;
   lang: Lang;
   t: T;
+  customers: Customer[];
   sending: boolean;
   onClose: () => void;
   onLine: (line: Line) => void;
@@ -326,7 +332,7 @@ function Body({
                   heading={t("Change customer")}
                   value={o.customer.code}
                   onChange={onCustomer}
-                  choices={[...CUSTOMERS]
+                  choices={[...customers]
                     .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang))
                     .map((c) => ({ value: c.code, name: c.name[lang], meta: c.code }))}
                 />

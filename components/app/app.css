@@ -2325,6 +2325,13 @@ a.oi-kpi:active {
   color: var(--ink);
   text-decoration: none;
 }
+/* A choice that is a button, not a link or a field: the browser's own border and centring come off. */
+.oi button.oi-option {
+  border: 0;
+  width: 100%;
+  text-align: start;
+  align-items: stretch;
+}
 .oi-option > span:first-child .oi-radio {
   width: 16px;
   height: 16px;

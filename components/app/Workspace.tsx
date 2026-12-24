@@ -8,14 +8,14 @@ import { useSearchParams } from "next/navigation";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/app/el";
 import {
-  CUSTOMERS,
   NEXT_ERP_NO,
   NOW,
-  SAMPLE_ORDERS,
-  SENT_HISTORY,
+  SIZES,
   TEAM,
   USER,
   erpNumber,
+  sample as sampleFor,
+  type Size,
   type Alias,
   type Line,
   type Member,
@@ -51,7 +51,11 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
 
   // A new workspace has nothing in it yet: no customers, no products, no orders.
   const [loaded, setLoaded] = useState(!fresh);
-  const [orders, setOrders] = useState<Order[]>(fresh ? [] : SAMPLE_ORDERS);
+  // How big a supplier the sample describes. A person showing the prototype picks it in "Your settings", and the
+  // choice is kept on this device. A link can ask for one too: /app?size=large.
+  const [size, setSizeNow] = useState<Size>("medium");
+  const sample = sampleFor(size);
+  const [orders, setOrders] = useState<Order[]>(fresh ? [] : sample.orders);
   const [aliases, setAliases] = useState<Alias[]>([]);
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -65,6 +69,20 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
   const [newOpen, setNewOpen] = useState(false);
   // The dashboard's top bar is see-through over its painting; once the page has scrolled it turns solid.
   const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    let kept: string | null = new URLSearchParams(window.location.search).get("size");
+    try {
+      kept ??= window.localStorage.getItem("oi-size");
+    } catch {
+      // Storage is closed to the page: the size stays as it is.
+    }
+    if (kept && kept !== "medium" && (SIZES as string[]).includes(kept)) {
+      setSizeNow(kept as Size);
+      if (!fresh) setOrders(sampleFor(kept as Size).orders);
+    }
+    // Once, when the app opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     const check = () => setScrolled(window.scrollY > 12);
     check();
@@ -131,7 +149,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     ready: orders.filter((o) => statusOf(o) === "ready").length,
     sent: orders.filter(isSent).length,
   };
-  const history = loaded ? SENT_HISTORY : [];
+  const history = loaded ? sample.history : [];
   const sentSoFar = useRef(0);
   const open = [...orders, ...history].find((o) => o.id === openId) ?? null;
   const line = open?.lines.find((l) => l.id === lineId) ?? null;
@@ -210,9 +228,22 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     }
     setLineId(null);
   }
+  /** Changes the supplier the sample describes. Today's orders start again from that sample. */
+  const setSize = (next: Size) => {
+    setSizeNow(next);
+    setOpenId(null);
+    setLineId(null);
+    setCustomerCode(null);
+    if (loaded) setOrders(sampleFor(next).orders);
+    try {
+      window.localStorage.setItem("oi-size", next);
+    } catch {
+      // Private browsing: the choice lasts until the page is closed.
+    }
+  };
   const loadSample = () => {
     setLoaded(true);
-    setOrders(SAMPLE_ORDERS);
+    setOrders(sample.orders);
     window.history.replaceState(null, "", address(home, view, false));
   };
 
@@ -222,6 +253,9 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     view,
     orders,
     loaded,
+    customers: loaded ? sample.customers : [],
+    sample,
+    setSize,
     history,
     aliases,
     count,
@@ -569,13 +603,14 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
         />
         {/* Before the order drawer, so an order opened from a customer's history sits on top of it. */}
         <CustomerDrawer
-          customer={CUSTOMERS.find((c) => c.code === customerCode) ?? null}
+          customer={sample.customers.find((c) => c.code === customerCode) ?? null}
           onClose={() => setCustomerCode(null)}
         />
         <OrderDrawer
           order={open}
           lang={lang}
           t={t}
+          customers={sample.customers}
           sending={open !== null && sending.includes(open.id)}
           onClose={() => setOpenId(null)}
           onLine={(l) => setLineId(l.id)}
@@ -594,7 +629,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           onSend={() => open && send([open.id], t("Order sent to SoftOne"))}
           onCustomer={(code) => {
             // The order was matched to the wrong customer: a person names the right one.
-            const to = CUSTOMERS.find((c) => c.code === code);
+            const to = sample.customers.find((c) => c.code === code);
             if (!open || !to) return;
             setOrders((now) => now.map((o) => (o.id === open.id ? { ...o, customer: to, edited: true } : o)));
             say(fill(t("Customer changed to {name}"), { name: to.name[lang] }));
@@ -604,7 +639,8 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           open={newOpen}
           lang={lang}
           t={t}
-          nextId={`ORD-${Math.max(...[...SAMPLE_ORDERS, ...orders].map((o) => Number(o.id.slice(4)))) + 1}`}
+          customers={sample.customers}
+          nextId={`ORD-${Math.max(...[...sample.orders, ...orders].map((o) => Number(o.id.slice(4)))) + 1}`}
           onClose={() => setNewOpen(false)}
           onAdd={(order) => {
             setOrders((now) => [...now, order]);
@@ -626,6 +662,8 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           t={t}
           query={address("", view, !loaded)}
           home={home}
+          size={size}
+          onSize={setSize}
           onClose={() => setSettingsOpen(false)}
         />
 

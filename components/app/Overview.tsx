@@ -4,7 +4,7 @@
 // A new workspace has none of that yet, so it opens on the three first steps.
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { LINK_CODE, STATS, USER } from "@/lib/app/data";
+import { LINK_CODE, USER, averageWait } from "@/lib/app/data";
 import {
   RANGES,
   SOURCE_COLOR,
@@ -32,7 +32,7 @@ import { DayTile, StatusBadge, sourceName } from "@/components/app/parts";
 const HoursChart = dynamic(() => import("@/components/app/HoursChart"), { ssr: false });
 
 export default function Overview() {
-  const { lang, t, orders, history, loaded, open, param, setParam } = useApp();
+  const { lang, t, orders, history, loaded, open, param, setParam, sample } = useApp();
   if (!loaded) return <FirstSteps />;
 
   // The dates on show are kept in the address (/app?range=week), like the lists' filters.
@@ -41,6 +41,13 @@ export default function Overview() {
   const isToday = range === "today";
   const change = (by: number, text: string, good: "up" | "down"): Change | undefined =>
     isToday && by !== 0 ? { rose: by > 0, text, good, said: by > 0 ? t("up") : t("down") } : undefined;
+  /** Today's count against last week's by this time, as a percentage. More is good. */
+  const gone = orders.filter((o) => o.sent && o.sentAt);
+  const wait = gone.length ? averageWait(gone) : null;
+  const percent = (now: number, then: number) => {
+    const by = Math.round(((now - then) / then) * 1000) / 10;
+    return change(by, `${decimal(by, lang)}%`, "up");
+  };
   const { from, to } = rangeDays(range);
   const shown = isToday ? orders : [...orders, ...history].filter((o) => dayOf(o) >= from && dayOf(o) <= to);
   const rangeName: Record<Range, string> = {
@@ -103,7 +110,7 @@ export default function Overview() {
           tone="g-blue"
           name={isToday ? t("Orders today") : t("Orders")}
           value={shown.length}
-          change={change(STATS.ordersVsLastWeek, `${decimal(STATS.ordersVsLastWeek, lang)}%`, "up")}
+          change={percent(shown.length, sample.lastWeekByNow.orders)}
           note={
             isToday
               ? fill(t("from {n} customers"), { n: new Set(shown.map((o) => o.customer.code)).size })
@@ -141,7 +148,7 @@ export default function Overview() {
           tone="g-teal"
           name={t("Sent to SoftOne")}
           value={shown.filter((o) => o.sent).length}
-          change={change(STATS.sentVsLastWeek, `${decimal(STATS.sentVsLastWeek, lang)}%`, "up")}
+          change={percent(shown.filter((o) => o.sent).length, sample.lastWeekByNow.sent)}
           note={fill(t("{n} without edits"), { n: shown.filter((o) => o.sent && !o.edited).length })}
           to="sent"
           params={isToday ? { span: "today" } : range === "yesterday" ? { span: "earlier" } : undefined}
@@ -150,12 +157,17 @@ export default function Overview() {
           icon="clock"
           tone="g-green"
           name={t("Time to order")}
-          value={STATS.timePerOrder}
-          change={change(
-            STATS.timeVsLastWeek,
-            `${Math.floor(Math.abs(STATS.timeVsLastWeek) / 60)}:${String(Math.abs(STATS.timeVsLastWeek) % 60).padStart(2, "0")}`,
-            "down",
-          )}
+          // The wait is from a message arriving, or from the desk opening if it came in the night, to the ERP.
+          value={wait === null ? "–" : duration(wait, lang)}
+          change={
+            wait === null
+              ? undefined
+              : change(
+                  wait - sample.lastWeekByNow.wait,
+                  duration(Math.abs(wait - sample.lastWeekByNow.wait), lang),
+                  "down",
+                )
+          }
           note={t("message to ERP")}
         />
       </div>

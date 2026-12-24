@@ -3,7 +3,7 @@
 // What every app screen shares: the orders, what a person can do with them, and a few small layout pieces.
 import { createContext, useContext, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
-import type { Alias, Member, Order } from "@/lib/app/data";
+import type { Alias, Customer, Member, Order, Sample, Size } from "@/lib/app/data";
 import { fill } from "@/lib/app/logic";
 import Icon, { type IconName } from "@/components/app/Icon";
 
@@ -32,6 +32,11 @@ export type App = {
   loaded: boolean;
   /** Orders sent on earlier days. With today's sent orders they make up the Sent screen. */
   history: Order[];
+  /** The customers of the supplier the sample describes. Empty in a new workspace. */
+  customers: Customer[];
+  /** The supplier the sample describes: its size, and what today's figures are set against. */
+  sample: Sample;
+  setSize: (size: Size) => void;
   aliases: Alias[];
   count: { all: number; review: number; ready: number; sent: number };
   /** Ids of orders on their way to the ERP. */

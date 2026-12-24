@@ -180,7 +180,7 @@ const WORD = (w: string) =>
 const whole = (alt: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${alt})(?![\\p{L}\\p{N}])`, "giu");
 /** Words that say what kind of place a customer is, not which one. */
 const KINDS = new Set(
-  "taverna cafe grill meze hotel fish tavern bistro souvlaki bakery beach restaurant wine ταβερνα καφε ψησταρια μεζεδοπωλειο ξενοδοχειο ψαροταβερνα μπιστρο σουβλακι αρτοποιειο εστιατοριο".split(
+  "taverna cafe grill meze hotel fish tavern bistro souvlaki bakery beach restaurant wine pizzeria ouzeri patisserie kafeneio mini market canteen catering deli rooftop suites ταβερνα καφε ψησταρια μεζεδοπωλειο ξενοδοχειο ψαροταβερνα μπιστρο σουβλακι αρτοποιειο εστιατοριο πιτσαρια ουζερι ζαχαροπλαστειο καφενειο μινι μαρκετ κυλικειο".split(
     " ",
   ),
 );

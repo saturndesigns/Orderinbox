@@ -3,16 +3,7 @@
 // How orders get in (Viber and WhatsApp, email) and where they go (SoftOne).
 // Nothing is connected yet: these screens say what each connection does and hold the place for it.
 import { useState } from "react";
-import {
-  CUSTOMERS,
-  INTAKE_EMAIL,
-  LINK_CODE,
-  LINK_QR,
-  SAMPLE_ORDERS,
-  UNITS,
-  USER,
-  product,
-} from "@/lib/app/data";
+import { INTAKE_EMAIL, LINK_CODE, LINK_QR, sample, UNITS, USER, product } from "@/lib/app/data";
 import { PageHead, ViewLink, useApp } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Logo, SourceTile, StatusBadge } from "@/components/app/parts";
@@ -147,7 +138,9 @@ export function Chat() {
               Καλημέρα, για αύριο 10 κιλά ντομάτες, 2 κιβώτια λεμόνια και φέτα όπως πάντα
             </p>
             <div className="oi-msg">
-              <b>{fill(t("Is this from {customer}?"), { customer: CUSTOMERS[0].name[lang] })}</b>
+              <b>
+                {fill(t("Is this from {customer}?"), { customer: sample("medium").customers[0].name[lang] })}
+              </b>
               <span className="oi-msg-btns" aria-hidden="true">
                 <span>{t("Yes")}</span>
                 <span>{t("Someone else")}</span>
@@ -210,7 +203,7 @@ export function Email() {
     }
   };
   // One of the day's sample orders that came by email, shown as the email it was and the order it became.
-  const sample = SAMPLE_ORDERS.find((o) => o.id === "ORD-2238")!;
+  const shown = sample("medium").orders.find((o) => o.id === "ORD-2238")!;
   return (
     <>
       <PageHead title="Email" note={t("Forward order emails to your own Order Inbox address.")} />
@@ -263,7 +256,7 @@ export function Email() {
             <div className="oi-mail">
               <span>
                 <span className="oi-sub">{t("From")}</span>
-                {sample.customer.name[lang]}
+                {shown.customer.name[lang]}
               </span>
               <span>
                 <span className="oi-sub">{t("To")}</span>
@@ -271,14 +264,14 @@ export function Email() {
               </span>
               <b>{t("Order for tomorrow")}</b>
               <p>
-                {messageParts(sample, lang)
+                {messageParts(shown, lang)
                   .map((part) => part.text)
                   .join("")}
               </p>
             </div>
             <div className="oi-msg is-wide">
               <b>{t("Order ready to send")}</b>
-              {sample.lines.map((line) => (
+              {shown.lines.map((line) => (
                 <span className="oi-msg-row" key={line.id}>
                   <span>{lineName(line, lang)}</span>
                   <span className="oi-num">
@@ -286,7 +279,7 @@ export function Email() {
                   </span>
                 </span>
               ))}
-              <span className="oi-sub">{sample.customer.name[lang]}</span>
+              <span className="oi-sub">{shown.customer.name[lang]}</span>
             </div>
           </div>
         </figure>

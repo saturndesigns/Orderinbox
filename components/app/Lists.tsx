@@ -1,7 +1,7 @@
 "use client";
 
 // Customers and products: what the app knows from the ERP, with what it has learned on top.
-import { CUSTOMERS, PRODUCTS, UNITS, type UnitId } from "@/lib/app/data";
+import { PRODUCTS, UNITS, type UnitId } from "@/lib/app/data";
 import { fill, momentOf, orderedToday, qtyText, statusOf } from "@/lib/app/logic";
 import { Empty, ListSearch, PageHead, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
 import { ordersOf, usualSource } from "@/components/app/CustomerDrawer";
@@ -11,9 +11,9 @@ import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
 const initial = (name: string) => (name.replace(/^(the|ο|η|το|οι|τα)\s+/i, "")[0] ?? "").toLocaleUpperCase();
 
 export function Customers() {
-  const { lang, t, orders, history, loaded, query, setQuery, openCustomer, dayText } = useApp();
+  const { lang, t, orders, history, customers, query, setQuery, openCustomer, dayText } = useApp();
   const q = query.trim().toLocaleLowerCase(lang);
-  const all = loaded ? [...CUSTOMERS].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang)) : [];
+  const all = [...customers].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
   const listed = all.filter(
     (c) => !q || c.name[lang].toLocaleLowerCase(lang).includes(q) || c.code.toLowerCase().includes(q),
   );
@@ -159,7 +159,7 @@ export function Customers() {
 }
 
 export function Products() {
-  const { lang, t, orders, loaded, aliases, query, setQuery } = useApp();
+  const { lang, t, orders, loaded, aliases, query, setQuery, sample } = useApp();
   const q = query.trim().toLocaleLowerCase(lang);
   const all = loaded ? PRODUCTS : [];
   const today = orderedToday(orders);
@@ -188,7 +188,19 @@ export function Products() {
     <>
       <PageHead
         title={t("Products")}
-        note={t("Your product list, and the words customers use for each product.")}
+        note={
+          loaded
+            ? fill(
+                t(
+                  "The {n} products ordered most, of the {total} in your list, and the words customers use for each.",
+                ),
+                {
+                  n: all.length,
+                  total: sample.products.toLocaleString(lang === "el" ? "el-GR" : "en-GB"),
+                },
+              )
+            : t("Your product list, and the words customers use for each product.")
+        }
       />
       <section className="oi-card oi-queue" aria-label={t("Products")}>
         {all.length === 0 ? (

@@ -2,7 +2,7 @@
 
 // "Your settings": what one person chooses for themselves. Language is the first of them.
 import { LANGS, type Lang, type T } from "@/lib/i18n";
-import { USER } from "@/lib/app/data";
+import { SHAPES, SIZES, USER, type Size } from "@/lib/app/data";
 import Icon from "@/components/app/Icon";
 import { useModal } from "@/components/app/OrderDrawer";
 
@@ -12,6 +12,8 @@ export default function SettingsDialog({
   t,
   query,
   home,
+  size,
+  onSize,
   onClose,
 }: {
   open: boolean;
@@ -21,6 +23,9 @@ export default function SettingsDialog({
   query: string;
   /** The app's own address in this language: "/app" or "/el/app". */
   home: string;
+  /** How big a supplier the sample describes, and the way to change it. */
+  size: Size;
+  onSize: (size: Size) => void;
   onClose: () => void;
 }) {
   const modal = useModal(open, onClose);
@@ -60,6 +65,37 @@ export default function SettingsDialog({
             </a>
           ))}
         </div>
+        <hr className="oi-rule" />
+        {/* For whoever is showing the prototype: the same screens with the figures of a smaller or larger supplier. */}
+        <span className="oi-label" id="oi-size-label">
+          {t("Sample supplier")}
+        </span>
+        <div className="oi-options" role="group" aria-labelledby="oi-size-label">
+          {SIZES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              className="oi-option"
+              aria-pressed={s === size}
+              aria-current={s === size ? "true" : undefined}
+              onClick={() => onSize(s)}
+            >
+              <span>
+                <b>{s === "small" ? t("Small") : s === "medium" ? t("Medium") : t("Large")}</b>
+                <span className="oi-radio" aria-hidden="true" />
+              </span>
+              <span className="oi-sub oi-num">
+                {t("About {a} orders a day · {b} customers · {c} products")
+                  .replace("{a}", String(SHAPES[s].perDay))
+                  .replace("{b}", String(SHAPES[s].customers))
+                  .replace("{c}", SHAPES[s].products.toLocaleString(lang === "el" ? "el-GR" : "en-GB"))}
+              </span>
+            </button>
+          ))}
+        </div>
+        <span className="oi-sub">
+          {t("The figures on every screen change to match. Today’s orders start again.")}
+        </span>
         <hr className="oi-rule" />
         <div>
           <a className="oi-btn" href={`${home}/login`}>

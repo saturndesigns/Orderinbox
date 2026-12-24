@@ -143,6 +143,16 @@ const el: Dict = {
   // Not on the design boards.
   Language: "Γλώσσα",
   Breadcrumb: "Διαδρομή πλοήγησης",
+  "The {n} products ordered most, of the {total} in your list, and the words customers use for each.":
+    "Τα {n} προϊόντα με τις περισσότερες παραγγελίες, από τα {total} της λίστας σου, και οι λέξεις που χρησιμοποιούν οι πελάτες για το καθένα.",
+  "Sample supplier": "Δείγμα προμηθευτή",
+  Small: "Μικρός",
+  Medium: "Μεσαίος",
+  Large: "Μεγάλος",
+  "About {a} orders a day · {b} customers · {c} products":
+    "Περίπου {a} παραγγελίες την ημέρα · {b} πελάτες · {c} προϊόντα",
+  "The figures on every screen change to match. Today’s orders start again.":
+    "Τα στοιχεία σε κάθε οθόνη αλλάζουν ανάλογα. Οι σημερινές παραγγελίες ξεκινούν από την αρχή.",
   "Your settings": "Οι ρυθμίσεις σου",
   "Sample data": "Δείγμα δεδομένων",
   "Not connected to SoftOne yet": "Χωρίς σύνδεση με το SoftOne ακόμη",
