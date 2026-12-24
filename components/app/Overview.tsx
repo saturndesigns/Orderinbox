@@ -61,35 +61,37 @@ export default function Overview() {
 
   return (
     <>
-      <PageHead
-        title={fill(t("Good morning, {name}"), { name: USER.name[lang] })}
-        note={
-          isToday
-            ? t("Here are today’s orders, soonest delivery first.")
-            : t("Here are the orders for the dates you picked, soonest delivery first.")
-        }
-      >
-        <Picker
-          label={t("Dates")}
-          heading={t("Quick ranges")}
-          value={range}
-          onChange={(r) => setParam("range", r === "today" ? null : r)}
-          choices={RANGES.map((r) => ({ value: r, name: rangeName[r], meta: rangeDates(r) }))}
-          faceClass="oi-date"
-          face={
-            <>
-              <span>
-                <Icon name="calendar" size={14} />
-                <b>{rangeName[range]}</b>
-                <Icon name="down" size={12} stroke={2.2} />
-              </span>
-              <i />
-              <span className="oi-num">{rangeDates(range)}</span>
-            </>
+      <Hero>
+        <PageHead
+          title={fill(t("Good morning, {name}"), { name: USER.name[lang] })}
+          note={
+            isToday
+              ? t("Here are today’s orders, soonest delivery first.")
+              : t("Here are the orders for the dates you picked, soonest delivery first.")
           }
-        />
-        <SendReady />
-      </PageHead>
+        >
+          <Picker
+            label={t("Dates")}
+            heading={t("Quick ranges")}
+            value={range}
+            onChange={(r) => setParam("range", r === "today" ? null : r)}
+            choices={RANGES.map((r) => ({ value: r, name: rangeName[r], meta: rangeDates(r) }))}
+            faceClass="oi-date"
+            face={
+              <>
+                <span>
+                  <Icon name="calendar" size={14} />
+                  <b>{rangeName[range]}</b>
+                  <Icon name="down" size={12} stroke={2.2} />
+                </span>
+                <i />
+                <span className="oi-num">{rangeDates(range)}</span>
+              </>
+            }
+          />
+          <SendReady />
+        </PageHead>
+      </Hero>
 
       {/* Two of the figures have a screen of their own and open it, already filtered. The other two are only figures. */}
       <div className="oi-kpis">
@@ -278,16 +280,36 @@ export default function Overview() {
   );
 }
 
+/** The dashboard's painted header: the sky and Hermes behind the greeting. Decoration only, so the statue has no name. */
+function Hero({ flat = false, children }: { flat?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={flat ? "oi-hero is-flat" : "oi-hero"}>
+      {children}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="oi-hero-statue"
+        src="/img/hermes.webp"
+        alt=""
+        width={895}
+        height={835}
+        decoding="async"
+      />
+    </div>
+  );
+}
+
 /** What a new person sees: three steps that end with a first order on the screen. */
 function FirstSteps() {
   const { lang, t, soon, loadSample } = useApp();
   const [codeShown, setCodeShown] = useState(false);
   return (
     <>
-      <PageHead
-        title={fill(t("Welcome to Order Inbox, {name}"), { name: USER.name[lang] })}
-        note={t("Three steps and your first order is in.")}
-      />
+      <Hero flat>
+        <PageHead
+          title={fill(t("Welcome to Order Inbox, {name}"), { name: USER.name[lang] })}
+          note={t("Three steps and your first order is in.")}
+        />
+      </Hero>
       <section className="oi-tray oi-start" aria-labelledby="oi-start-title">
         {/* Nothing is connected yet, so no step can be done: the count starts at none and says so. */}
         <div className="oi-next-head">

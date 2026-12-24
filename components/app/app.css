@@ -1,42 +1,50 @@
 /*
- * Order Inbox app, from the v3 design system ("line" version: white ground, soft grey rings, no shadows).
+ * Order Inbox app. Structure from the v3 design system; colour and cards from dashboard look 5 (warm paper, olive).
  * Tokens first, then one block per part. Three layouts: full menu (1100px and up), icon rail (700 to 1099px)
  * and phone (under 700px, with the menu along the bottom).
  */
 :root {
-  --ink: #18181b;
-  --ink-soft: #52525b;
-  --muted: #63636b;
-  --faint: #a1a1aa;
-  --surface: #ffffff;
-  --tray: #fafafb;
-  --wash: #f7f7f8;
-  --fill: #f1f1f3;
-  --line: #e6e6ea;
-  --line-soft: #ececee;
-  --line-firm: #dcdce0;
-  --track: #e4e4e7;
-  --ring-ink: #8e8e96;
-  --accent: #2563eb;
-  --accent-bright: #3b82f6;
-  --review-bg: #fdeede;
-  --review-fg: #a8480a;
+  /* Warm paper and olive (dashboard look 5): sand grounds, cream cards with a soft lift and no outlines. */
+  --ink: #231f1a;
+  --ink-soft: #4a443b;
+  --muted: #6b6458;
+  --faint: #a1978a;
+  --page: #f5f1ea;
+  --surface: #fffdf8;
+  --side: #ede7dc;
+  --side-hover: #e4dccd;
+  --tray: #ebe4d7;
+  --wash: #faf6ee;
+  --fill: #f2ecdf;
+  --line: #e9e2d6;
+  --line-soft: #e3dccf;
+  --line-firm: #d6ccba;
+  --track: #ddd4c3;
+  --ring-ink: #8f8576;
+  --brand: #3f5a2a;
+  --brand-deep: #344b22;
+  --accent: #3f5a2a;
+  --accent-bright: #4f7133;
+  --review-bg: #fbe6d0;
+  --review-fg: #9a4a0c;
   --review-dot: #f97316;
-  --ready-bg: #e4f7ee;
-  --ready-fg: #0b7a55;
+  --ready-bg: #e3efd8;
+  --ready-fg: #3a5c1f;
   --ready-dot: #10b981;
-  --missing-bg: #fdecec;
-  --missing-fg: #b42331;
+  --missing-bg: #f9dedb;
+  --missing-fg: #a52a22;
   --missing-dot: #e5484d;
-  --sent-bg: #eceffe;
+  --sent-bg: #e9e6f4;
   --sent-fg: #4338ca;
   --sent-dot: #4f46e5;
   --ring: 0 0 0 1px var(--line);
+  /* What lifts a card off the sand: a short warm shadow in place of an outline. */
+  --lift: 0 1px 2px #5c4b3214;
   /* The heavier ring that marks focus, a choice or a line to check. 2px draws evenly on every screen;
      sharper screens get the finer 1.5px of the design (set below). */
   --strong: 2px;
   --ring-in: inset 0 0 0 1px var(--line);
-  --focus: inset 0 0 0 var(--strong) var(--accent-bright), 0 0 0 3px #3b82f62e;
+  --focus: inset 0 0 0 var(--strong) var(--accent-bright), 0 0 0 3px #4f71332e;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -46,7 +54,7 @@
   }
 }
 html {
-  background: var(--surface);
+  background: var(--page);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: #18181b14;
 }
@@ -61,7 +69,7 @@ body {
   min-height: 100dvh;
   display: grid;
   grid-template-columns: 224px minmax(0, 1fr);
-  background: var(--surface);
+  background: var(--page);
   color: var(--ink);
   font:
     400 13px/1.35 Inter,
@@ -116,29 +124,28 @@ body {
 }
 .oi-card {
   background: var(--surface);
-  box-shadow: var(--ring);
-  border-radius: 16px;
+  box-shadow: var(--lift);
+  border-radius: 20px;
   min-width: 0;
 }
 .oi-tray {
   background: var(--tray);
-  box-shadow: inset 0 0 0 1px var(--line);
-  border-radius: 18px;
+  border-radius: 20px;
   min-width: 0;
 }
 .oi-rule {
   border: 0;
-  border-top: 2px dotted #d4d4d8;
+  border-top: 2px dotted var(--line-firm);
   margin: 0;
   height: 0;
 }
 
-/* Logo tile: the paper plane on ink. */
+/* Logo tile: the paper plane on olive. */
 .oi-logo {
   width: 22px;
   height: 22px;
   border-radius: 7px;
-  background: var(--ink);
+  background: var(--brand);
   color: #fff;
   display: inline-flex;
   align-items: center;
@@ -149,9 +156,9 @@ body {
 /* Buttons */
 .oi-btn {
   height: 32px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--ring);
   font-size: 13px;
@@ -168,7 +175,7 @@ body {
     transform 120ms;
 }
 .oi-btn.is-ink {
-  background: var(--ink);
+  background: var(--brand);
   color: #fff;
   box-shadow: none;
 }
@@ -196,7 +203,7 @@ body {
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--surface);
   box-shadow: var(--ring);
   color: var(--muted);
@@ -224,10 +231,10 @@ body {
     background: var(--wash);
   }
   .oi-btn.is-ink:hover:not(:disabled) {
-    background: #2e2e33;
+    background: var(--brand-deep);
   }
   .oi-btn.is-primary:hover:not(:disabled) {
-    background: #1d4ed8;
+    background: var(--brand-deep);
   }
   .oi-btn.is-quiet:hover:not(:disabled) {
     background: var(--fill);
@@ -238,7 +245,7 @@ body {
 /* Text fields */
 .oi-field {
   height: 32px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   /* Drawn inside the box, so the edge lines up with the label above and nothing can cut it off. */
   box-shadow: var(--ring-in);
@@ -383,9 +390,9 @@ body {
 }
 
 /* Side menu */
-/* The side panel sits on the soft grey of v2's panel, so the white page beside it reads as the work surface. */
+/* The side panel is a shade deeper than the page, so the page beside it reads as the work surface. */
 .oi-side {
-  background: var(--wash);
+  background: var(--side);
   border-right: 1px solid var(--line-soft);
   position: sticky;
   top: 0;
@@ -441,13 +448,13 @@ body {
 }
 .oi .oi-nav[aria-current="page"] {
   background: var(--surface);
-  box-shadow: var(--ring);
+  box-shadow: var(--lift);
   color: var(--ink);
   font-weight: 500;
 }
 @media (hover: hover) {
   .oi-nav:hover:not([aria-current="page"]) {
-    background: var(--fill);
+    background: var(--side-hover);
   }
 }
 .oi-count {
@@ -455,7 +462,7 @@ body {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--brand);
   color: #fff;
   font-size: 11px;
   font-weight: 600;
@@ -503,7 +510,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--surface);
+  background: var(--page);
 }
 /* The trail: where this screen sits. Links look like links only under the pointer; the last part is where you are. */
 .oi-crumbs {
@@ -549,7 +556,7 @@ body {
 }
 @media (hover: hover) {
   .oi a.oi-crumb:hover {
-    background: var(--fill);
+    background: var(--tray);
     color: var(--ink);
   }
 }
@@ -573,9 +580,9 @@ b.oi-crumb {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #8dbbff55, #3b82f655);
+  background: #e2e8d6;
   box-sizing: border-box;
-  border: 1.5px solid var(--accent-bright);
+  border: 1.5px solid var(--brand);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -584,7 +591,7 @@ b.oi-crumb {
 }
 /* In the bars the initial is a button: it opens the person's own settings. */
 .oi button.oi-avatar {
-  border: 1.5px solid var(--accent-bright);
+  border: 1.5px solid var(--brand);
   padding: 0;
   font-size: 13px;
 }
@@ -629,7 +636,7 @@ b.oi-crumb {
 }
 .oi-date {
   height: 32px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--ring);
   display: inline-flex;
@@ -678,17 +685,38 @@ b.oi-crumb {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
+/* Each figure is one cream card: its name, the number, and a comparison under a hairline. */
 .oi-kpi {
-  padding: 4px;
-  display: flex;
-  flex-direction: column;
-}
-.oi-kpi .oi-card {
-  border-radius: 14px;
-  padding: 12px 14px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  background: var(--surface);
+  box-shadow: var(--lift);
+}
+.oi-kpi .oi-card {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* The figures' icons are round and in the trade's own colours: olive, amber, sea and leaf. */
+.oi-kpi .oi-tile {
+  border-radius: 999px;
+}
+.oi-kpi .oi-tile.g-blue {
+  background: #4f7133;
+}
+.oi-kpi .oi-tile.g-amber {
+  background: #d98a1f;
+}
+.oi-kpi .oi-tile.g-teal {
+  background: #2f8f83;
+}
+.oi-kpi .oi-tile.g-green {
+  background: #8a9a3b;
 }
 .oi-kpi-name {
   display: flex;
@@ -699,17 +727,19 @@ b.oi-crumb {
   white-space: nowrap;
 }
 .oi-kpi-value {
-  font-size: 24px;
-  line-height: 28px;
+  font-size: 26px;
+  line-height: 30px;
   font-weight: 600;
-  letter-spacing: -0.4px;
-  padding-left: 32px;
+  letter-spacing: -0.6px;
 }
 .oi-kpi-foot {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px 6px;
+  padding-top: 8px;
+  margin-top: 2px;
+  border-top: 1px solid var(--line);
+  min-height: 29px;
   min-width: 0;
 }
 .oi-chip {
@@ -753,7 +783,7 @@ b.oi-crumb {
 }
 @media (hover: hover) {
   a.oi-kpi:hover {
-    background: var(--fill);
+    background: var(--wash);
   }
   a.oi-kpi:hover .oi-kpi-go {
     color: var(--ink);
@@ -761,8 +791,8 @@ b.oi-crumb {
     transform: translateX(2px);
   }
 }
-a.oi-kpi:active .oi-card {
-  background: var(--tray);
+a.oi-kpi:active {
+  background: var(--fill);
 }
 
 /* Up next */
@@ -883,7 +913,7 @@ a.oi-kpi:active .oi-card {
 }
 .oi-legend .is-received,
 .oi-tip .is-received {
-  background: #d4d4d8;
+  background: var(--track);
 }
 .oi-legend .is-sent,
 .oi-tip .is-sent {
@@ -1039,7 +1069,7 @@ a.oi-kpi:active .oi-card {
 }
 .oi-tabs button[aria-pressed="true"] {
   background: var(--surface);
-  box-shadow: var(--ring);
+  box-shadow: var(--lift);
   color: var(--ink);
 }
 /* More filters, in a row under the list's heading. A filter that is on is outlined in ink. */
@@ -1263,7 +1293,7 @@ a.oi-kpi:active .oi-card {
 }
 @media (hover: hover) {
   .oi-tb tbody tr:hover {
-    background: var(--tray);
+    background: var(--wash);
   }
 }
 .oi-c1 {
@@ -1716,7 +1746,7 @@ a.oi-kpi:active .oi-card {
   height: 16px;
   border-radius: 999px;
   box-sizing: border-box;
-  border: 1.5px solid #c4c4cb;
+  border: 1.5px solid var(--line-firm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1743,7 +1773,7 @@ a.oi-kpi:active .oi-card {
 .oi-trail li.is-now .oi-trail-mark i {
   background: var(--surface);
   border-color: var(--accent-bright);
-  box-shadow: 0 0 0 3px #3b82f633;
+  box-shadow: 0 0 0 3px #4f713333;
 }
 .oi-trail li.is-now .oi-trail-mark i::before {
   content: "";
@@ -1805,8 +1835,8 @@ a.oi-kpi:active .oi-card {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: #e6f0ff;
-  color: #1d4fc4;
+  background: var(--fill);
+  color: var(--ink-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2484,6 +2514,147 @@ a.oi-kpi:active .oi-card {
 }
 
 /* Icon rail: 700 to 1099px. Only the menu changes here; what the page does is decided below, by its own width. */
+/*
+ * The dashboard's painted header: the landing page's sky and Hermes behind the top bar and the greeting, with
+ * the four figures overlapping its lower edge. It runs the full width of the page area; what sits on it keeps
+ * to the page's own column. The top bar is see-through over the painting and turns solid once the page scrolls.
+ */
+.oi-hero {
+  --gut: max(20px, calc((100cqw - 1600px) / 2));
+  position: relative;
+  overflow: hidden;
+  /* Up under the 52px top bar and the page's 16px of padding; down so the figures overlap it by 58px. */
+  margin: -68px calc(-1 * var(--gut)) -72px;
+  padding: 72px var(--gut) 74px;
+  background: #25272e url("/img/sky.jpg") center 30% / cover;
+  color: #fff;
+}
+/* The first-time view has no figures to overlap. */
+.oi-hero.is-flat {
+  margin-bottom: 0;
+  padding-bottom: 40px;
+}
+/* It is shorter there, so Hermes is smaller and still shows his head. */
+.oi-hero.is-flat .oi-hero-statue {
+  height: 200px;
+  bottom: -40px;
+}
+/* Two scrims keep white text readable on any part of the sky: one under the top bar, one behind the greeting. */
+.oi-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #231f1a99 0, #231f1a00 120px),
+    linear-gradient(90deg, #231f1ab8 0%, #231f1a66 42%, #231f1a00 72%);
+}
+.oi-hero > * {
+  position: relative;
+}
+.oi-hero .oi-hero-statue {
+  position: absolute;
+  right: calc(var(--gut) + 104px);
+  bottom: -46px;
+  height: 286px;
+  width: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.oi-hero .oi-head {
+  flex-direction: column;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 16px;
+  z-index: 1;
+}
+.oi-hero .oi-head > div:first-child {
+  max-width: min(60%, 640px);
+}
+.oi-hero .oi-head h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.6px;
+}
+.oi-hero .oi-head p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #ffffffe0;
+}
+/* Controls on the painting are frosted glass; the one action is cream, so it is the brightest thing there. */
+.oi .oi-hero .oi-date,
+.oi-main.is-hero:not([data-scrolled]) .oi-top .oi-field,
+.oi-main.is-hero:not([data-scrolled]) .oi-top .oi-iconbtn,
+.oi-main.is-hero:not([data-scrolled]) .oi-mobhead .oi-iconbtn {
+  background: #231f1a4d;
+  box-shadow: inset 0 0 0 1px #ffffff59;
+  color: #fff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.oi-hero .oi-date svg,
+.oi-hero .oi-date .oi-num {
+  color: #ffffffe0;
+}
+.oi-hero .oi-date i {
+  background: #ffffff59;
+}
+.oi-hero .oi-btn.is-ink {
+  background: var(--surface);
+  color: var(--ink);
+}
+.oi-main.is-hero:not([data-scrolled]) .oi-top .oi-field:focus-within {
+  box-shadow:
+    inset 0 0 0 var(--strong) #fff,
+    0 0 0 3px #ffffff40;
+}
+.oi-main.is-hero:not([data-scrolled]) .oi-top .oi-field input,
+.oi-main.is-hero:not([data-scrolled]) .oi-top .oi-field input::placeholder {
+  color: #fff;
+}
+.oi-main.is-hero:not([data-scrolled]) .oi-crumbs ol,
+.oi-main.is-hero:not([data-scrolled]) .oi-crumb,
+.oi-main.is-hero:not([data-scrolled]) .oi-crumb svg,
+.oi-main.is-hero:not([data-scrolled]) .oi-crumbs li > svg {
+  color: #fff;
+}
+.oi-main.is-hero:not([data-scrolled]) .oi-avatar {
+  background: var(--surface);
+  border-color: var(--surface);
+  color: var(--ink);
+}
+.oi-main.is-hero .oi-top,
+.oi-main.is-hero .oi-mobhead {
+  transition:
+    background-color 160ms,
+    border-color 160ms;
+}
+.oi-main.is-hero:not([data-scrolled]) .oi-top,
+.oi-main.is-hero:not([data-scrolled]) .oi-mobhead {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+@media (hover: hover) {
+  .oi .oi-hero button.oi-date:hover,
+  .oi-main.is-hero:not([data-scrolled]) .oi-top .oi-iconbtn:hover:not(:disabled),
+  .oi-main.is-hero:not([data-scrolled]) .oi-mobhead .oi-iconbtn:hover:not(:disabled) {
+    background: #231f1a80;
+  }
+  .oi-hero .oi-btn.is-ink:hover:not(:disabled) {
+    background: #fff;
+  }
+}
+/* The figures sit over the painting's lower edge, so they carry a deeper shadow than a card on sand. */
+.oi-hero + .oi-kpis {
+  position: relative;
+  z-index: 1;
+}
+.oi-hero + .oi-kpis .oi-kpi {
+  box-shadow:
+    var(--lift),
+    0 12px 30px -14px #231f1a55;
+}
+
 @media (max-width: 1099px) {
   .oi {
     grid-template-columns: 56px minmax(0, 1fr);
@@ -2538,7 +2709,7 @@ a.oi-kpi:active .oi-card {
     height: 7px;
     padding: 0;
     font-size: 0;
-    box-shadow: 0 0 0 2px var(--surface);
+    box-shadow: 0 0 0 2px var(--side);
   }
   .oi-grow,
   .oi-conn {
@@ -2553,6 +2724,9 @@ a.oi-kpi:active .oi-card {
  * fewer table columns.
  */
 @container page (max-width: 860px) {
+  .oi-hero .oi-hero-statue {
+    right: calc(var(--gut) + 36px);
+  }
   .oi-guide {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2662,7 +2836,7 @@ a.oi-kpi:active .oi-card {
     position: sticky;
     top: 0;
     z-index: 5;
-    background: var(--surface);
+    background: var(--page);
   }
   .oi-mobhead .oi-logo {
     width: 28px;
@@ -2722,7 +2896,7 @@ a.oi-kpi:active .oi-card {
     gap: 8px;
   }
   /* Greek names are longer: they wrap under themselves here and never push the card wider. */
-  .oi-kpi .oi-card {
+  .oi-kpi {
     padding: 12px 10px 12px 12px;
   }
   .oi-kpi-name {
@@ -2876,7 +3050,7 @@ a.oi-kpi:active .oi-card {
     font-weight: 600;
   }
   .oi-tab[aria-current] .oi-tabicon {
-    background: var(--fill);
+    background: var(--tray);
   }
   /* A press shows at once, before anything else on the screen answers. */
   .oi-tab:active .oi-tabicon {
@@ -2889,7 +3063,7 @@ a.oi-kpi:active .oi-card {
     width: 7px;
     height: 7px;
     border-radius: 999px;
-    background: var(--ink);
+    background: var(--brand);
     box-shadow: 0 0 0 2px var(--surface);
   }
   .oi-toast {
@@ -2966,6 +3140,47 @@ a.oi-kpi:active .oi-card {
     height: 44px;
     flex: 1;
     border-radius: 10px;
+  }
+}
+
+/* The painted header on a phone: it runs up behind the app's own header, the greeting wraps beside Hermes,
+   and he stands behind the two buttons so only his head and shoulders show. */
+@media (max-width: 699px) {
+  .oi-hero {
+    /* Up under the 69px app header and the page's 14px of padding; down so the figures overlap it by 44px. */
+    margin: -83px -14px -56px;
+    padding: 77px 14px 58px;
+  }
+  .oi-hero.is-flat {
+    padding-bottom: 24px;
+  }
+  .oi-hero.is-flat .oi-hero-statue {
+    height: 196px;
+    bottom: -28px;
+  }
+  .oi-hero::before {
+    background:
+      linear-gradient(180deg, #231f1a99 0, #231f1a00 120px),
+      linear-gradient(90deg, #231f1ad1 0%, #231f1a8c 52%, #231f1a1f 100%);
+  }
+  .oi-hero .oi-head {
+    gap: 14px;
+  }
+  .oi-hero .oi-head > div:first-child {
+    max-width: 210px;
+  }
+  /* Filled line by line, so "Good morning," stays together and the name drops under it. */
+  .oi-hero .oi-head h1 {
+    font-size: 26px;
+    text-wrap: wrap;
+  }
+  .oi-hero .oi-hero-statue {
+    right: -46px;
+    bottom: 44px;
+    height: 214px;
+  }
+  .oi-main.is-hero:not([data-scrolled]) .oi-mobbrand {
+    color: #fff;
   }
 }
 

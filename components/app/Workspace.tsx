@@ -57,6 +57,14 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  // The dashboard's top bar is see-through over its painting; once the page has scrolled it turns solid.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 12);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
@@ -320,7 +328,10 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           </nav>
         </aside>
 
-        <div className="oi-main">
+        <div
+          className={view === "overview" ? "oi-main is-hero" : "oi-main"}
+          data-scrolled={scrolled ? "" : undefined}
+        >
           <header className="oi-mobhead">
             <ViewLink to="overview" current={false} className="oi-mobbrand">
               <Logo mark={16} />

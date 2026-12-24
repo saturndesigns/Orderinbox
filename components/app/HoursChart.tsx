@@ -54,8 +54,8 @@ export default function HoursChart({ rows, names }: { rows: Slot[]; names: Names
     >
       <defs>
         <linearGradient id="oi-sent-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5b9bff" />
-          <stop offset="1" stopColor="#2f6fed" />
+          <stop offset="0" stopColor="#5d8340" />
+          <stop offset="1" stopColor="#46682c" />
         </linearGradient>
       </defs>
       <CartesianGrid vertical={false} />
@@ -80,10 +80,10 @@ export default function HoursChart({ rows, names }: { rows: Slot[]; names: Names
         dataKey="received"
         name={names.received}
         fill="var(--track)"
-        radius={[4, 4, 0, 0]}
+        radius={[6, 6, 0, 0]}
         maxBarSize={16}
       />
-      <Bar dataKey="sent" name={names.sent} fill="url(#oi-sent-fill)" radius={[4, 4, 0, 0]} maxBarSize={16} />
+      <Bar dataKey="sent" name={names.sent} fill="url(#oi-sent-fill)" radius={[6, 6, 0, 0]} maxBarSize={16} />
     </BarChart>
   );
 }
