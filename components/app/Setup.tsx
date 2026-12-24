@@ -16,18 +16,17 @@ import {
 import { PageHead, ViewLink, useApp } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Logo, SourceTile, StatusBadge } from "@/components/app/parts";
-import { fill, lineName, messageParts, qtyText, type Status } from "@/lib/app/logic";
+import { copyText, fill, lineName, messageParts, qtyText, type Status } from "@/lib/app/logic";
 
 export function Chat() {
   const { lang, t, say, soon } = useApp();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(LINK_CODE);
+    if (await copyText(LINK_CODE)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       say(t("Code copied"));
-    } catch {
+    } else {
       say(t("Select the code to copy it"));
     }
   };
@@ -200,14 +199,13 @@ export function Email() {
   const { lang, t, say } = useApp();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(INTAKE_EMAIL);
+    if (await copyText(INTAKE_EMAIL)) {
       // The button itself answers, where the person is looking; the message is for screen readers too.
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       say(t("Address copied"));
-    } catch {
-      // No clipboard here (an old browser, or the page is not allowed): the address is on screen to select.
+    } else {
+      // Neither way of copying worked here, which is rare: the address is on screen to select.
       say(t("Select the address to copy it"));
     }
   };

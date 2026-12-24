@@ -4,7 +4,16 @@
 // The overview, the order queue, the sent list and the channel screens all show it, each with its own slice.
 import { useState } from "react";
 import type { Order, Source } from "@/lib/app/data";
-import { SOURCE_ORDER, byDelivery, fill, matchedTenths, needsYou, statusOf, when } from "@/lib/app/logic";
+import {
+  SOURCE_ORDER,
+  byDelivery,
+  copyText,
+  fill,
+  matchedTenths,
+  needsYou,
+  statusOf,
+  when,
+} from "@/lib/app/logic";
 import { Empty, ListSearch, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
 import Icon from "@/components/app/Icon";
 import Picker, { Menu } from "@/components/app/Picker";
@@ -275,9 +284,8 @@ export default function OrderList({
                               {
                                 name: t("Copy order number"),
                                 run: () => {
-                                  navigator.clipboard?.writeText(o.id).then(
-                                    () => say(fill(t("{id} copied"), { id: o.id })),
-                                    () => say(o.id),
+                                  copyText(o.id).then((ok) =>
+                                    say(ok ? fill(t("{id} copied"), { id: o.id }) : o.id),
                                   );
                                 },
                               },

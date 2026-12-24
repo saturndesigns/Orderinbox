@@ -217,3 +217,37 @@ export function bySlot(orders: Order[], range: Range): Slot[] {
     sent: sent.filter((n) => n === first + i).length,
   }));
 }
+
+/**
+ * Puts text on the clipboard. The browser's clipboard is tried first; where the page is not allowed to use it
+ * (inside a frame, on an older browser, or without a secure address) the text is copied the older way, from a
+ * field that is never seen. Answers whether it worked.
+ */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Fall through to the older way.
+  }
+  const box = document.createElement("textarea");
+  box.value = text;
+  box.setAttribute("readonly", "");
+  box.setAttribute("aria-hidden", "true");
+  box.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+  // Inside an open dialog only the dialog can take focus, so the field goes there.
+  const home = document.querySelector("dialog[open]") ?? document.body;
+  const before = document.activeElement as HTMLElement | null;
+  home.appendChild(box);
+  box.select();
+  box.setSelectionRange(0, text.length);
+  let done = false;
+  try {
+    done = document.execCommand("copy");
+  } catch {
+    done = false;
+  }
+  box.remove();
+  before?.focus({ preventScroll: true });
+  return done;
+}
