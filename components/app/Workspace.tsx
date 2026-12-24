@@ -71,6 +71,40 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     window.addEventListener("scroll", check, { passive: true });
     return () => window.removeEventListener("scroll", check);
   }, []);
+  // The part of the screen that can be seen, for the sheets on a phone: it shrinks while the keyboard is up, and an
+  // iPhone can leave it moved after the keyboard goes. Read again a moment after focus changes, because the phone
+  // does not always say when it has settled. Left alone while the page is pinched to a zoom.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement;
+    const read = () => {
+      if (Math.abs(vv.scale - 1) > 0.01) return;
+      root.style.setProperty("--vv-height", `${Math.round(vv.height)}px`);
+      root.style.setProperty("--vv-top", `${Math.round(vv.offsetTop)}px`);
+    };
+    const waits: ReturnType<typeof setTimeout>[] = [];
+    const soon = () => {
+      read();
+      waits.push(setTimeout(read, 120), setTimeout(read, 450), setTimeout(read, 900));
+    };
+    read();
+    vv.addEventListener("resize", read);
+    vv.addEventListener("scroll", read);
+    window.addEventListener("resize", read);
+    document.addEventListener("focusin", soon);
+    document.addEventListener("focusout", soon);
+    return () => {
+      waits.forEach(clearTimeout);
+      vv.removeEventListener("resize", read);
+      vv.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
+      document.removeEventListener("focusin", soon);
+      document.removeEventListener("focusout", soon);
+      root.style.removeProperty("--vv-height");
+      root.style.removeProperty("--vv-top");
+    };
+  }, []);
   // The strip behind a phone's clock: the painting's top colour while the dashboard header sits over it. The page's
   // own background follows, for browsers that colour that strip from the page and not from the bar at its top.
   const underSky = view === "overview" && !scrolled;

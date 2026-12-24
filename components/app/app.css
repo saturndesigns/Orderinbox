@@ -61,6 +61,7 @@ html {
 /* The page behind an open drawer or dialog stays where it is. */
 html:has(dialog[open]) {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 body {
   margin: 0;
@@ -2158,10 +2159,14 @@ a.oi-kpi:active {
 }
 
 /* Product match dialog */
-.oi-dialog {
-  width: 500px;
+/* ".oi dialog" clears the browser's own limits, so the limits here are written as ".oi .oi-dialog" to win over it.
+   Without that a long list made the dialog taller than the screen, with its heading out of reach. */
+.oi .oi-dialog {
   max-width: calc(100vw - 28px);
   max-height: calc(100dvh - 28px);
+}
+.oi-dialog {
+  width: 500px;
   margin: auto;
   border-radius: 20px;
   transition-duration: 200ms, 240ms, 240ms, 240ms;
@@ -3760,19 +3765,25 @@ html.oi-under-sky {
   }
   /* The drawer and the dialog rise from the bottom edge and take the width of the phone. */
   /* ".oi-dialog.is-narrow" too: the small sheets (your settings, More) are as wide as the phone, not their desktop width. */
+  /* A sheet is sized and placed by the part of the screen that can be seen, which the app measures (--vv-height,
+     --vv-top): above the keyboard while one is up, and never taller than the screen. iPhones can report a taller
+     screen than they show after the keyboard goes away, which pushed a tall sheet's heading off the top. */
   .oi-drawer,
   .oi-dialog,
   .oi-dialog.is-narrow {
     width: 100%;
     max-width: none;
-    margin: auto 0 0;
+    margin: 0;
+    top: auto;
+    bottom: max(0px, calc(100% - var(--vv-top, 0px) - var(--vv-height, 100%)));
     border-radius: 20px 20px 0 0;
   }
   .oi-drawer {
-    height: calc(100dvh - 28px);
+    height: calc(var(--vv-height, 100dvh) - 28px);
   }
-  .oi-dialog {
-    max-height: calc(100dvh - 28px);
+  .oi .oi-dialog {
+    max-width: none;
+    max-height: calc(var(--vv-height, 100dvh) - 28px);
   }
   .oi-drawer:not([open]),
   .oi-dialog:not([open]) {
@@ -3835,11 +3846,11 @@ html.oi-under-sky {
   /* "Add order" is one height whichever of its three ways is showing, so the sheet does not jump when you switch.
      The tallest way sets it. */
   .oi-dialog.is-new[open] {
-    height: min(512px, calc(100dvh - 28px));
+    height: min(512px, calc(var(--vv-height, 100dvh) - 28px));
   }
   /* Greek runs longer, so its tallest way is taller. */
   :lang(el) .oi-dialog.is-new[open] {
-    height: min(588px, calc(100dvh - 28px));
+    height: min(588px, calc(var(--vv-height, 100dvh) - 28px));
   }
   .oi-dialog.is-new form {
     height: 100%;
