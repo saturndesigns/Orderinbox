@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { recordSignIn } from "@/app/auth/actions";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
-import { googleSignInEnabled, supabaseConfig } from "@/lib/supabase/config";
+import { googleSignInEnabled, safeNext, supabaseConfig } from "@/lib/supabase/config";
 import { COMPANY, TEAM } from "@/lib/app/data";
 import { EMAIL, fill } from "@/lib/app/logic";
 import { tr, type Lang } from "@/lib/i18n";
@@ -192,7 +192,8 @@ function Login({ t, home }: P) {
           );
         }
         await recordSignIn();
-        leave(home);
+        // On to where they were heading when they were asked to log in, if that is a page of this site.
+        leave(safeNext(new URLSearchParams(window.location.search).get("next"), home));
       }}
     >
       <h1>{t("Welcome back")}</h1>
@@ -204,9 +205,11 @@ function Login({ t, home }: P) {
       )}
       {failed && (
         <p className="oi-wrong" role="alert">
-          {failed === "google"
-            ? t("Google sign-in didn’t finish. Try again, or log in with your email.")
-            : t("That link didn’t work. It may have been used already. Log in below.")}
+          {failed === "nocompany"
+            ? t("This account isn’t part of a company yet. Ask whoever invited you, or book a demo.")
+            : failed === "google"
+              ? t("Google sign-in didn’t finish. Try again, or log in with your email.")
+              : t("That link didn’t work. It may have been used already. Log in below.")}
         </p>
       )}
       <Field

@@ -4,7 +4,7 @@
 // The shape is Hellocard's team board: a search and "Invite person" on top, an invite form that opens in place,
 // people who have joined first and invites after them, and one sheet per person with what can be done.
 import { useState } from "react";
-import { COMPANY, INVITE_LINK, NOW, type Member, type Role } from "@/lib/app/data";
+import { INVITE_LINK, NOW, type Member, type Role } from "@/lib/app/data";
 import { EMAIL, copyText, fill, when } from "@/lib/app/logic";
 import type { T } from "@/lib/i18n";
 import { Empty, ListSearch, PageHead, ViewLink, useApp } from "@/components/app/app";
@@ -33,7 +33,7 @@ const roleNote = (role: Role, t: T) =>
 const GIVEN: Role[] = ["approver", "viewer", "admin"];
 
 export function Team() {
-  const { lang, t, team, setTeam, say, query, setQuery } = useApp();
+  const { lang, t, team, setTeam, say, query, setQuery, company } = useApp();
   const [inviting, setInviting] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const nameOf = (m: Member) => m.name?.[lang] ?? m.email;
@@ -90,7 +90,7 @@ export function Team() {
       <section className="oi-card oi-queue" aria-label={t("Team")}>
         <div className="oi-queue-head">
           <div>
-            <h2>{COMPANY}</h2>
+            <h2>{company}</h2>
             <span className="oi-sub oi-num">
               {fill(t(team.length === 1 ? "{n} person" : "{n} people"), { n: team.length })}
             </span>

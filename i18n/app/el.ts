@@ -111,6 +111,8 @@ const el: Dict = {
   "We couldn’t create the account. Check the email address and try again.":
     "Δεν μπορέσαμε να δημιουργήσουμε τον λογαριασμό. Έλεγξε το email και δοκίμασε ξανά.",
   "Signed in as {email}": "Συνδεδεμένος ως {email}",
+  "This account isn’t part of a company yet. Ask whoever invited you, or book a demo.":
+    "Αυτός ο λογαριασμός δεν ανήκει ακόμη σε εταιρεία. Ρώτησε όποιον σε προσκάλεσε ή κλείσε μια παρουσίαση.",
   "We sent an email to {email}. Open the link in it, then log in here.":
     "Στείλαμε email στο {email}. Άνοιξε τον σύνδεσμο που έχει και μετά συνδέσου εδώ.",
   "Book a demo": "Κλείσε μια παρουσίαση",

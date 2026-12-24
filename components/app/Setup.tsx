@@ -3,7 +3,7 @@
 // How orders get in (Viber and WhatsApp, email) and where they go (SoftOne).
 // Nothing is connected yet: these screens say what each connection does and hold the place for it.
 import { useState } from "react";
-import { INTAKE_EMAIL, LINK_CODE, LINK_QR, sample, UNITS, USER, product } from "@/lib/app/data";
+import { LINK_CODE, LINK_QR, sample, UNITS, USER, product } from "@/lib/app/data";
 import { PageHead, ViewLink, useApp } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Logo, SourceTile, StatusBadge } from "@/components/app/parts";
@@ -189,10 +189,10 @@ function Qr({ rows, label }: { rows: string[]; label: string }) {
 }
 
 export function Email() {
-  const { lang, t, say } = useApp();
+  const { lang, t, say, intake } = useApp();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    if (await copyText(INTAKE_EMAIL)) {
+    if (await copyText(intake)) {
       // The button itself answers, where the person is looking; the message is for screen readers too.
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -217,7 +217,7 @@ export function Email() {
               <h2 id="oi-mail-1">{t("Copy your Order Inbox address")}</h2>
               <p>{t("Every order email that reaches this address becomes an order here.")}</p>
               <div className="oi-address">
-                <span className="oi-mono">{INTAKE_EMAIL}</span>
+                <span className="oi-mono">{intake}</span>
                 <button type="button" className="oi-btn is-small" onClick={copy}>
                   {copied ? t("Copied") : t("Copy")}
                 </button>
@@ -260,7 +260,7 @@ export function Email() {
               </span>
               <span>
                 <span className="oi-sub">{t("To")}</span>
-                <span className="oi-mono">{INTAKE_EMAIL}</span>
+                <span className="oi-mono">{intake}</span>
               </span>
               <b>{t("Order for tomorrow")}</b>
               <p>

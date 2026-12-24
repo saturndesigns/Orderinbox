@@ -3,13 +3,16 @@
 import { Resend } from "resend";
 import { INTAKE_EMAIL } from "@/lib/app/data";
 import type { InboundAnswer, InboundEmail } from "@/lib/inbound/email";
+import { supabaseConfig } from "@/lib/supabase/config";
+import { getMe } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 const MOST = 10;
 /** An email does not change once it has arrived, so each one is fetched in full only once. */
 const kept = new Map<string, InboundEmail>();
-let last: { at: number; answer: InboundAnswer } | null = null;
+/** The last answer for each order address, so several people looking at once share one question to Resend. */
+const last = new Map<string, { at: number; answer: InboundAnswer }>();
 
 const toText = (html: string) =>
   html
@@ -28,17 +31,24 @@ const answer = (body: InboundAnswer) => Response.json(body, { headers: { "Cache-
 export async function GET() {
   const key = process.env.RESEND_API_KEY;
   if (!key) return answer({ on: false, emails: [] });
-  // Several people looking at once share one question to Resend.
-  if (last && Date.now() - last.at < 10_000) return answer(last.answer);
+  // With accounts on, a person sees only the mail sent to their own company's address, and has to be signed in.
+  let address = INTAKE_EMAIL;
+  if (supabaseConfig()) {
+    const me = await getMe();
+    if (!me?.address) return Response.json({ on: false, emails: [] }, { status: 401 });
+    address = me.address;
+  }
+  const recent = last.get(address);
+  if (recent && Date.now() - recent.at < 10_000) return answer(recent.answer);
 
   const resend = new Resend(key);
   const list = await resend.emails.receiving.list({ limit: 50 });
-  if (list.error || !list.data) return answer({ on: true, emails: [...kept.values()].slice(0, MOST) });
+  if (list.error || !list.data) return answer(recent?.answer ?? { on: true, emails: [] });
 
   // Only mail sent to this supplier's address. Anything else in the account is none of the app's business.
   const mine = list.data.data
     .filter((e) =>
-      [...(e.to ?? []), ...(e.received_for ?? [])].some((a) => a.toLowerCase().includes(INTAKE_EMAIL)),
+      [...(e.to ?? []), ...(e.received_for ?? [])].some((a) => a.toLowerCase().includes(address)),
     )
     .slice(0, MOST);
 
@@ -63,6 +73,7 @@ export async function GET() {
     }
     emails.push(email);
   }
-  last = { at: Date.now(), answer: { on: true, emails } };
-  return answer(last.answer);
+  const now = { on: true, emails };
+  last.set(address, { at: Date.now(), answer: now });
+  return answer(now);
 }

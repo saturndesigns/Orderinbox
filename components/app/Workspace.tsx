@@ -10,6 +10,8 @@ import el from "@/i18n/app/el";
 import {
   NEXT_ERP_NO,
   NOW,
+  COMPANY,
+  INTAKE_EMAIL,
   PRODUCTS,
   SIZES,
   TEAM,
@@ -24,7 +26,6 @@ import {
 } from "@/lib/app/data";
 import { fill, needsYou, orderFromEmail, statusOf, when, wordsOnly } from "@/lib/app/logic";
 import type { InboundAnswer } from "@/lib/inbound/email";
-import { whoAmI } from "@/app/auth/actions";
 import { AppContext, PageHead, SendReady, VIEWS, ViewLink, type App, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Customers, Products } from "@/components/app/Lists";
@@ -46,7 +47,16 @@ const SEND_MS = 900;
 const isSent = (o: Order) => o.sent;
 const isOpen = (o: Order) => !o.sent;
 
-export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?: boolean }) {
+export default function Workspace({
+  lang,
+  fresh = false,
+  me = null,
+}: {
+  lang: Lang;
+  fresh?: boolean;
+  /** Who is signed in for real, with their company and its order address. Null: accounts are off (the sample). */
+  me?: { email: string; supplier: string | null; address: string | null } | null;
+}) {
   const t = tr(lang, el);
   const search = useSearchParams();
   const asked = search.get("view") ?? "";
@@ -153,13 +163,6 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
   const sayNow = useRef(say);
   sayNow.current = say;
   const told = useRef(new Set<string>());
-  // Who is signed in for real, if anyone. The app is still open to all: it only shows who you are.
-  const [me, setMe] = useState<Awaited<ReturnType<typeof whoAmI>>>(null);
-  useEffect(() => {
-    whoAmI()
-      .then(setMe)
-      .catch(() => {});
-  }, []);
   useEffect(() => {
     if (!loaded) return;
     let stopped = false;
@@ -320,6 +323,8 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     customers: loaded ? sample.customers : [],
     sample,
     setSize,
+    company: me?.supplier ?? COMPANY,
+    intake: me?.address ?? INTAKE_EMAIL,
     history,
     aliases,
     count,

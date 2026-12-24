@@ -34,6 +34,9 @@ export type App = {
   history: Order[];
   /** The customers of the supplier the sample describes. Empty in a new workspace. */
   customers: Customer[];
+  /** The company whose desk this is and the address it forwards order emails to: the real ones when signed in. */
+  company: string;
+  intake: string;
   /** The supplier the sample describes: its size, and what today's figures are set against. */
   sample: Sample;
   setSize: (size: Size) => void;

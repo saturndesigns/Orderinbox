@@ -37,3 +37,25 @@ export async function settleAccount(supabase: Server) {
   const company = typeof user.user_metadata?.company === "string" ? user.user_metadata.company.trim() : "";
   if (!count && company) await supabase.rpc("create_supplier", { p_name: company.slice(0, 80) });
 }
+
+/** Who is signed in, with the company they belong to and its order address. */
+export type Me = { email: string; supplier: string | null; address: string | null };
+
+/** The signed-in person, checked with Supabase, or null. Anything going wrong counts as nobody signed in. */
+export async function getMe(): Promise<Me | null> {
+  try {
+    const supabase = await createSupabaseServer();
+    if (!supabase) return null;
+    const { data } = await supabase.auth.getUser();
+    if (!data.user?.email) return null;
+    // Row security shows a person only the supplier they are a member of.
+    const { data: mine } = await supabase.from("suppliers").select("name, slug").limit(1).maybeSingle();
+    return {
+      email: data.user.email,
+      supplier: mine?.name ?? null,
+      address: mine ? `${mine.slug}@in.useorderinbox.com` : null,
+    };
+  } catch {
+    return null;
+  }
+}
