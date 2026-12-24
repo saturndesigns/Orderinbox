@@ -2,8 +2,12 @@
 
 // Signing in, signing up, a forgotten password and accepting an invite. The shape is Hellocard's: a brand panel
 // beside the form on a wide screen, and on a phone the form under a small header with a way back.
-// PROTOTYPE: nothing here checks an account. Every form leads on to the app, so the whole path can be walked.
-import { useState } from "react";
+// With Supabase set up, logging in and signing up are real: the code is Hellocard's, reworded. Without it, and
+// for a forgotten password and an invite still, every form leads on to the app, so the whole path can be walked.
+import { useEffect, useState } from "react";
+import { recordSignIn } from "@/app/auth/actions";
+import { createSupabaseBrowser } from "@/lib/supabase/client";
+import { googleSignInEnabled, supabaseConfig } from "@/lib/supabase/config";
 import { COMPANY, TEAM } from "@/lib/app/data";
 import { EMAIL, fill } from "@/lib/app/logic";
 import { tr, type Lang } from "@/lib/i18n";
@@ -56,9 +60,11 @@ export default function Auth({ lang, screen }: { lang: Lang; screen: Screen }) {
           {screen === "signup" && <Signup t={t} home={home} />}
           {screen === "forgot" && <Forgot t={t} home={home} />}
           {screen === "invite" && <Invite t={t} home={home} lang={lang} />}
-          <p className="oi-auth-sample">
-            {t("This is a sample: no account is needed. Leave the fields empty and carry on.")}
-          </p>
+          {!(REAL && (screen === "login" || screen === "signup")) && (
+            <p className="oi-auth-sample">
+              {t("This is a sample: no account is needed. Leave the fields empty and carry on.")}
+            </p>
+          )}
           <a className="oi-auth-lang" href={`${other}/${path}`} lang={lang === "el" ? "en" : "el"}>
             {lang === "el" ? "English" : "Ελληνικά"}
           </a>
@@ -69,6 +75,84 @@ export default function Auth({ lang, screen }: { lang: Lang; screen: Screen }) {
 }
 
 type P = { t: ReturnType<typeof tr>; home: string };
+/** Whether accounts are real here. Decided when the site is built. */
+const REAL = supabaseConfig() !== null;
+
+/** Sign in with Google, by way of Supabase. Shown once the Google provider has been set up. */
+function Google({ t, home }: P) {
+  if (!REAL || !googleSignInEnabled()) return null;
+  return (
+    <>
+      <p className="oi-auth-or">{t("or")}</p>
+      <button
+        type="button"
+        className="oi-btn is-big"
+        onClick={() =>
+          createSupabaseBrowser()?.auth.signInWithOAuth({
+            provider: "google",
+            options: {
+              redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(home)}`,
+            },
+          })
+        }
+      >
+        {t("Continue with Google")}
+      </button>
+    </>
+  );
+}
+
+/** The step after signing up: the code from the email, or its link. */
+function Confirm({ t, home, email, back }: P & { email: string; back: () => void }) {
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      noValidate
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const token = code.replace(/\D/g, "");
+        if (token.length < 6) return setError(t("Enter the code from the email"));
+        setBusy(true);
+        const res = await createSupabaseBrowser()!.auth.verifyOtp({ email, token, type: "email" });
+        if (res.error) {
+          setBusy(false);
+          return setError(
+            res.error.code === "otp_expired"
+              ? t("That code has expired. Sign up again to get a new one.")
+              : t("That code didn’t work. Check it and try again."),
+          );
+        }
+        await recordSignIn();
+        leave(`${home}?new=1`);
+      }}
+    >
+      <h1>{t("Confirm your email")}</h1>
+      <p className="oi-auth-note">
+        {fill(t("We sent an email to {email}. Open the link in it, or type its code here."), { email })}
+      </p>
+      <Field
+        label={t("Code")}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        maxLength={8}
+        placeholder="123456"
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+        error={error}
+      />
+      <button type="submit" className="oi-btn is-ink is-big" disabled={busy}>
+        {busy ? t("Checking…") : t("Continue")}
+      </button>
+      <p className="oi-auth-alt">
+        <button type="button" className="oi-textlink" onClick={back}>
+          {t("Back")}
+        </button>
+      </p>
+    </form>
+  );
+}
 
 /** One labelled field with its error under it. */
 function Field({
@@ -96,20 +180,55 @@ const wrongEmail = (email: string) => email.trim() !== "" && !EMAIL.test(email.t
 
 function Login({ t, home }: P) {
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [wrong, setWrong] = useState("");
   const [busy, setBusy] = useState(false);
+  // A link that didn't work sends people back here saying so (/app/login?error=link). Read once the page is
+  // in the browser, so what the server drew and what the browser draws first are the same.
+  const [failed, setFailed] = useState<string | null>(null);
+  useEffect(() => setFailed(new URLSearchParams(window.location.search).get("error")), []);
   return (
     <form
       noValidate
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         if (wrongEmail(email)) return setError(t("Enter a valid email address"));
+        const supabase = createSupabaseBrowser();
+        if (!supabase) {
+          setBusy(true);
+          return leave(home);
+        }
+        setError(email.trim() ? "" : t("Enter a valid email address"));
+        setWrong(password ? "" : t("Enter your password"));
+        if (!email.trim() || !password) return;
         setBusy(true);
+        const res = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (res.error) {
+          setBusy(false);
+          return setWrong(
+            !res.error.status
+              ? t("We couldn’t reach the server. Check your connection and try again.")
+              : res.error.status === 429
+                ? t("Too many attempts. Wait a minute and try again.")
+                : res.error.code === "email_not_confirmed"
+                  ? t("Confirm your email first: open the link in the email we sent you.")
+                  : t("That email and password don’t match."),
+          );
+        }
+        await recordSignIn();
         leave(home);
       }}
     >
       <h1>{t("Welcome back")}</h1>
       <p className="oi-auth-note">{t("Log in to check and send today’s orders.")}</p>
+      {failed && (
+        <p className="oi-wrong" role="alert">
+          {failed === "google"
+            ? t("Google sign-in didn’t finish. Try again, or log in with your email.")
+            : t("That link didn’t work. It may have been used already. Log in below.")}
+        </p>
+      )}
       <Field
         label="Email"
         type="email"
@@ -124,6 +243,9 @@ function Login({ t, home }: P) {
         type="password"
         autoComplete="current-password"
         placeholder={t("Your password")}
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        error={wrong}
       />
       <div className="oi-auth-right">
         <a className="oi-textlink" href={`${home}/forgot-password`}>
@@ -133,6 +255,7 @@ function Login({ t, home }: P) {
       <button type="submit" className="oi-btn is-ink is-big" disabled={busy}>
         {busy ? t("Logging in…") : t("Log in")}
       </button>
+      <Google t={t} home={home} />
       <p className="oi-auth-alt">
         <span className="oi-sub">{t("New to Order Inbox?")}</span>{" "}
         <a className="oi-textlink" href={`${home}/signup`}>
@@ -145,27 +268,78 @@ function Login({ t, home }: P) {
 
 function Signup({ t, home }: P) {
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [company, setCompany] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [wrong, setWrong] = useState<{ company?: string; password?: string }>({});
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  if (sent) return <Confirm t={t} home={home} email={email.trim()} back={() => setSent(false)} />;
   return (
     <form
       noValidate
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         if (wrongEmail(email)) return setError(t("Enter a valid email address"));
+        const supabase = createSupabaseBrowser();
+        if (!supabase) {
+          setBusy(true);
+          // A new account starts as a new workspace sees the app: the three first steps.
+          return leave(`${home}?new=1`);
+        }
+        const bad = {
+          company: company.trim() ? undefined : t("Enter your company’s name"),
+          password: password.length >= 8 ? undefined : t("Use at least 8 characters"),
+        };
+        setError(email.trim() ? "" : t("Enter a valid email address"));
+        setWrong(bad);
+        if (!email.trim() || bad.company || bad.password) return;
         setBusy(true);
-        // A new account starts as a new workspace sees the app: the three first steps.
-        leave(`${home}?new=1`);
+        const res = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            // The company is made when the email has been confirmed, with this person as its owner.
+            data: { full_name: name.trim().slice(0, 80), company: company.trim().slice(0, 80) },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(`${home}?new=1`)}`,
+          },
+        });
+        setBusy(false);
+        if (res.error)
+          return setError(
+            !res.error.status
+              ? t("We couldn’t reach the server. Check your connection and try again.")
+              : res.error.status === 429
+                ? t("Too many emails. Wait a minute and try again.")
+                : t("We couldn’t create the account. Check the email address and try again."),
+          );
+        // With email confirmation off there is a session at once; otherwise the email has to be confirmed first.
+        if (res.data.session) {
+          await recordSignIn();
+          return leave(`${home}?new=1`);
+        }
+        setSent(true);
       }}
     >
       <h1>{t("Create your account")}</h1>
       <p className="oi-auth-note">{t("Set up your order desk. It takes three short steps after this.")}</p>
-      <Field label={t("Your name")} type="text" autoComplete="name" placeholder={t("First and last name")} />
+      <Field
+        label={t("Your name")}
+        type="text"
+        autoComplete="name"
+        placeholder={t("First and last name")}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
       <Field
         label={t("Company")}
         type="text"
         autoComplete="organization"
         placeholder={t("Your company’s name")}
+        value={company}
+        onChange={(e) => setCompany(e.target.value)}
+        error={wrong.company}
       />
       <Field
         label={t("Work email")}
@@ -181,10 +355,14 @@ function Signup({ t, home }: P) {
         type="password"
         autoComplete="new-password"
         placeholder={t("At least 8 characters")}
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        error={wrong.password}
       />
       <button type="submit" className="oi-btn is-ink is-big" disabled={busy}>
         {busy ? t("Creating…") : t("Create account")}
       </button>
+      <Google t={t} home={home} />
       <p className="oi-auth-alt">
         <span className="oi-sub">{t("Already have an account?")}</span>{" "}
         <a className="oi-textlink" href={`${home}/login`}>

@@ -92,6 +92,36 @@ const el: Dict = {
   "{n} part needs a look, marked in the text": "{n} σημείο θέλει έλεγχο, σημειωμένο στο κείμενο",
   "{n} parts need a look, marked in the text": "{n} σημεία θέλουν έλεγχο, σημειωμένα στο κείμενο",
   "Show it all": "Όλο το μήνυμα",
+  or: "ή",
+  "Continue with Google": "Συνέχεια με Google",
+  "Enter the code from the email": "Γράψε τον κωδικό από το email",
+  "That code has expired. Sign up again to get a new one.":
+    "Ο κωδικός έληξε. Κάνε ξανά εγγραφή για να πάρεις νέο.",
+  "That code didn’t work. Check it and try again.":
+    "Ο κωδικός δεν ήταν σωστός. Έλεγξέ τον και δοκίμασε ξανά.",
+  "Confirm your email": "Επιβεβαίωσε το email σου",
+  "We sent an email to {email}. Open the link in it, or type its code here.":
+    "Στείλαμε email στο {email}. Άνοιξε τον σύνδεσμο που έχει ή γράψε εδώ τον κωδικό του.",
+  "Checking…": "Έλεγχος…",
+  Continue: "Συνέχεια",
+  "Enter your password": "Γράψε τον κωδικό πρόσβασής σου",
+  "Too many attempts. Wait a minute and try again.":
+    "Πάρα πολλές προσπάθειες. Περίμενε ένα λεπτό και δοκίμασε ξανά.",
+  "Confirm your email first: open the link in the email we sent you.":
+    "Επιβεβαίωσε πρώτα το email σου: άνοιξε τον σύνδεσμο στο email που σου στείλαμε.",
+  "That email and password don’t match.": "Το email και ο κωδικός δεν ταιριάζουν.",
+  "Google sign-in didn’t finish. Try again, or log in with your email.":
+    "Η σύνδεση με Google δεν ολοκληρώθηκε. Δοκίμασε ξανά ή συνδέσου με το email σου.",
+  "That link didn’t work. It may have been used already. Log in below.":
+    "Ο σύνδεσμος δεν λειτούργησε. Ίσως έχει ήδη χρησιμοποιηθεί. Συνδέσου παρακάτω.",
+  "Enter your company’s name": "Γράψε το όνομα της εταιρείας σου",
+  "Use at least 8 characters": "Τουλάχιστον 8 χαρακτήρες",
+  "Too many emails. Wait a minute and try again.": "Πάρα πολλά email. Περίμενε ένα λεπτό και δοκίμασε ξανά.",
+  "We couldn’t create the account. Check the email address and try again.":
+    "Δεν μπορέσαμε να δημιουργήσουμε τον λογαριασμό. Έλεγξε το email και δοκίμασε ξανά.",
+  "Signed in as {email}": "Συνδεδεμένος ως {email}",
+  "We couldn’t reach the server. Check your connection and try again.":
+    "Δεν μπορέσαμε να συνδεθούμε με τον διακομιστή. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.",
   "New order by email from {name}": "Νέα παραγγελία με email από {name}",
   "Not read yet: files are the next thing to build": "Δεν διαβάστηκε ακόμη: τα αρχεία είναι το επόμενο βήμα",
   "Opening the file from here isn’t built yet. It is in the email.":

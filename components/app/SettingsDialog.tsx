@@ -5,6 +5,7 @@ import { LANGS, type Lang, type T } from "@/lib/i18n";
 import { SHAPES, SIZES, USER, type Size } from "@/lib/app/data";
 import Icon from "@/components/app/Icon";
 import { useModal } from "@/components/app/OrderDrawer";
+import { fill } from "@/lib/app/logic";
 
 export default function SettingsDialog({
   open,
@@ -15,7 +16,10 @@ export default function SettingsDialog({
   size,
   onSize,
   onClose,
+  me,
 }: {
+  /** Who is signed in for real, with their company and its order address. Null: nobody, or accounts are off. */
+  me: { email: string; supplier: string | null; address: string | null } | null;
   open: boolean;
   lang: Lang;
   t: T;
@@ -97,12 +101,31 @@ export default function SettingsDialog({
           {t("The figures on every screen change to match. Today’s orders start again.")}
         </span>
         <hr className="oi-rule" />
-        <div>
-          <a className="oi-btn" href={`${home}/login`}>
-            <Icon name="out" size={14} />
-            {t("Log out")}
-          </a>
-        </div>
+        {me ? (
+          <form method="post" action="/auth/signout" className="oi-me">
+            <span className="oi-sub">
+              {fill(t("Signed in as {email}"), { email: me.email })}
+              {me.supplier && ` · ${me.supplier}`}
+              {me.address && (
+                <>
+                  <br />
+                  <span className="oi-mono">{me.address}</span>
+                </>
+              )}
+            </span>
+            <button type="submit" className="oi-btn">
+              <Icon name="out" size={14} />
+              {t("Log out")}
+            </button>
+          </form>
+        ) : (
+          <div>
+            <a className="oi-btn" href={`${home}/login`}>
+              <Icon name="out" size={14} />
+              {t("Log out")}
+            </a>
+          </div>
+        )}
       </div>
     </dialog>
   );

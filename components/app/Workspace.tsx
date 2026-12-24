@@ -24,6 +24,7 @@ import {
 } from "@/lib/app/data";
 import { fill, needsYou, orderFromEmail, statusOf, when, wordsOnly } from "@/lib/app/logic";
 import type { InboundAnswer } from "@/lib/inbound/email";
+import { whoAmI } from "@/app/auth/actions";
 import { AppContext, PageHead, SendReady, VIEWS, ViewLink, type App, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Customers, Products } from "@/components/app/Lists";
@@ -152,6 +153,13 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
   const sayNow = useRef(say);
   sayNow.current = say;
   const told = useRef(new Set<string>());
+  // Who is signed in for real, if anyone. The app is still open to all: it only shows who you are.
+  const [me, setMe] = useState<Awaited<ReturnType<typeof whoAmI>>>(null);
+  useEffect(() => {
+    whoAmI()
+      .then(setMe)
+      .catch(() => {});
+  }, []);
   useEffect(() => {
     if (!loaded) return;
     let stopped = false;
@@ -722,6 +730,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           size={size}
           onSize={setSize}
           onClose={() => setSettingsOpen(false)}
+          me={me}
         />
 
         <div role="status" aria-live="polite">
