@@ -183,6 +183,17 @@ const el: Dict = {
   "Confirm this address": "Επιβεβαίωση διεύθυνσης",
   "Confirm that this email address is yours, so orders you forward from it come into Order Inbox.":
     "Επιβεβαίωσε ότι αυτή η διεύθυνση email είναι δική σου, ώστε οι παραγγελίες που προωθείς από εκεί να έρχονται στο Order Inbox.",
+  "What you set for yourself, and your company’s order desk.":
+    "Ό,τι ρυθμίζεις για εσένα, και το γραφείο παραγγελιών της εταιρείας σου.",
+  You: "Εσύ",
+  Name: "Όνομα",
+  "Log-in email": "Email σύνδεσης",
+  "Orders you email in from these addresses become orders. Anyone else’s email is held.":
+    "Όσα στέλνεις με email από αυτές τις διευθύνσεις γίνονται παραγγελίες. Τα email οποιουδήποτε άλλου κρατούνται.",
+  "Your company": "Η εταιρεία σου",
+  "Order address": "Διεύθυνση παραγγελιών",
+  "This is a sample, so no email is sent. With an account, a link goes to {email}.":
+    "Είναι δείγμα, οπότε δεν στέλνεται email. Με λογαριασμό, ο σύνδεσμος πηγαίνει στο {email}.",
   "No order lines found in this file": "Δεν βρέθηκαν γραμμές παραγγελίας στο αρχείο",
   "This is sample data, so there is no file to open.": "Είναι δείγμα, οπότε δεν υπάρχει αρχείο για άνοιγμα.",
   "{n} lines need you": "{n} γραμμές σε χρειάζονται",

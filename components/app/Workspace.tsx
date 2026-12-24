@@ -24,7 +24,7 @@ import {
   type Member,
   type Order,
 } from "@/lib/app/data";
-import { fill, needsYou, orderFromEmail, statusOf, when, wordsOnly } from "@/lib/app/logic";
+import { EMAIL, fill, needsYou, orderFromEmail, statusOf, when, wordsOnly } from "@/lib/app/logic";
 import type { HeldEmail, InboundAnswer } from "@/lib/inbound/email";
 import { canon, renumber, type Claimed, type KeptOrder } from "@/lib/app/keep";
 import { AppContext, PageHead, SendReady, VIEWS, ViewLink, type App, type View } from "@/components/app/app";
@@ -37,7 +37,7 @@ import OrderDrawer, { useModal } from "@/components/app/OrderDrawer";
 import OrderList from "@/components/app/OrderList";
 import Sent from "@/components/app/Sent";
 import Overview from "@/components/app/Overview";
-import SettingsDialog from "@/components/app/SettingsDialog";
+import { Settings } from "@/components/app/Settings";
 import { Chat, Email, Help, SoftOne } from "@/components/app/Setup";
 import { Team } from "@/components/app/Team";
 import { Logo, SourceTile } from "@/components/app/parts";
@@ -77,7 +77,6 @@ export default function Workspace({
   const [customerCode, setCustomerCode] = useState<string | null>(null);
   const [sending, setSending] = useState<string[]>([]);
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [team, setTeam] = useState<Member[]>(TEAM);
   const [newOpen, setNewOpen] = useState(false);
@@ -529,11 +528,21 @@ export default function Workspace({
     held,
     addresses,
     linkAddress: async (email) => {
+      if (!keeps) {
+        // The open sample has no accounts: the address is shown waiting, and nothing is emailed.
+        if (!EMAIL.test(email)) return "bad";
+        setAddresses((now) => [...now.filter((a) => a.email !== email), { email, confirmed: false }]);
+        return "sample";
+      }
       const { got } = await post("/api/aliases", "POST", { email, lang });
       await loadAddresses();
       return typeof got?.result === "string" ? got.result : "fail";
     },
     unlinkAddress: async (email) => {
+      if (!keeps) {
+        setAddresses((now) => now.filter((a) => a.email !== email));
+        return true;
+      }
       const { ok } = await post("/api/aliases", "DELETE", { email });
       await loadAddresses();
       // Emails from that address are held from now on.
@@ -545,7 +554,9 @@ export default function Workspace({
       if (ok) setHeld((now) => now.filter((h) => h.id !== emailId));
       return ok;
     },
-    openSettings: () => setSettingsOpen(true),
+    login: me?.email ?? TEAM[0].email,
+    langHref: (l) => `${l === "el" ? "/el/app" : "/app"}${address("", view, !loaded)}`,
+    home,
     history,
     aliases,
     count,
@@ -591,6 +602,7 @@ export default function Workspace({
     email: "Email",
     softone: "SoftOne",
     team: t("Team"),
+    settings: t("Your settings"),
     help: t("Help"),
   };
   const icon: Record<View, IconName> = {
@@ -603,6 +615,7 @@ export default function Workspace({
     email: "mail",
     softone: "sync",
     team: "user",
+    settings: "sliders",
     help: "help",
   };
   // A plain function, not a component: the menu is redrawn with the screen and keeps no state of its own.
@@ -611,6 +624,8 @@ export default function Workspace({
       <Icon name={icon[v]} />
       <span className="oi-navtext">{title[v]}</span>
       {v === "queue" && count.review > 0 && <span className="oi-count oi-num">{count.review}</span>}
+      {/* Emails held from senders who are not on the team wait on the Email page. */}
+      {v === "email" && held.length > 0 && <span className="oi-count oi-num">{held.length}</span>}
     </ViewLink>
   );
   // The trail: workspace, then the part of the menu the screen sits under, the screen, and a filter if one is on.
@@ -619,6 +634,7 @@ export default function Workspace({
     email: t("Channels"),
     softone: t("Settings"),
     team: t("Settings"),
+    settings: t("Settings"),
     help: t("Settings"),
   };
   const narrowed =
@@ -674,15 +690,9 @@ export default function Workspace({
   };
   // The person's own settings, language among them, open from their initial.
   const you = (
-    <button
-      type="button"
-      className="oi-avatar"
-      aria-label={t("Your settings")}
-      title={t("Your settings")}
-      onClick={() => setSettingsOpen(true)}
-    >
+    <ViewLink to="settings" className="oi-avatar" aria-label={t("Your settings")} title={t("Your settings")}>
       {user.initial[lang]}
-    </button>
+    </ViewLink>
   );
   const tabs: View[] = ["overview", "queue", "sent", "customers"];
 
@@ -704,6 +714,7 @@ export default function Workspace({
             <span className="oi-navlabel is-last">{t("Settings")}</span>
             {navItem("softone")}
             {navItem("team")}
+            {navItem("settings")}
             {navItem("help")}
             <span className="oi-grow" />
             {/* Says what is true today. When the ERP is connected this card reports the last sync. */}
@@ -844,6 +855,7 @@ export default function Workspace({
             {view === "email" && <Email />}
             {view === "softone" && <SoftOne />}
             {view === "team" && <Team />}
+            {view === "settings" && <Settings />}
             {view === "help" && <Help />}
           </main>
         </div>
@@ -886,10 +898,6 @@ export default function Workspace({
             name: title[v],
           }))}
           onClose={() => setMoreOpen(false)}
-          onSettings={() => {
-            setMoreOpen(false);
-            setSettingsOpen(true);
-          }}
         />
         {/* Before the order drawer, so an order opened from a customer's history sits on top of it. */}
         <CustomerDrawer
@@ -958,18 +966,6 @@ export default function Workspace({
           onUse={(c) => open && line && settle(open, line, c)}
           onClose={() => setLineId(null)}
         />
-        <SettingsDialog
-          open={settingsOpen}
-          lang={lang}
-          t={t}
-          query={address("", view, !loaded)}
-          home={home}
-          size={size}
-          onSize={setSize}
-          onClose={() => setSettingsOpen(false)}
-          me={me}
-          user={user}
-        />
 
         <div role="status" aria-live="polite">
           {toast && (
@@ -989,13 +985,11 @@ function MoreSheet({
   app,
   links,
   onClose,
-  onSettings,
 }: {
   open: boolean;
   app: App;
   links: { view: View; icon: IconName; name: string }[];
   onClose: () => void;
-  onSettings: () => void;
 }) {
   const modal = useModal(open, onClose);
   return (
@@ -1016,13 +1010,13 @@ function MoreSheet({
             <Icon name="right" size={13} />
           </ViewLink>
         ))}
-        <button type="button" className="oi-nav" onClick={onSettings}>
+        <ViewLink to="settings" className="oi-nav">
           <span className="oi-avatar is-small" aria-hidden="true">
             {app.user.initial[app.lang]}
           </span>
           <span className="oi-navtext">{app.t("Your settings")}</span>
           <Icon name="right" size={13} />
-        </button>
+        </ViewLink>
       </div>
     </dialog>
   );

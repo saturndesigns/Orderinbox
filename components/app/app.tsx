@@ -19,6 +19,7 @@ export const VIEWS = [
   "email",
   "softone",
   "team",
+  "settings",
   "help",
 ] as const;
 export type View = (typeof VIEWS)[number];
@@ -53,7 +54,11 @@ export type App = {
   linkAddress: (email: string) => Promise<string>;
   unlinkAddress: (email: string) => Promise<boolean>;
   setAside: (emailId: string) => Promise<boolean>;
-  openSettings: () => void;
+  /** The address this person logs in with: the sample's when accounts are off. */
+  login: string;
+  /** This screen in another language, and the app's own address in this one ("/app" or "/el/app"). */
+  langHref: (lang: Lang) => string;
+  home: string;
   /** The supplier the sample describes: its size, and what today's figures are set against. */
   sample: Sample;
   setSize: (size: Size) => void;

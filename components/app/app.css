@@ -590,11 +590,13 @@ b.oi-crumb {
   justify-content: center;
   flex: none;
 }
-/* In the bars the initial is a button: it opens the person's own settings. */
-.oi button.oi-avatar {
+/* In the bars the initial is a link to the person's own settings. */
+.oi a.oi-avatar {
   border: 1.5px solid var(--brand);
   padding: 0;
   font-size: 13px;
+  color: var(--ink);
+  text-decoration: none;
 }
 .oi-only-narrow,
 .oi-only-phone,
@@ -2783,6 +2785,22 @@ a.oi-kpi:active {
   min-width: 0;
   overflow-wrap: anywhere;
   user-select: all;
+}
+
+/* "Your settings": one column of panels, no wider than a line of text reads well. */
+.oi-settings {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.oi-settings .oi-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.oi-settings .oi-sender-add .oi-btn {
+  height: 36px;
 }
 
 /* Who may send orders by email, and the emails held from anyone else. */

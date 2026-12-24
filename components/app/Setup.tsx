@@ -203,13 +203,17 @@ export function linkSaid(result: string, email: string, t: T) {
             ? t("We sent a link a moment ago. Check that inbox, or try again in a minute.")
             : result === "many"
               ? t("You have too many addresses. Remove one first.")
-              : result === "bad"
-                ? t("Enter a valid email address")
-                : t("The email couldn’t be sent. Try again.");
+              : result === "sample"
+                ? fill(t("This is a sample, so no email is sent. With an account, a link goes to {email}."), {
+                    email,
+                  })
+                : result === "bad"
+                  ? t("Enter a valid email address")
+                  : t("The email couldn’t be sent. Try again.");
 }
 
 export function Email() {
-  const { lang, t, say, intake, real, held, linkAddress, setAside, openSettings } = useApp();
+  const { lang, t, say, intake, real, held, linkAddress, setAside } = useApp();
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState("");
   /** "This is my address" on a held email: a link is emailed to it, and the email comes in once it is clicked. */
@@ -300,9 +304,9 @@ export function Email() {
                   )}
                 </p>
                 <div>
-                  <button type="button" className="oi-btn is-small" onClick={openSettings}>
+                  <ViewLink to="settings" className="oi-btn is-small">
                     {t("Open your settings")}
-                  </button>
+                  </ViewLink>
                 </div>
               </div>
             </section>
