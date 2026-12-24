@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
 import { UNITS, product, type Customer, type Line, type Order } from "@/lib/app/data";
+import { FILE_LINK } from "@/lib/app/keep";
 import {
   duration,
   fill,
@@ -183,7 +184,7 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
                         : gave(filed, t("{n} line from the file"), t("{n} lines from the file"))}
               </span>
             </span>
-            {o.attachment.href ? (
+            {o.attachment.href?.startsWith(FILE_LINK) ? (
               <a className="oi-btn is-small" href={o.attachment.href} target="_blank" rel="noreferrer">
                 {t("Open")}
               </a>

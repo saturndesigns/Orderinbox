@@ -26,6 +26,7 @@ import {
 } from "@/lib/app/data";
 import { fill, needsYou, orderFromEmail, statusOf, when, wordsOnly } from "@/lib/app/logic";
 import type { InboundAnswer } from "@/lib/inbound/email";
+import { canon, renumber, type Claimed, type KeptOrder } from "@/lib/app/keep";
 import { AppContext, PageHead, SendReady, VIEWS, ViewLink, type App, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Customers, Products } from "@/components/app/Lists";
@@ -163,6 +164,100 @@ export default function Workspace({
   const sayNow = useRef(say);
   sayNow.current = say;
   const told = useRef(new Set<string>());
+
+  // With accounts on, the company's real orders (read from its emails, or added by hand) are kept in the
+  // database, so they are still there, as they were left, after a reload or on a colleague's screen. The
+  // sample's orders are not kept. `kept` holds, for each real order, what the database has and its version.
+  const keeps = Boolean(me);
+  const kept = useRef(new Map<string, { json: string; version: number }>());
+  const saving = useRef(new Set<string>());
+  const ordersNow = useRef(orders);
+  ordersNow.current = orders;
+  /**
+   * A change to the orders that comes from the database, not from the person here. `ordersNow` is brought up to
+   * date at once, not at the next drawing of the screen, so a save that starts in between never mistakes an
+   * order just received for one changed here.
+   */
+  const receive = (change: (now: Order[]) => Order[]) => {
+    ordersNow.current = change(ordersNow.current);
+    setOrders(change);
+  };
+  /** Puts orders from the database on the screen, but never over a change made here that is not saved yet. */
+  const show = (rows: KeptOrder[]) => {
+    const take = rows.filter((row) => {
+      const local = ordersNow.current.find((o) => o.id === row.number);
+      if (!local) return true;
+      const had = kept.current.get(row.number);
+      return Boolean(had) && canon(local) === had!.json && row.version > had!.version;
+    });
+    if (take.length === 0) return;
+    for (const row of take) kept.current.set(row.number, { json: canon(row.data), version: row.version });
+    receive((now) => {
+      const by = new Map(take.map((row) => [row.number, row.data]));
+      return [
+        ...now.map((o) => by.get(o.id) ?? o),
+        ...take.filter((row) => !now.some((o) => o.id === row.number)).map((row) => row.data),
+      ];
+    });
+  };
+  /** Takes the next order number from the database. Null when that failed or this person may not add orders. */
+  const claim = async (emailId: string | null): Promise<Claimed | null> => {
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(emailId ? { emailId } : {}),
+      });
+      return res.ok ? ((await res.json()) as Claimed) : null;
+    } catch {
+      return null;
+    }
+  };
+  /** Saves every real order that is not as the database has it. A save that fails is tried again later. */
+  const flush = async () => {
+    let failed = false;
+    for (const o of ordersNow.current) {
+      const had = kept.current.get(o.id);
+      if (!had || saving.current.has(o.id)) continue;
+      const json = canon(o);
+      if (json === had.json) continue;
+      saving.current.add(o.id);
+      try {
+        const res = await fetch("/api/orders", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ number: o.id, version: had.version, data: o }),
+        });
+        const got = await res.json().catch(() => null);
+        if (res.ok && got?.saved) kept.current.set(o.id, { json, version: got.version });
+        else if (res.status === 409 && got?.data) {
+          // Someone else saved this order first. Theirs stands; what was changed here is let go.
+          kept.current.set(o.id, { json: canon(got.data), version: got.version });
+          receive((now) => now.map((x) => (x.id === o.id ? (got.data as Order) : x)));
+          // Not said for an order that two screens read from the same email at the same moment.
+          if (had.version > 0)
+            sayNow.current(t("Someone else changed this order. You now see their version."));
+        } else failed = true;
+      } catch {
+        failed = true;
+      } finally {
+        saving.current.delete(o.id);
+      }
+    }
+    // Something changed again while a save was on its way: go round once more.
+    const behind = ordersNow.current.some((o) => {
+      const had = kept.current.get(o.id);
+      return had && !saving.current.has(o.id) && canon(o) !== had.json;
+    });
+    if (behind && !failed) later(() => void flushNow.current(), 400);
+  };
+  const flushNow = useRef(flush);
+  flushNow.current = flush;
+  useEffect(() => {
+    if (!keeps) return;
+    const wait = setTimeout(() => void flushNow.current(), 500);
+    return () => clearTimeout(wait);
+  }, [orders, keeps]);
   // The person at the desk: whoever is signed in, or the sample's Eleni when accounts are off.
   const user = me
     ? {
@@ -174,7 +269,32 @@ export default function Workspace({
     if (!loaded) return;
     let stopped = false;
     let first = true;
+    let looking = false;
     const look = async () => {
+      if (looking) return;
+      looking = true;
+      try {
+        await lookOnce();
+      } finally {
+        looking = false;
+      }
+    };
+    const lookOnce = async () => {
+      // First what the database has: orders already read and worked on, here or on a colleague's screen.
+      const have = new Set<string>();
+      if (keeps) {
+        try {
+          const res = await fetch("/api/orders", { cache: "no-store" });
+          if (res.ok && !stopped) {
+            const rows = ((await res.json()).orders ?? []) as KeptOrder[];
+            rows.forEach((row) => row.data.emailId && have.add(row.data.emailId));
+            show(rows);
+          }
+        } catch {
+          // Asked again next time.
+        }
+        void flushNow.current();
+      }
       let got: InboundAnswer;
       try {
         const res = await fetch("/api/inbound", { cache: "no-store" });
@@ -197,12 +317,38 @@ export default function Workspace({
         sayNow.current(fill(t("New order by email from {name}"), { name }));
       }
       first = false;
-      setOrders((now) => {
-        const fresh = emails.filter((e) => !now.some((o) => o.emailId === e.id));
-        if (fresh.length === 0) return now;
-        let n = 5000 + now.filter((o) => o.emailId).length;
-        return [...now, ...fresh.map((e) => read(e, `ORD-${++n}`))];
-      });
+      if (!keeps) {
+        setOrders((now) => {
+          const fresh = emails.filter((e) => !now.some((o) => o.emailId === e.id));
+          if (fresh.length === 0) return now;
+          let n = 5000 + now.filter((o) => o.emailId).length;
+          return [...now, ...fresh.map((e) => read(e, `ORD-${++n}`))];
+        });
+        return;
+      }
+      // Each email not yet an order takes a number from the database and is read into one. If a colleague's
+      // screen got there first, their order is shown instead.
+      const made: Order[] = [];
+      for (const e of emails) {
+        if (have.has(e.id) || ordersNow.current.some((o) => o.emailId === e.id)) continue;
+        const claimed = await claim(e.id);
+        if (stopped) return;
+        if (claimed?.data) show([{ ...claimed, data: claimed.data }]);
+        else if (claimed) {
+          kept.current.set(claimed.number, { json: "", version: claimed.version });
+          made.push(read(e, claimed.number));
+        }
+        // No number (no connection, or this person can only look): the order is shown, but not kept.
+        else
+          made.push(
+            read(e, `ORD-${9000 + made.length + 1 + ordersNow.current.filter((o) => o.emailId).length}`),
+          );
+      }
+      if (made.length > 0)
+        receive((now) => [
+          ...now,
+          ...made.filter((m) => !now.some((o) => o.id === m.id || o.emailId === m.emailId)),
+        ]);
     };
     look();
     const every = setInterval(look, 30_000);
@@ -718,9 +864,20 @@ export default function Workspace({
           t={t}
           customers={sample.customers}
           // Orders read from real emails are numbered apart, so they never take the next number here.
-          nextId={`ORD-${Math.max(...[...sample.orders, ...orders].filter((o) => !o.emailId).map((o) => Number(o.id.slice(4)))) + 1}`}
+          nextId={`ORD-${Math.max(...[...sample.orders, ...orders].filter((o) => !o.emailId && !kept.current.has(o.id)).map((o) => Number(o.id.slice(4)))) + 1}`}
           onClose={() => setNewOpen(false)}
-          onAdd={(order) => {
+          onAdd={async (written) => {
+            let order = written;
+            if (keeps) {
+              // A real order takes its number from the database, so it is kept from the start.
+              const claimed = await claim(null);
+              if (!claimed || claimed.data) {
+                say(t("The order couldn’t be saved. Try again."));
+                return;
+              }
+              order = renumber(written, claimed.number);
+              kept.current.set(claimed.number, { json: "", version: claimed.version });
+            }
             setOrders((now) => [...now, order]);
             setNewOpen(false);
             say(fill(t("Order added for {name}"), { name: order.customer.name[lang] }));

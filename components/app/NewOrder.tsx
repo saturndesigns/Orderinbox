@@ -47,7 +47,7 @@ export default function NewOrder({
   customers: Customer[];
   /** The number the new order takes, such as "ORD-2315". */
   nextId: string;
-  onAdd: (order: Order) => void;
+  onAdd: (order: Order) => void | Promise<void>;
   onClose: () => void;
 }) {
   const modal = useModal(open, onClose);
@@ -81,7 +81,7 @@ function Form({
   t: T;
   all: Customer[];
   nextId: string;
-  onAdd: (order: Order) => void;
+  onAdd: (order: Order) => void | Promise<void>;
   onClose: () => void;
 }) {
   const [customer, setCustomer] = useState("");
@@ -134,10 +134,12 @@ function Form({
       setReading(true);
       setTimeout(
         () =>
-          onAdd({
-            ...order(UPLOAD_SAMPLE.map((l, i) => ({ ...l, id: `${nextId}-${i + 1}` }))),
-            attachment: { name: { en: file, el: file }, kind },
-          }),
+          void Promise.resolve(
+            onAdd({
+              ...order(UPLOAD_SAMPLE.map((l, i) => ({ ...l, id: `${nextId}-${i + 1}` }))),
+              attachment: { name: { en: file, el: file }, kind },
+            }),
+          ).finally(() => setReading(false)),
         900,
       );
       return;

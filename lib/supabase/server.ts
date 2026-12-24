@@ -39,7 +39,14 @@ export async function settleAccount(supabase: Server) {
 }
 
 /** Who is signed in, with the company they belong to and its order address. */
-export type Me = { email: string; name: string; supplier: string | null; address: string | null };
+export type Me = {
+  email: string;
+  name: string;
+  supplier: string | null;
+  address: string | null;
+  /** The company's id in the database. For server code. */
+  supplierId: string | null;
+};
 
 /** The signed-in person, checked with Supabase, or null. Anything going wrong counts as nobody signed in. */
 export async function getMe(): Promise<Me | null> {
@@ -49,7 +56,7 @@ export async function getMe(): Promise<Me | null> {
     const { data } = await supabase.auth.getUser();
     if (!data.user?.email) return null;
     // Row security shows a person only the supplier they are a member of.
-    const { data: mine } = await supabase.from("suppliers").select("name, slug").limit(1).maybeSingle();
+    const { data: mine } = await supabase.from("suppliers").select("id, name, slug").limit(1).maybeSingle();
     // Their first name as they gave it when signing up; failing that, the start of their email address.
     const given =
       typeof data.user.user_metadata?.full_name === "string" ? data.user.user_metadata.full_name.trim() : "";
@@ -59,6 +66,7 @@ export async function getMe(): Promise<Me | null> {
       name: name.slice(0, 1).toUpperCase() + name.slice(1),
       supplier: mine?.name ?? null,
       address: mine ? `${mine.slug}@in.useorderinbox.com` : null,
+      supplierId: mine?.id ?? null,
     };
   } catch {
     return null;

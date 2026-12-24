@@ -132,6 +132,9 @@ const el: Dict = {
   "Not read: this file is too big": "Δεν διαβάστηκε: το αρχείο είναι πολύ μεγάλο",
   "This file couldn’t be read": "Το αρχείο δεν μπόρεσε να διαβαστεί",
   "In the file: “{words}”": "Στο αρχείο: «{words}»",
+  "Someone else changed this order. You now see their version.":
+    "Κάποιος άλλος άλλαξε αυτή την παραγγελία. Τώρα βλέπεις τη δική του εκδοχή.",
+  "The order couldn’t be saved. Try again.": "Η παραγγελία δεν αποθηκεύτηκε. Δοκίμασε ξανά.",
   "No order lines found in this file": "Δεν βρέθηκαν γραμμές παραγγελίας στο αρχείο",
   "This is sample data, so there is no file to open.": "Είναι δείγμα, οπότε δεν υπάρχει αρχείο για άνοιγμα.",
   "{n} lines need you": "{n} γραμμές σε χρειάζονται",
