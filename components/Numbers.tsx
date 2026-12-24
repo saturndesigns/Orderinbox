@@ -117,15 +117,15 @@ export default function Numbers({ lang }: { lang: Lang }) {
                 lineHeight: ".9",
                 letterSpacing: "-0.03em",
               }}
-              data-count="5"
+              data-count="6"
             >
-              5
+              6
             </div>
             <div className="lab" style={{ color: "#fff" }}>
               {t("Channels")}
             </div>
             <div style={{ fontSize: "14px", color: "#F1EEE6" }}>
-              {t("Viber, WhatsApp, email, voice note and photo.")}
+              {t("Viber, WhatsApp, email, voice note, photo and Excel.")}
             </div>
             <ChannelRow t={t} />
           </div>
@@ -223,7 +223,7 @@ function Chip({ color, label, children }: { color: string; label: string; childr
   );
 }
 
-/** The five channels as marks. Viber and WhatsApp use their official logos when the files are in public/brand. */
+/** The six channels as marks. Viber and WhatsApp use their official logos when the files are in public/brand. */
 function ChannelRow({ t }: { t: T }) {
   return (
     <div className="chan" style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
@@ -248,6 +248,10 @@ function ChannelRow({ t }: { t: T }) {
       <Chip color="#D9981A" label={t("Photo")}>
         <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
         <circle cx="12" cy="13" r="3.5" />
+      </Chip>
+      <Chip color="#3F7D3A" label="Excel">
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <path d="M4 10h16M4 15h16M10 4v16" />
       </Chip>
     </div>
   );

@@ -5,7 +5,8 @@ const el: Dict = {
   "// Order Inbox in numbers": "// Το Order Inbox σε αριθμούς",
   "A small set of numbers, because the idea is simple.": "Μία απλή λύση σε ένα σύγχρονο πρόβλημα.",
   Channels: "Κανάλια",
-  "Viber, WhatsApp, email, voice note and photo.": "Viber, WhatsApp, email, ηχητικό μήνυμα και φωτογραφία.",
+  "Viber, WhatsApp, email, voice note, photo and Excel.":
+    "Viber, WhatsApp, email, ηχητικό μήνυμα, φωτογραφία και Excel.",
   Inbox: "Εισερχόμενα",
   "One queue for the whole desk.": "Μία λίστα για όλη την ομάδα.",
   "Sent unapproved": "Αποστολές χωρίς έγκριση",

@@ -28,7 +28,8 @@ const el: Dict = {
   "Change it, keep it or send it back.": "Τροποποίηση, διατήρηση ή επιστροφή της γραμμής.",
   "Creates the draft in SoftOne and replies to the customer.":
     "Δημιουργεί το προσχέδιο στο SoftOne και αποστέλλει επιβεβαίωση στον πελάτη.",
-  "When to approve. Nothing goes before that.": "Τον χρόνο της έγκρισης. Τίποτα δεν αποστέλλεται νωρίτερα.",
+  "One approval for the whole order. Nothing goes before that.":
+    "Μία έγκριση για ολόκληρη την παραγγελία. Τίποτα δεν αποστέλλεται νωρίτερα.",
   "/ Order": "/ Παραγγελία",
   "/ Match product": "/ Αντιστοίχιση",
   "/ Queue": "/ Λίστα",

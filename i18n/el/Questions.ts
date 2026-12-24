@@ -16,6 +16,12 @@ const el: Dict = {
   "Does the AI send anything on its own?": "Στέλνει το AI κάτι μόνο του;",
   "No. It prepares the draft. Nothing reaches SoftOne or your customer until someone on your team approves it.":
     "Όχι. Ετοιμάζει το προσχέδιο. Τίποτα δεν φτάνει στο SoftOne ή στον πελάτη σας αν δεν το εγκρίνει κάποιος από την ομάδα σας.",
+  "Do I have to confirm every line?": "Πρέπει να επιβεβαιώνω κάθε γραμμή;",
+  "No. You answer only the lines it marks, then approve the whole order once.":
+    "Όχι. Απαντάτε μόνο στις γραμμές που επισημαίνονται και εγκρίνετε ολόκληρη την παραγγελία μία φορά.",
+  "What about orders taken by phone?": "Τι γίνεται με τις παραγγελίες που δίνονται τηλεφωνικά;",
+  "Type the order as the customer said it, in one line: who it is for, when, and what they want. Order Inbox turns it into a draft order. You can also upload an Excel file, a PDF or a photo.":
+    "Γράφετε την παραγγελία όπως την είπε ο πελάτης, σε μία γραμμή: για ποιον είναι, πότε και τι θέλει. Το Order Inbox τη μετατρέπει σε προσχέδιο παραγγελίας. Μπορείτε επίσης να ανεβάσετε αρχείο Excel, PDF ή φωτογραφία.",
   "Which ERP does it work with?": "Με ποια ERP είναι συμβατό;",
   "SoftOne and Pylon.": "SoftOne και Pylon.",
   "How long does setup take?": "Πόσο διαρκεί η εγκατάσταση;",

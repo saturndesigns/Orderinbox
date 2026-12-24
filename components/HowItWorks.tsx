@@ -3314,7 +3314,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
               </div>
               <div className="hd">
                 <span className="hd-l">{t("You decide")}</span>
-                <span className="hd-t">{t("When to approve. Nothing goes before that.")}</span>
+                <span className="hd-t">{t("One approval for the whole order. Nothing goes before that.")}</span>
               </div>
             </div>
             <div

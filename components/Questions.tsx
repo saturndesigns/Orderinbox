@@ -162,6 +162,54 @@ export default function Questions({ lang }: { lang: Lang }) {
                 lineHeight: "1.2",
               }}
             >
+              {t("Do I have to confirm every line?")}
+            </dt>
+            <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
+              {t("No. You answer only the lines it marks, then approve the whole order once.")}
+            </dd>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "6px 32px",
+              padding: "20px 0",
+              borderTop: "1px solid #DBD7CC",
+            }}
+          >
+            <dt
+              style={{
+                flex: "1 1 240px",
+                fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
+                fontSize: "22px",
+                lineHeight: "1.2",
+              }}
+            >
+              {t("What about orders taken by phone?")}
+            </dt>
+            <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
+              {t(
+                "Type the order as the customer said it, in one line: who it is for, when, and what they want. Order Inbox turns it into a draft order. You can also upload an Excel file, a PDF or a photo.",
+              )}
+            </dd>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "6px 32px",
+              padding: "20px 0",
+              borderTop: "1px solid #DBD7CC",
+            }}
+          >
+            <dt
+              style={{
+                flex: "1 1 240px",
+                fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
+                fontSize: "22px",
+                lineHeight: "1.2",
+              }}
+            >
               {t("Which ERP does it work with?")}
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>

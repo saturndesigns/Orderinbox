@@ -13,6 +13,7 @@ const el: Dict = {
   "Viber message": "Μήνυμα Viber",
   "WhatsApp voice note": "Ηχητικό WhatsApp",
   "Photo of a list": "Φωτογραφία",
+  "Email with Excel": "Email με Excel",
   "WhatsApp message": "Μήνυμα WhatsApp",
   "3 lines": "3 γραμμές",
   "4 lines": "4 γραμμές",

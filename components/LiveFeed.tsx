@@ -29,7 +29,7 @@ const POOL: Pick<Order, "who" | "channel" | "via" | "lines" | "check">[] = [
   { who: "Platanos Taverna", channel: "viber", via: "Viber message", lines: "3 lines", check: true },
   { who: "Nikos Grill", channel: "whatsapp", via: "WhatsApp voice note", lines: "4 lines", check: false },
   { who: "Thalassa Meze", channel: "photo", via: "Photo of a list", lines: "11 lines", check: true },
-  { who: "Akti Hotel", channel: "email", via: "Email", lines: "18 lines", check: false },
+  { who: "Akti Hotel", channel: "email", via: "Email with Excel", lines: "18 lines", check: false },
   { who: "Café Aigli", channel: "whatsapp", via: "WhatsApp message", lines: "6 lines", check: false },
   { who: "To Steki", channel: "viber", via: "Viber message", lines: "2 lines", check: false },
 ];
