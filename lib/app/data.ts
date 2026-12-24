@@ -104,8 +104,9 @@ export const CUSTOMERS: Customer[] = (
   ] as const
 ).map(([en, el], i) => ({ code: i === 0 ? "C-00418" : `C-00${300 + i * 7}`, name: { en, el } }));
 
-/** How the order reached us. Voice notes and photos arrive inside Viber or WhatsApp; `via` says which. */
-export type Source = "viber" | "whatsapp" | "email" | "voice" | "photo" | "phone";
+/** How the order reached us. Voice notes and photos arrive inside Viber or WhatsApp; `via` says which.
+ * "typed" is an order a person at the desk typed in themselves, after a call or a visit. */
+export type Source = "viber" | "whatsapp" | "email" | "voice" | "photo" | "phone" | "typed";
 export type Carrier = "viber" | "whatsapp";
 
 /** sure: matched to a product. review: a best guess that a person must confirm. missing: nothing in the product list fits. */
@@ -150,6 +151,73 @@ export type Order = {
 /** The moment the sample data describes. Waiting times are measured from here. */
 export const NOW = "2026-12-22T08:56";
 export const USER = { name: { en: "Eleni", el: "Ελένη" }, initial: { en: "E", el: "Ε" } };
+/** The supplier whose order desk this is. */
+export const COMPANY = "Fresh Foods";
+
+/**
+ * Who works the order desk. An order someone forwards lands under their name: it is told apart by the Viber or
+ * WhatsApp account they linked, or by the email address they sent it from.
+ * owner and admin run the team and the ERP connection; an approver checks and sends orders; a viewer only looks.
+ */
+export type Role = "owner" | "admin" | "approver" | "viewer";
+export type Member = {
+  id: string;
+  /** Not known for an invite: the person adds their own name when they accept. */
+  name: L | null;
+  email: string;
+  role: Role;
+  viber: boolean;
+  whatsapp: boolean;
+  /** Set while an invite is out: the last day its link works, "2026-12-29". */
+  invitedUntil?: string;
+  you?: boolean;
+};
+export const TEAM: Member[] = [
+  {
+    id: "m1",
+    name: { en: "Eleni Papadaki", el: "Ελένη Παπαδάκη" },
+    email: "eleni@freshfoods.example",
+    role: "owner",
+    viber: true,
+    whatsapp: true,
+    you: true,
+  },
+  {
+    id: "m2",
+    name: { en: "Nikos Georgiou", el: "Νίκος Γεωργίου" },
+    email: "nikos@freshfoods.example",
+    role: "admin",
+    viber: true,
+    whatsapp: false,
+  },
+  {
+    id: "m3",
+    name: { en: "Maria Ioannou", el: "Μαρία Ιωάννου" },
+    email: "maria@freshfoods.example",
+    role: "approver",
+    viber: false,
+    whatsapp: true,
+  },
+  {
+    id: "m4",
+    name: { en: "Kostas Dimou", el: "Κώστας Δήμου" },
+    email: "kostas@freshfoods.example",
+    role: "viewer",
+    viber: false,
+    whatsapp: false,
+  },
+  {
+    id: "m5",
+    name: null,
+    email: "sofia@freshfoods.example",
+    role: "approver",
+    viber: false,
+    whatsapp: false,
+    invitedUntil: "2026-12-29",
+  },
+];
+/** A sample of the link an invite carries. It leads nowhere outside this prototype. */
+export const INVITE_LINK = "https://orderinbox.example/join/fresh-foods";
 
 const sure = (id: string, qty: number, productId: string, unit?: UnitId): Line => {
   const pr = product(productId)!;

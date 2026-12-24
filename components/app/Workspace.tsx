@@ -13,10 +13,12 @@ import {
   NOW,
   SAMPLE_ORDERS,
   SENT_HISTORY,
+  TEAM,
   USER,
   erpNumber,
   type Alias,
   type Line,
+  type Member,
   type Order,
 } from "@/lib/app/data";
 import { fill, needsYou, statusOf, when, wordsOnly } from "@/lib/app/logic";
@@ -25,12 +27,14 @@ import Icon, { type IconName } from "@/components/app/Icon";
 import { Customers, Products } from "@/components/app/Lists";
 import CustomerDrawer from "@/components/app/CustomerDrawer";
 import MatchDialog, { type Choice } from "@/components/app/MatchDialog";
+import NewOrder from "@/components/app/NewOrder";
 import OrderDrawer, { useModal } from "@/components/app/OrderDrawer";
 import OrderList from "@/components/app/OrderList";
 import Sent from "@/components/app/Sent";
 import Overview from "@/components/app/Overview";
 import SettingsDialog from "@/components/app/SettingsDialog";
 import { Chat, Email, Help, SoftOne } from "@/components/app/Setup";
+import { Team } from "@/components/app/Team";
 import { Logo, SourceTile } from "@/components/app/parts";
 import { Menu } from "@/components/app/Picker";
 
@@ -57,6 +61,8 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [team, setTeam] = useState<Member[]>(TEAM);
+  const [newOpen, setNewOpen] = useState(false);
   // The dashboard's top bar is see-through over its painting; once the page has scrolled it turns solid.
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -194,6 +200,9 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     soon,
     href,
     go,
+    team,
+    setTeam,
+    newOrder: () => setNewOpen(true),
     param: (name) => search.get(name),
     setParam: (name, value) => {
       // Read from the address itself, not the last render, so two changes in a row both stick.
@@ -214,6 +223,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     chat: "Viber · WhatsApp",
     email: "Email",
     softone: "SoftOne",
+    team: t("Team"),
     help: t("Help"),
   };
   const icon: Record<View, IconName> = {
@@ -225,6 +235,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     chat: "chat",
     email: "mail",
     softone: "sync",
+    team: "user",
     help: "help",
   };
   // A plain function, not a component: the menu is redrawn with the screen and keeps no state of its own.
@@ -240,6 +251,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     chat: t("Channels"),
     email: t("Channels"),
     softone: t("Settings"),
+    team: t("Settings"),
     help: t("Settings"),
   };
   const narrowed =
@@ -324,6 +336,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
             {navItem("email")}
             <span className="oi-navlabel is-last">{t("Settings")}</span>
             {navItem("softone")}
+            {navItem("team")}
             {navItem("help")}
             <span className="oi-grow" />
             {/* Says what is true today. When the ERP is connected this card reports the last sync. */}
@@ -437,6 +450,13 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
                   title={t("Order queue")}
                   note={t("Orders that still need someone, soonest delivery first.")}
                 >
+                  {/* For an order taken at the desk or on a call: typed in, it joins the queue like the rest. */}
+                  {loaded && (
+                    <button type="button" className="oi-btn" onClick={() => setNewOpen(true)}>
+                      <Icon name="plus" />
+                      {t("Add order")}
+                    </button>
+                  )}
                   <SendReady />
                 </PageHead>
                 <OrderList
@@ -456,6 +476,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
             {view === "chat" && <Chat />}
             {view === "email" && <Email />}
             {view === "softone" && <SoftOne />}
+            {view === "team" && <Team />}
             {view === "help" && <Help />}
           </main>
         </div>
@@ -488,7 +509,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
         <MoreSheet
           open={moreOpen}
           app={app}
-          links={(["products", "chat", "email", "softone", "help"] as View[]).map((v) => ({
+          links={(["products", "chat", "email", "softone", "team", "help"] as View[]).map((v) => ({
             view: v,
             icon: icon[v],
             name: title[v],
@@ -512,6 +533,26 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           onClose={() => setOpenId(null)}
           onLine={(l) => setLineId(l.id)}
           onSend={() => open && send([open.id], t("Order sent to SoftOne"))}
+          onCustomer={(code) => {
+            // The order was matched to the wrong customer: a person names the right one.
+            const to = CUSTOMERS.find((c) => c.code === code);
+            if (!open || !to) return;
+            setOrders((now) => now.map((o) => (o.id === open.id ? { ...o, customer: to, edited: true } : o)));
+            say(fill(t("Customer changed to {name}"), { name: to.name[lang] }));
+          }}
+        />
+        <NewOrder
+          open={newOpen}
+          lang={lang}
+          t={t}
+          nextId={`ORD-${Math.max(...[...SAMPLE_ORDERS, ...orders].map((o) => Number(o.id.slice(4)))) + 1}`}
+          onClose={() => setNewOpen(false)}
+          onAdd={(order) => {
+            setOrders((now) => [...now, order]);
+            setNewOpen(false);
+            say(fill(t("Order added for {name}"), { name: order.customer.name[lang] }));
+            setOpenId(order.id);
+          }}
         />
         <MatchDialog
           target={open && line ? { order: open, line } : null}
@@ -525,6 +566,7 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           lang={lang}
           t={t}
           query={address("", view, !loaded)}
+          home={home}
           onClose={() => setSettingsOpen(false)}
         />
 

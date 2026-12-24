@@ -22,6 +22,7 @@ export function sourceName(source: Source, t: T) {
     voice: t("Voice note"),
     photo: t("Photo"),
     phone: t("Phone"),
+    typed: t("Typed in"),
   }[source];
 }
 
@@ -34,6 +35,7 @@ const DRAWN: Partial<Record<Source, { icon: IconName; tone: string }>> = {
   voice: { icon: "mic", tone: "g-teal" },
   photo: { icon: "image", tone: "g-amber" },
   phone: { icon: "phone", tone: "g-green" },
+  typed: { icon: "pencil", tone: "g-ink" },
 };
 
 /** A channel is its logo where it has one, or an icon on a gradient tile. The name is always written beside it. */

@@ -200,11 +200,11 @@ a {
 }
 @keyframes oi-ping {
   0% {
-    box-shadow: 0 0 0 0 #2563eb66;
+    box-shadow: 0 0 0 0 #3f5a2a66;
   }
   70%,
   100% {
-    box-shadow: 0 0 0 10px #2563eb00;
+    box-shadow: 0 0 0 10px #3f5a2a00;
   }
 }
 .ping {

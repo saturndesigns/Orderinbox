@@ -3,7 +3,7 @@
 // One order, opened from the list: what the customer wrote beside what was read from it, then approve.
 import { useEffect, useRef } from "react";
 import type { Lang, T } from "@/lib/i18n";
-import { UNITS, type Line, type Order } from "@/lib/app/data";
+import { CUSTOMERS, UNITS, type Line, type Order } from "@/lib/app/data";
 import {
   duration,
   fill,
@@ -16,6 +16,7 @@ import {
   when,
 } from "@/lib/app/logic";
 import Icon from "@/components/app/Icon";
+import Picker from "@/components/app/Picker";
 import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
 
 /**
@@ -59,6 +60,7 @@ export default function OrderDrawer({
   onClose,
   onLine,
   onSend,
+  onCustomer,
 }: {
   order: Order | null;
   lang: Lang;
@@ -67,13 +69,24 @@ export default function OrderDrawer({
   onClose: () => void;
   onLine: (line: Line) => void;
   onSend: () => void;
+  /** Names the right customer when the order was matched to the wrong one. */
+  onCustomer: (code: string) => void;
 }) {
   const modal = useModal(order !== null, onClose);
   const o = useLast(order);
   return (
     <dialog className="oi-drawer" aria-labelledby="oi-drawer-title" {...modal}>
       {o && (
-        <Body o={o} lang={lang} t={t} sending={sending} onClose={onClose} onLine={onLine} onSend={onSend} />
+        <Body
+          o={o}
+          lang={lang}
+          t={t}
+          sending={sending}
+          onClose={onClose}
+          onLine={onLine}
+          onSend={onSend}
+          onCustomer={onCustomer}
+        />
       )}
     </dialog>
   );
@@ -87,6 +100,7 @@ function Body({
   onClose,
   onLine,
   onSend,
+  onCustomer,
 }: {
   o: Order;
   lang: Lang;
@@ -95,6 +109,8 @@ function Body({
   onClose: () => void;
   onLine: (line: Line) => void;
   onSend: () => void;
+  /** Names the right customer when the order was matched to the wrong one. */
+  onCustomer: (code: string) => void;
 }) {
   const status = statusOf(o);
   const open = openLines(o);
@@ -211,6 +227,25 @@ function Body({
             <dt>{t("Delivery")}</dt>
             <dd className="oi-num">
               {w.weekday} {w.day} {w.month} · {w.time}
+            </dd>
+          </div>
+          <div>
+            <dt>{t("Customer")}</dt>
+            <dd>
+              {/* Until it is sent, a person can name the right customer if the match was wrong. */}
+              {o.sent ? (
+                o.customer.name[lang]
+              ) : (
+                <Picker
+                  label={t("Change customer")}
+                  heading={t("Change customer")}
+                  value={o.customer.code}
+                  onChange={onCustomer}
+                  choices={[...CUSTOMERS]
+                    .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang))
+                    .map((c) => ({ value: c.code, name: c.name[lang], meta: c.code }))}
+                />
+              )}
             </dd>
           </div>
           <div>

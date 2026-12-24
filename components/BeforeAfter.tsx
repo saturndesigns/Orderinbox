@@ -154,7 +154,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                     alignItems: "center",
                     gap: "12px",
                     padding: "10px 0",
-                    borderTop: "1px solid #ECECEE",
+                    borderTop: "1px solid #E9E2D6",
                   }}
                 >
                   <ChannelMark channel="viber" size={26} radius={8}>
@@ -227,7 +227,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                     alignItems: "center",
                     gap: "12px",
                     padding: "10px 0",
-                    borderTop: "1px solid #ECECEE",
+                    borderTop: "1px solid #E9E2D6",
                   }}
                 >
                   <span
@@ -298,7 +298,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                     alignItems: "center",
                     gap: "12px",
                     padding: "10px 0",
-                    borderTop: "1px solid #ECECEE",
+                    borderTop: "1px solid #E9E2D6",
                   }}
                 >
                   <ChannelMark channel="whatsapp" size={26} radius={8}>
@@ -372,7 +372,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                     alignItems: "center",
                     gap: "12px",
                     padding: "10px 0",
-                    borderTop: "1px solid #ECECEE",
+                    borderTop: "1px solid #E9E2D6",
                   }}
                 >
                   <span
@@ -428,8 +428,8 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                       flex: "none",
                       fontSize: "12px",
                       fontWeight: "500",
-                      color: "#1D4ED8",
-                      background: "#E3ECFE",
+                      color: "#344B22",
+                      background: "#E3EFD8",
                       borderRadius: "999px",
                       padding: "3px 9px",
                       whiteSpace: "nowrap",
@@ -444,7 +444,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
                     alignItems: "center",
                     gap: "12px",
                     padding: "10px 0",
-                    borderTop: "1px solid #ECECEE",
+                    borderTop: "1px solid #E9E2D6",
                   }}
                 >
                   <ChannelMark channel="gmail" size={26} radius={8}>
@@ -515,7 +515,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
               </ul>
               <div
                 style={{
-                  borderTop: "1px solid #ECECEE",
+                  borderTop: "1px solid #E9E2D6",
                   paddingTop: "12px",
                   fontSize: "13px",
                   color: "#5B584F",

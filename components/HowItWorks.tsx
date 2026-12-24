@@ -374,7 +374,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                   alignItems: "center",
                   gap: "10px",
                   padding: "10px 14px",
-                  borderBottom: "1px solid #E6E6EA",
+                  borderBottom: "1px solid #E9E2D6",
                 }}
               >
                 <span
@@ -384,7 +384,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     width: "20px",
                     height: "20px",
                     borderRadius: "6px",
-                    background: "#16150F",
+                    background: "#3F5A2A",
                     color: "#F5F3EE",
                     display: "inline-flex",
                     alignItems: "center",
@@ -403,7 +403,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     maxWidth: "30%",
                     height: "28px",
                     borderRadius: "8px",
-                    boxShadow: "inset 0 0 0 1px #E6E6EA",
+                    boxShadow: "inset 0 0 0 1px #E9E2D6",
                     display: "flex",
                     alignItems: "center",
                     padding: "0 10px",
@@ -420,7 +420,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     width: "28px",
                     height: "28px",
                     borderRadius: "50%",
-                    background: "#18181B",
+                    background: "#3F5A2A",
                     color: "#fff",
                     fontSize: "11px",
                     fontWeight: "600",
@@ -439,8 +439,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                   style={{
                     flex: "none",
                     width: "56px",
-                    borderRight: "1px solid #E6E6EA",
-                    background: "#FAFAFB",
+                    borderRight: "1px solid #E9E2D6",
+                    background: "#FAF6EE",
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
@@ -456,8 +456,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      background: "#EEF3FE",
-                      color: "#2563EB",
+                      background: "#EEF3E6",
+                      color: "#3F5A2A",
                     }}
                   >
                     <svg
@@ -738,7 +738,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           width: "16px",
                           height: "16px",
                           borderRadius: "50%",
-                          background: "#2563EB",
+                          background: "#3F5A2A",
                           boxSizing: "border-box",
                           border: "4px solid #BFD4FB",
                         }}
@@ -766,7 +766,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           height: "16px",
                           borderRadius: "50%",
                           boxSizing: "border-box",
-                          border: "1.5px solid #D4D4D8",
+                          border: "1.5px solid #DDD4C3",
                         }}
                       ></span>
                       SoftOne
@@ -776,7 +776,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     <div
                       style={{
                         borderRadius: "12px",
-                        boxShadow: "inset 0 0 0 1px #E6E6EA",
+                        boxShadow: "inset 0 0 0 1px #E9E2D6",
                         padding: "12px 14px",
                         flex: "1 1 260px",
                         minWidth: "0",
@@ -792,7 +792,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           display: "flex",
                           alignItems: "center",
                           gap: "10px",
-                          background: "#F7F7F8",
+                          background: "#FAF6EE",
                           borderRadius: "10px",
                           padding: "8px 10px",
                         }}
@@ -803,7 +803,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             width: "26px",
                             height: "26px",
                             borderRadius: "50%",
-                            background: "#18181B",
+                            background: "#3F5A2A",
                             display: "inline-flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -999,8 +999,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                         {t("“Kalimera, send me")}{" "}
                         <span
                           style={{
-                            boxShadow: "inset 0 0 0 1px #2563EB",
-                            background: "#E3ECFE",
+                            boxShadow: "inset 0 0 0 1px #3F5A2A",
+                            background: "#E3EFD8",
                             borderRadius: "5px",
                             padding: "1px 5px",
                           }}
@@ -1010,8 +1010,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                         ,{" "}
                         <span
                           style={{
-                            boxShadow: "inset 0 0 0 1px #2563EB",
-                            background: "#E3ECFE",
+                            boxShadow: "inset 0 0 0 1px #3F5A2A",
+                            background: "#E3EFD8",
                             borderRadius: "5px",
                             padding: "1px 5px",
                           }}
@@ -1021,8 +1021,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                         {t("and")}{" "}
                         <span
                           style={{
-                            boxShadow: "inset 0 0 0 1px #2563EB",
-                            background: "#E3ECFE",
+                            boxShadow: "inset 0 0 0 1px #3F5A2A",
+                            background: "#E3EFD8",
                             borderRadius: "5px",
                             padding: "1px 5px",
                           }}
@@ -1038,7 +1038,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     <div
                       style={{
                         borderRadius: "12px",
-                        boxShadow: "inset 0 0 0 1px #E6E6EA",
+                        boxShadow: "inset 0 0 0 1px #E9E2D6",
                         padding: "12px 14px",
                         flex: "1.1 1 280px",
                         minWidth: "0",
@@ -1065,7 +1065,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             gap: "10px",
                             padding: "8px 10px",
                             borderRadius: "10px",
-                            background: "#F7F7F8",
+                            background: "#FAF6EE",
                           }}
                         >
                           <span
@@ -1077,7 +1077,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               padding: "3px 6px",
                               borderRadius: "7px",
                               background: "#fff",
-                              boxShadow: "inset 0 0 0 1px #E6E6EA",
+                              boxShadow: "inset 0 0 0 1px #E9E2D6",
                               fontWeight: "600",
                               fontSize: "13px",
                             }}
@@ -1135,7 +1135,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             gap: "10px",
                             padding: "8px 10px",
                             borderRadius: "10px",
-                            background: "#F7F7F8",
+                            background: "#FAF6EE",
                           }}
                         >
                           <span
@@ -1147,7 +1147,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               padding: "3px 6px",
                               borderRadius: "7px",
                               background: "#fff",
-                              boxShadow: "inset 0 0 0 1px #E6E6EA",
+                              boxShadow: "inset 0 0 0 1px #E9E2D6",
                               fontWeight: "600",
                               fontSize: "13px",
                             }}
@@ -1203,7 +1203,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             gap: "10px",
                             padding: "8px 10px",
                             borderRadius: "10px",
-                            background: "#F7F7F8",
+                            background: "#FAF6EE",
                           }}
                         >
                           <span
@@ -1271,7 +1271,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             whiteSpace: "nowrap",
                             background: "#fff",
                             color: "#16150F",
-                            boxShadow: "inset 0 0 0 1px #E6E6EA",
+                            boxShadow: "inset 0 0 0 1px #E9E2D6",
                           }}
                         >
                           {t("Reject")}
@@ -1287,7 +1287,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             fontSize: "12px",
                             fontWeight: "500",
                             whiteSpace: "nowrap",
-                            background: "#2563EB",
+                            background: "#3F5A2A",
                             color: "#fff",
                           }}
                         >
@@ -1421,7 +1421,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                   alignItems: "center",
                   gap: "10px",
                   padding: "10px 14px",
-                  borderBottom: "1px solid #E6E6EA",
+                  borderBottom: "1px solid #E9E2D6",
                 }}
               >
                 <span
@@ -1431,7 +1431,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     width: "20px",
                     height: "20px",
                     borderRadius: "6px",
-                    background: "#16150F",
+                    background: "#3F5A2A",
                     color: "#F5F3EE",
                     display: "inline-flex",
                     alignItems: "center",
@@ -1450,7 +1450,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     maxWidth: "30%",
                     height: "28px",
                     borderRadius: "8px",
-                    boxShadow: "inset 0 0 0 1px #E6E6EA",
+                    boxShadow: "inset 0 0 0 1px #E9E2D6",
                     display: "flex",
                     alignItems: "center",
                     padding: "0 10px",
@@ -1467,7 +1467,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     width: "28px",
                     height: "28px",
                     borderRadius: "50%",
-                    background: "#18181B",
+                    background: "#3F5A2A",
                     color: "#fff",
                     fontSize: "11px",
                     fontWeight: "600",
@@ -1486,8 +1486,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                   style={{
                     flex: "none",
                     width: "56px",
-                    borderRight: "1px solid #E6E6EA",
-                    background: "#FAFAFB",
+                    borderRight: "1px solid #E9E2D6",
+                    background: "#FAF6EE",
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
@@ -1530,8 +1530,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      background: "#EEF3FE",
-                      color: "#2563EB",
+                      background: "#EEF3E6",
+                      color: "#3F5A2A",
                     }}
                   >
                     <svg
@@ -1638,9 +1638,9 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                   <div
                     style={{
                       borderRadius: "12px",
-                      boxShadow: "inset 0 0 0 1px #E6E6EA",
+                      boxShadow: "inset 0 0 0 1px #E9E2D6",
                       padding: "12px 14px",
-                      background: "#FAFAFB",
+                      background: "#FAF6EE",
                     }}
                   >
                     <span style={{ fontSize: "12px", color: "#5B584F" }}>{t("The customer said")}</span>
@@ -1649,7 +1649,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     </div>
                   </div>
                   <div
-                    style={{ borderRadius: "12px", boxShadow: "inset 0 0 0 1px #E6E6EA", overflow: "hidden" }}
+                    style={{ borderRadius: "12px", boxShadow: "inset 0 0 0 1px #E9E2D6", overflow: "hidden" }}
                   >
                     <div style={{ overflowX: "auto" }}>
                       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
@@ -1662,7 +1662,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             ></th>
@@ -1673,7 +1673,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -1687,7 +1687,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -1700,7 +1700,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -1714,7 +1714,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -1727,7 +1727,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -1740,7 +1740,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1751,14 +1751,14 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                   height: "16px",
                                   borderRadius: "50%",
                                   boxSizing: "border-box",
-                                  border: "5px solid #2563EB",
+                                  border: "5px solid #3F5A2A",
                                 }}
                               ></span>
                             </td>
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1770,7 +1770,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1788,7 +1788,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1798,7 +1798,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1809,7 +1809,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1821,7 +1821,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                     width: "70px",
                                     height: "6px",
                                     borderRadius: "999px",
-                                    background: "#ECECEE",
+                                    background: "#E9E2D6",
                                   }}
                                 >
                                   <span
@@ -1830,7 +1830,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                       width: "94%",
                                       height: "6px",
                                       borderRadius: "999px",
-                                      background: "#2563EB",
+                                      background: "#3F5A2A",
                                     }}
                                   ></span>
                                 </span>
@@ -1850,7 +1850,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1861,14 +1861,14 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                   height: "16px",
                                   borderRadius: "50%",
                                   boxSizing: "border-box",
-                                  border: "1.5px solid #D4D4D8",
+                                  border: "1.5px solid #DDD4C3",
                                 }}
                               ></span>
                             </td>
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1880,7 +1880,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1898,7 +1898,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1908,7 +1908,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1919,7 +1919,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1931,7 +1931,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                     width: "70px",
                                     height: "6px",
                                     borderRadius: "999px",
-                                    background: "#ECECEE",
+                                    background: "#E9E2D6",
                                   }}
                                 >
                                   <span
@@ -1960,7 +1960,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1971,14 +1971,14 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                   height: "16px",
                                   borderRadius: "50%",
                                   boxSizing: "border-box",
-                                  border: "1.5px solid #D4D4D8",
+                                  border: "1.5px solid #DDD4C3",
                                 }}
                               ></span>
                             </td>
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -1990,7 +1990,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2008,7 +2008,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2018,7 +2018,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2029,7 +2029,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2041,7 +2041,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                     width: "70px",
                                     height: "6px",
                                     borderRadius: "999px",
-                                    background: "#ECECEE",
+                                    background: "#E9E2D6",
                                   }}
                                 >
                                   <span
@@ -2077,7 +2077,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                         width: "32px",
                         height: "18px",
                         borderRadius: "999px",
-                        background: "#2563EB",
+                        background: "#3F5A2A",
                         position: "relative",
                       }}
                     >
@@ -2108,7 +2108,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           whiteSpace: "nowrap",
                           background: "#fff",
                           color: "#16150F",
-                          boxShadow: "inset 0 0 0 1px #E6E6EA",
+                          boxShadow: "inset 0 0 0 1px #E9E2D6",
                         }}
                       >
                         {t("Cancel")}
@@ -2124,7 +2124,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           fontSize: "12px",
                           fontWeight: "500",
                           whiteSpace: "nowrap",
-                          background: "#18181B",
+                          background: "#3F5A2A",
                           color: "#fff",
                         }}
                       >
@@ -2259,7 +2259,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                   alignItems: "center",
                   gap: "10px",
                   padding: "10px 14px",
-                  borderBottom: "1px solid #E6E6EA",
+                  borderBottom: "1px solid #E9E2D6",
                 }}
               >
                 <span
@@ -2269,7 +2269,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     width: "20px",
                     height: "20px",
                     borderRadius: "6px",
-                    background: "#16150F",
+                    background: "#3F5A2A",
                     color: "#F5F3EE",
                     display: "inline-flex",
                     alignItems: "center",
@@ -2288,7 +2288,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     maxWidth: "30%",
                     height: "28px",
                     borderRadius: "8px",
-                    boxShadow: "inset 0 0 0 1px #E6E6EA",
+                    boxShadow: "inset 0 0 0 1px #E9E2D6",
                     display: "flex",
                     alignItems: "center",
                     padding: "0 10px",
@@ -2305,7 +2305,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     width: "28px",
                     height: "28px",
                     borderRadius: "50%",
-                    background: "#18181B",
+                    background: "#3F5A2A",
                     color: "#fff",
                     fontSize: "11px",
                     fontWeight: "600",
@@ -2324,8 +2324,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                   style={{
                     flex: "none",
                     width: "56px",
-                    borderRight: "1px solid #E6E6EA",
-                    background: "#FAFAFB",
+                    borderRight: "1px solid #E9E2D6",
+                    background: "#FAF6EE",
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
@@ -2396,8 +2396,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      background: "#EEF3FE",
-                      color: "#2563EB",
+                      background: "#EEF3E6",
+                      color: "#3F5A2A",
                     }}
                   >
                     <svg
@@ -2494,7 +2494,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                           borderRadius: "8px",
                           fontSize: "12px",
                           fontWeight: "500",
-                          background: "#18181B",
+                          background: "#3F5A2A",
                           color: "#fff",
                         }}
                       >
@@ -2539,7 +2539,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     </span>
                   </div>
                   <div
-                    style={{ borderRadius: "12px", boxShadow: "inset 0 0 0 1px #E6E6EA", overflow: "hidden" }}
+                    style={{ borderRadius: "12px", boxShadow: "inset 0 0 0 1px #E9E2D6", overflow: "hidden" }}
                   >
                     <div style={{ overflowX: "auto" }}>
                       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
@@ -2552,7 +2552,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -2565,7 +2565,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -2579,7 +2579,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -2593,7 +2593,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             ></th>
@@ -2604,7 +2604,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2650,7 +2650,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2681,7 +2681,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2692,7 +2692,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2708,7 +2708,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                     fontSize: "12px",
                                     fontWeight: "500",
                                     whiteSpace: "nowrap",
-                                    background: "#2563EB",
+                                    background: "#3F5A2A",
                                     color: "#fff",
                                   }}
                                 >
@@ -2727,7 +2727,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                     whiteSpace: "nowrap",
                                     background: "#fff",
                                     color: "#16150F",
-                                    boxShadow: "inset 0 0 0 1px #E6E6EA",
+                                    boxShadow: "inset 0 0 0 1px #E9E2D6",
                                   }}
                                 >
                                   {t("Keep 30")}
@@ -2739,7 +2739,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2786,7 +2786,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2817,7 +2817,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2827,7 +2827,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2845,7 +2845,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                     whiteSpace: "nowrap",
                                     background: "#fff",
                                     color: "#16150F",
-                                    boxShadow: "inset 0 0 0 1px #E6E6EA",
+                                    boxShadow: "inset 0 0 0 1px #E9E2D6",
                                   }}
                                 >
                                   {t("Review")}
@@ -2857,7 +2857,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2905,7 +2905,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2936,7 +2936,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2946,7 +2946,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -2964,7 +2964,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                     whiteSpace: "nowrap",
                                     background: "#fff",
                                     color: "#16150F",
-                                    boxShadow: "inset 0 0 0 1px #E6E6EA",
+                                    boxShadow: "inset 0 0 0 1px #E9E2D6",
                                   }}
                                 >
                                   {t("Review")}
@@ -2976,7 +2976,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3023,7 +3023,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3054,7 +3054,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3064,7 +3064,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3082,7 +3082,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                     whiteSpace: "nowrap",
                                     background: "#fff",
                                     color: "#16150F",
-                                    boxShadow: "inset 0 0 0 1px #E6E6EA",
+                                    boxShadow: "inset 0 0 0 1px #E9E2D6",
                                   }}
                                 >
                                   {t("Review")}
@@ -3094,7 +3094,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3143,7 +3143,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3174,7 +3174,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3184,7 +3184,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                               className="hide-sm"
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3202,7 +3202,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                     whiteSpace: "nowrap",
                                     background: "#fff",
                                     color: "#16150F",
-                                    boxShadow: "inset 0 0 0 1px #E6E6EA",
+                                    boxShadow: "inset 0 0 0 1px #E9E2D6",
                                   }}
                                 >
                                   {t("Review")}
@@ -3342,7 +3342,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                   alignItems: "center",
                   gap: "10px",
                   padding: "10px 14px",
-                  borderBottom: "1px solid #E6E6EA",
+                  borderBottom: "1px solid #E9E2D6",
                 }}
               >
                 <span
@@ -3352,7 +3352,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     width: "20px",
                     height: "20px",
                     borderRadius: "6px",
-                    background: "#16150F",
+                    background: "#3F5A2A",
                     color: "#F5F3EE",
                     display: "inline-flex",
                     alignItems: "center",
@@ -3371,7 +3371,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     maxWidth: "30%",
                     height: "28px",
                     borderRadius: "8px",
-                    boxShadow: "inset 0 0 0 1px #E6E6EA",
+                    boxShadow: "inset 0 0 0 1px #E9E2D6",
                     display: "flex",
                     alignItems: "center",
                     padding: "0 10px",
@@ -3388,7 +3388,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     width: "28px",
                     height: "28px",
                     borderRadius: "50%",
-                    background: "#18181B",
+                    background: "#3F5A2A",
                     color: "#fff",
                     fontSize: "11px",
                     fontWeight: "600",
@@ -3407,8 +3407,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                   style={{
                     flex: "none",
                     width: "56px",
-                    borderRight: "1px solid #E6E6EA",
-                    background: "#FAFAFB",
+                    borderRight: "1px solid #E9E2D6",
+                    background: "#FAF6EE",
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
@@ -3507,8 +3507,8 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      background: "#EEF3FE",
-                      color: "#2563EB",
+                      background: "#EEF3E6",
+                      color: "#3F5A2A",
                     }}
                   >
                     <svg
@@ -3827,7 +3827,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                     </span>
                   </div>
                   <div
-                    style={{ borderRadius: "12px", boxShadow: "inset 0 0 0 1px #E6E6EA", overflow: "hidden" }}
+                    style={{ borderRadius: "12px", boxShadow: "inset 0 0 0 1px #E9E2D6", overflow: "hidden" }}
                   >
                     <div style={{ overflowX: "auto" }}>
                       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
@@ -3840,7 +3840,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -3853,7 +3853,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -3866,7 +3866,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -3879,7 +3879,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                                 fontSize: "11px",
                                 fontWeight: "500",
                                 color: "#5B584F",
-                                background: "#F7F7F8",
+                                background: "#FAF6EE",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -3892,7 +3892,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3910,7 +3910,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3919,7 +3919,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3928,7 +3928,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3939,7 +3939,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3957,7 +3957,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3966,7 +3966,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3975,7 +3975,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -3986,7 +3986,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -4004,7 +4004,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -4013,7 +4013,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -4022,7 +4022,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                             <td
                               style={{
                                 padding: "9px 10px",
-                                borderTop: "1px solid #ECECEE",
+                                borderTop: "1px solid #E9E2D6",
                                 verticalAlign: "middle",
                               }}
                             >
@@ -4036,9 +4036,9 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                   <div
                     style={{
                       borderRadius: "12px",
-                      boxShadow: "inset 0 0 0 1px #E6E6EA",
+                      boxShadow: "inset 0 0 0 1px #E9E2D6",
                       padding: "12px 14px",
-                      background: "#FAFAFB",
+                      background: "#FAF6EE",
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>

@@ -11,6 +11,7 @@ export default function SettingsDialog({
   lang,
   t,
   query,
+  home,
   onClose,
 }: {
   open: boolean;
@@ -18,6 +19,8 @@ export default function SettingsDialog({
   t: T;
   /** Kept on the address when the language changes, so a new workspace stays new. */
   query: string;
+  /** The app's own address in this language: "/app" or "/el/app". */
+  home: string;
   onClose: () => void;
 }) {
   const modal = useModal(open, onClose);
@@ -56,6 +59,13 @@ export default function SettingsDialog({
               </span>
             </a>
           ))}
+        </div>
+        <hr className="oi-rule" />
+        <div>
+          <a className="oi-btn" href={`${home}/login`}>
+            <Icon name="out" size={14} />
+            {t("Log out")}
+          </a>
         </div>
       </div>
     </dialog>

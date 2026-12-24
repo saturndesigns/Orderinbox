@@ -46,7 +46,7 @@ const TOTAL_AT_START = 24;
 
 const INK = "#16150F";
 const INK2 = "#5B584F";
-const LINE = "#E6E6EA";
+const LINE = "#E9E2D6";
 const MONO = "'JetBrains Mono', ui-monospace, monospace";
 
 const GLYPH: Record<Channel, { color: string; path: ReactNode }> = {
@@ -136,9 +136,9 @@ function Chip({ channel, size }: { channel: Channel; size: number }) {
 }
 
 const PILL: Record<Status, { text: string; fg: string; bg: string }> = {
-  reading: { text: "Reading", fg: INK2, bg: "#EEEEF1" },
+  reading: { text: "Reading", fg: INK2, bg: "#EFE8DC" },
   review: { text: "Needs review", fg: "#9A3D06", bg: "#FCEBDD" },
-  ready: { text: "Ready", fg: "#1D4ED8", bg: "#E3ECFE" },
+  ready: { text: "Ready", fg: "#344B22", bg: "#E3EFD8" },
   sent: { text: "Sent", fg: "#0F6B46", bg: "#DDF3E6" },
 };
 
@@ -294,14 +294,14 @@ export default function LiveFeed({ lang }: { lang: Lang }) {
             {t("SoftOne connected")}
           </span>
         </div>
-        <div aria-hidden="true" style={{ height: "8px", borderRadius: "999px", background: "#EEEEF1" }}>
+        <div aria-hidden="true" style={{ height: "8px", borderRadius: "999px", background: "#EFE8DC" }}>
           <div
             className="feed-bar"
             style={{
               width: `${Math.round((sent / total) * 1000) / 10}%`,
               height: "8px",
               borderRadius: "999px",
-              background: "#2563EB",
+              background: "#3F5A2A",
             }}
           ></div>
         </div>

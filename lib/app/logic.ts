@@ -87,7 +87,7 @@ export function messageParts(o: Order, lang: Lang): { text: string; flag: boolea
   return parts;
 }
 
-export const SOURCE_ORDER: Source[] = ["viber", "whatsapp", "email", "voice", "photo", "phone"];
+export const SOURCE_ORDER: Source[] = ["viber", "whatsapp", "email", "voice", "photo", "phone", "typed"];
 export const SOURCE_COLOR: Record<Source, string> = {
   viber: "#7c5cf6",
   whatsapp: "#25d366",
@@ -95,6 +95,7 @@ export const SOURCE_COLOR: Record<Source, string> = {
   voice: "#12b5c9",
   photo: "#f2a81d",
   phone: "#55bf3a",
+  typed: "#8f8576",
 };
 
 /** Each channel's share of the orders, with how many of `marks` strip marks it gets (they add up to `marks`). */
@@ -251,3 +252,6 @@ export async function copyText(text: string): Promise<boolean> {
   before?.focus({ preventScroll: true });
   return done;
 }
+
+/** What an email address looks like, for checking one a person typed. */
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

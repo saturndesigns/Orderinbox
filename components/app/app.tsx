@@ -3,7 +3,7 @@
 // What every app screen shares: the orders, what a person can do with them, and a few small layout pieces.
 import { createContext, useContext, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
-import type { Alias, Order } from "@/lib/app/data";
+import type { Alias, Member, Order } from "@/lib/app/data";
 import { fill } from "@/lib/app/logic";
 import Icon, { type IconName } from "@/components/app/Icon";
 
@@ -17,6 +17,7 @@ export const VIEWS = [
   "chat",
   "email",
   "softone",
+  "team",
   "help",
 ] as const;
 export type View = (typeof VIEWS)[number];
@@ -55,6 +56,11 @@ export type App = {
   /** `params` carry a starting filter to the screen, such as { filter: "review" }. */
   href: (view: View, params?: Record<string, string>) => string;
   go: (view: View, params?: Record<string, string>) => void;
+  /** Who works the order desk, invites included. */
+  team: Member[];
+  setTeam: (next: (now: Member[]) => Member[]) => void;
+  /** Opens the form for an order typed in by hand. */
+  newOrder: () => void;
 };
 
 export const AppContext = createContext<App | null>(null);

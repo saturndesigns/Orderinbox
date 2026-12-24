@@ -149,7 +149,7 @@ function OrderLine({ line, t }: { line: Line; t: T }) {
         gap: "8px",
         padding: "7px 8px",
         borderRadius: "9px",
-        background: "#F7F7F8",
+        background: "#FAF6EE",
         fontSize: "13px",
       }}
     >
@@ -161,7 +161,7 @@ function OrderLine({ line, t }: { line: Line; t: T }) {
           padding: "2px 6px",
           borderRadius: "6px",
           background: "#fff",
-          boxShadow: line.review ? "inset 0 0 0 1px #E08A4C" : "inset 0 0 0 1px #E6E6EA",
+          boxShadow: line.review ? "inset 0 0 0 1px #E08A4C" : "inset 0 0 0 1px #E9E2D6",
           fontWeight: 600,
           boxSizing: "border-box",
         }}

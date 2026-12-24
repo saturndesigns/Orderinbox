@@ -1308,13 +1308,13 @@ a.oi-kpi:active {
 .oi .oi-pop.is-panel .oi-pop-text {
   gap: 2px;
   font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
+/* 3px in from the edge, so the soft ring round the status dot is drawn whole. */
 .oi .oi-pop.is-panel .oi-pop-text .oi-sub {
   display: flex;
   align-items: center;
   gap: 7px;
+  padding-left: 3px;
   font-size: 12px;
   font-weight: 400;
   white-space: normal;
@@ -2641,6 +2641,362 @@ a.oi-kpi:active {
 
 /* Icon rail: 700 to 1099px. Only the menu changes here; what the page does is decided below, by its own width. */
 /*
+ * Team, an order typed in by hand, and the sign-in screens. The team board and the sign-in layout follow
+ * Hellocard's: people as rows that open a sheet, and a brand panel beside the form.
+ */
+.oi-tile.g-ink {
+  background: var(--ink-soft);
+}
+.oi-badge.is-brand {
+  background: #e2e8d6;
+  color: var(--brand-deep);
+}
+.oi-btn.is-danger {
+  background: var(--missing-dot);
+  color: #fff;
+  box-shadow: none;
+}
+.oi-btn.is-quiet.is-danger {
+  background: transparent;
+  color: var(--missing-fg);
+}
+@media (hover: hover) {
+  .oi-btn.is-danger:hover:not(:disabled) {
+    background: #cf3b40;
+  }
+  .oi-btn.is-quiet.is-danger:hover:not(:disabled) {
+    background: var(--missing-bg);
+    color: var(--missing-fg);
+  }
+}
+.oi-btn.is-big {
+  height: 44px;
+  width: 100%;
+  font-size: 14px;
+}
+.oi-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.oi-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.oi .oi-person {
+  width: 100%;
+  min-height: 58px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  transition: background-color 120ms;
+}
+.oi-people li:last-child .oi-person {
+  border-bottom: 0;
+}
+.oi-person > svg {
+  color: var(--muted);
+}
+.oi-person-who {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.oi-person-who b {
+  font-weight: 500;
+}
+.oi-person-from {
+  display: inline-flex;
+  gap: 4px;
+}
+.oi-person-from .oi-tile {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+}
+@media (hover: hover) {
+  .oi .oi-person:hover {
+    background: var(--wash);
+  }
+}
+.oi-initial svg {
+  color: var(--muted);
+}
+.oi-invite-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 720px;
+}
+.oi-invite-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 360px;
+}
+.oi-made {
+  border-radius: 14px;
+  background: var(--ready-bg);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.oi-made .oi-sub {
+  color: var(--ready-fg);
+}
+.oi-made .oi-address {
+  background: var(--surface);
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.oi-made .oi-address .oi-mono {
+  flex: 1 1 200px;
+}
+.oi-roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.oi-roles li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.oi-roles b {
+  font-weight: 600;
+}
+/* In a sheet the role choices stack: three across would squeeze their notes. */
+.oi-dialog.is-narrow .oi-options {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* A line of a typed-in order: product, quantity, unit, and a way to take it out. */
+.oi-newlines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.oi-newlines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 68px 92px 34px;
+  gap: 8px;
+  align-items: center;
+}
+.oi-newlines .oi-field,
+.oi-newlines .oi-iconbtn,
+.oi-newlines .oi-pick {
+  height: 34px;
+}
+.oi-newlines .oi-iconbtn {
+  width: 34px;
+}
+.oi-newlines .oi-pick {
+  width: 100%;
+}
+.oi-field input[type="time"] {
+  font-variant-numeric: tabular-nums;
+}
+.oi-facts dd .oi-pick {
+  max-width: 220px;
+}
+
+/* Sign-in screens */
+.oi.oi-auth {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.oi-auth-art {
+  position: relative;
+  overflow: hidden;
+  background: #25272e url("/img/sky.jpg") center / cover;
+  color: #fff;
+  padding: 40px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 12vh;
+}
+.oi-auth-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #231f1aa6 0, #231f1a40 45%, #231f1a80 100%),
+    linear-gradient(90deg, #231f1a80, #231f1a00 85%);
+}
+.oi-auth-art > * {
+  position: relative;
+}
+.oi-auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: inherit;
+  text-decoration: none;
+  align-self: flex-start;
+  border-radius: 9px;
+}
+.oi-auth-line {
+  margin: 0 0 14px;
+  max-width: 10ch;
+  font-family: "Noto Serif Display", Georgia, serif;
+  font-size: clamp(36px, 4.2vw, 56px);
+  line-height: 1.04;
+}
+.oi-auth-sub {
+  margin: 0;
+  max-width: 36ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #ffffffe6;
+}
+.oi-auth-art .oi-auth-statue {
+  position: absolute;
+  right: -24px;
+  bottom: -64px;
+  height: min(58%, 540px);
+  width: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.oi-auth-foot {
+  margin-top: auto;
+  font-size: 12px;
+  color: #ffffffcc;
+}
+.oi-auth-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+.oi-auth-inner {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+}
+.oi-auth-nav {
+  display: none;
+}
+.oi-auth-inner h1 {
+  margin: 0 0 6px;
+  font-family: "Noto Serif Display", Georgia, serif;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 400;
+  text-wrap: balance;
+}
+.oi-auth-note {
+  margin: 0 0 22px;
+  font-size: 14px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.oi-auth-inner form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.oi-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.oi-auth .oi-field {
+  height: 44px;
+}
+.oi-auth .oi-field input {
+  font-size: 14px;
+}
+.oi-auth-right {
+  text-align: right;
+  margin-top: -6px;
+}
+.oi .oi-textlink {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+}
+.oi-auth-alt {
+  margin: 18px 0 0;
+  text-align: center;
+}
+.oi-auth-notice {
+  margin: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--lift);
+  padding: 14px 16px;
+  font-size: 14px;
+  text-wrap: pretty;
+}
+/* Says plainly that this is a prototype, where a person would otherwise wonder what to type. */
+.oi-auth-sample {
+  margin: 26px 0 0;
+  padding-top: 14px;
+  border-top: 2px dotted var(--line-firm);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  text-wrap: pretty;
+}
+.oi .oi-auth-lang {
+  align-self: center;
+  margin-top: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 899px) {
+  .oi.oi-auth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oi-auth-art {
+    display: none;
+  }
+  .oi-auth-form {
+    align-items: flex-start;
+    padding: 0 20px 40px;
+  }
+  .oi-auth-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0 28px;
+  }
+  .oi-auth-nav > span {
+    width: 44px;
+  }
+  .oi-auth-nav .oi-iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+  .oi-auth .oi-field input {
+    font-size: 16px;
+  }
+}
+
+/*
  * The dashboard's painted header: the landing page's sky and Hermes behind the top bar and the greeting, with
  * the four figures overlapping its lower edge. It runs the full width of the page area; what sits on it keeps
  * to the page's own column. The top bar is see-through over the painting and turns solid once the page scrolls.
@@ -3304,6 +3660,28 @@ a.oi-kpi:active {
   .oi-hero .oi-head h1 {
     font-size: 25px;
     text-wrap: wrap;
+  }
+  /* Team and typed-in orders on a phone. */
+  .oi-person-from {
+    display: none;
+  }
+  .oi-person {
+    padding: 10px 12px;
+  }
+  .oi-newlines li {
+    grid-template-columns: minmax(0, 1fr) 60px 84px 44px;
+  }
+  .oi-newlines .oi-field,
+  .oi-newlines .oi-iconbtn,
+  .oi-newlines .oi-pick {
+    height: 44px;
+  }
+  .oi-newlines .oi-iconbtn {
+    width: 44px;
+  }
+  .oi-acts .oi-btn {
+    height: 44px;
+    flex: 1 1 auto;
   }
   .oi-hero .oi-hero-statue {
     right: -46px;
