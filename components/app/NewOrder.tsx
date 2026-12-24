@@ -184,32 +184,32 @@ function Form({
       </header>
 
       <div className="oi-sheet-body">
-        <div className="oi-how" role="group" aria-label={t("How to enter the order")}>
+        <div className="oi-tray oi-how" role="group" aria-label={t("How to enter the order")}>
           <button
             type="button"
-            className="oi-btn is-small"
+            className="oi-way"
             aria-pressed={how === "write"}
             onClick={() => setHow("write")}
           >
-            <Icon name="pencil" size={14} />
+            <Icon name="pencil" size={18} />
             {t("Write it out")}
           </button>
           <button
             type="button"
-            className="oi-btn is-small"
+            className="oi-way"
             aria-pressed={how === "pick"}
             onClick={() => setHow("pick")}
           >
-            <Icon name="plus" size={14} />
+            <Icon name="box" size={18} />
             {t("Pick products")}
           </button>
           <button
             type="button"
-            className="oi-btn is-small"
+            className="oi-way"
             aria-pressed={how === "file"}
             onClick={() => setHow("file")}
           >
-            <Icon name="up" size={14} />
+            <Icon name="up" size={18} />
             {t("Upload a file")}
           </button>
         </div>

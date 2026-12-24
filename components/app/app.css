@@ -1854,14 +1854,49 @@ a.oi-kpi:active {
   color: #a52a22;
   font-weight: 500;
 }
+/* The three ways to add an order: one switch across the sheet, each way a third of it, its icon over its name. */
 .oi-how {
-  display: flex;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
 }
-.oi-how .oi-btn[aria-pressed="true"] {
+.oi-way {
+  min-height: 56px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+.oi-way:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus);
+}
+.oi-way[aria-pressed="true"] {
   background: var(--ink);
   color: var(--surface);
-  box-shadow: none;
+}
+@media (hover: hover) {
+  .oi-way:not([aria-pressed="true"]):hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
 }
 .oi-unread {
   display: flex;
@@ -1903,9 +1938,6 @@ a.oi-kpi:active {
 }
 .oi-drop b {
   font-weight: 500;
-}
-.oi-how {
-  flex-wrap: wrap;
 }
 .oi-field.is-area {
   height: auto;
