@@ -1,5 +1,6 @@
 /** What the screens work out from the orders: status, counts, dates and the order the list is in. */
 import type { Lang } from "@/lib/i18n";
+import type { InboundFile } from "@/lib/inbound/email";
 import {
   NOW,
   UNITS,
@@ -282,7 +283,14 @@ export function readHeading(text: string, customers: { code: string; name: L }[]
         }
       }
       if (!day) {
-        take(whole("today|σημερα".split("|").map(WORD).join("|")), () => void (day = date(0)));
+        // A date written out in full, day first: 28/12/2026, 28.12.26. Without a year it could be an amount.
+        take(/(?<![\d.,/-])(\d{1,2})([/.-])(\d{1,2})\2(\d{4}|\d{2})(?![\d/.-])/u, (m) => {
+          const [d, mo, y] = [+m[1], +m[3], m[4].length === 2 ? 2000 + +m[4] : +m[4]];
+          const made = new Date(Date.UTC(y, mo - 1, d));
+          if (mo < 1 || mo > 12 || made.getUTCDate() !== d || y < 2020 || y > 2100) return false;
+          day = made.toISOString().slice(0, 10);
+        });
+        take(whole("today|σημερα".split("|").map(WORD).join("|")), () => void (day ??= date(0)));
         take(whole("tomorrow|αυριο".split("|").map(WORD).join("|")), () => void (day ??= date(1)));
         WEEKDAYS.forEach((names, n) =>
           take(
@@ -490,14 +498,148 @@ export function emailBody(text: string): { body: string; sender: string } {
   return { body: body.replace(/\n{3,}/g, "\n\n").trim(), sender };
 }
 
+/** Text as it is compared: no accents, no capitals, no stray marks, single spaces. */
+const bare = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLocaleLowerCase()
+    .replace(/[΄ʹ'’`"]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** What the heading of a column says it holds. A code is asked first: "Κωδικός είδους" is a code, not a name. */
+const COLUMNS: [kind: "code" | "qty" | "unit" | "note" | "name", says: RegExp][] = [
+  ["code", /κωδικ|κωδ\.|(?<!\p{L})(code|sku|ref)(?!\p{L})/u],
+  ["qty", /ποσοτ|(?<!\p{L})(ποσ|τεμαχια|qty|quantity|amount|pieces)(?!\p{L})/u],
+  ["unit", /μοναδα|μ\.μ|συσκευασια|(?<!\p{L})(unit|uom|pack)(?!\p{L})/u],
+  ["note", /σχολι|παρατηρησ|σημειωσ|(?<!\p{L})(notes?|comments?|remarks?)(?!\p{L})/u],
+  ["name", /ειδος|ειδη|προιον|περιγραφη|ονομασια|(?<!\p{L})(items?|products?|description|article)(?!\p{L})/u],
+];
+const SHEET_UNIT: [RegExp, UnitId][] = [
+  [/κιβ|κουτ|χαρτοκ|(?<!\p{L})(cs|cases?|box(es)?|ctn)(?!\p{L})/u, "cs"],
+  [/κιλ|(?<!\p{L})(kg|kgs|kilos?|κγ)(?!\p{L})/u, "kg"],
+  [/τεμ|τμχ|(?<!\p{L})(pcs?|pieces?|ea|each)(?!\p{L})/u, "pcs"],
+];
+const inWords = (text: string, words: string) => {
+  const at = text.indexOf(words);
+  const letter = (ch: string | undefined) => ch !== undefined && /[\p{L}\p{N}]/u.test(ch);
+  return at >= 0 && !letter(text[at - 1]) && !letter(text[at + words.length]);
+};
+const amountOf = (cell: string) => {
+  const m = /^\s*(\d{1,6}(?:[.,]\d{1,4})?)\s*(.*)$/u.exec(cell);
+  return m ? { qty: parseQty(m[1]), unit: m[2] } : { qty: null, unit: "" };
+};
+
+/**
+ * Turns the rows of a customer's spreadsheet into order lines. Here it stands in for the AI reader. It looks for
+ * the row of column headings (item, quantity, unit, notes, code); with none, it takes the column of numbers as
+ * the amounts and the wordiest column as the names. A row with no amount is not ordered: suppliers send out
+ * a list of everything they sell and the customer fills in only what they want. What stands above the
+ * headings is handed back as `heading`: that is where a sheet says who it is from and when it is wanted.
+ */
+export function sheetOrder(rows: string[][], all: Product[], idOf: (n: number) => string) {
+  type Kind = (typeof COLUMNS)[number][0];
+  const cols: Partial<Record<Kind, number>> = {};
+  const otherNames: number[] = [];
+  let top = -1;
+  for (let r = 0; r < Math.min(rows.length, 25) && top < 0; r++) {
+    const found: Partial<Record<Kind, number>> = {};
+    const more: number[] = [];
+    rows[r].forEach((cell, c) => {
+      const says = bare(cell);
+      if (!says || says.length > 40) return;
+      const kind = COLUMNS.find(([, re]) => re.test(says))?.[0];
+      if (!kind) return;
+      if (found[kind] === undefined) found[kind] = c;
+      else if (kind === "name") more.push(c);
+    });
+    if (found.name !== undefined && found.qty !== undefined) {
+      Object.assign(cols, found);
+      otherNames.push(...more);
+      top = r;
+    }
+  }
+  if (top < 0) {
+    // No headings: the amounts are the column that is mostly numbers (but not a 1, 2, 3 count of the rows),
+    // and the names are the column with the most letters in it.
+    const width = Math.max(0, ...rows.map((r) => r.length));
+    let letters = 0;
+    for (let c = 0; c < width; c++) {
+      const cells = rows.map((r) => r[c] ?? "").filter(Boolean);
+      if (cells.length === 0) continue;
+      const amounts = cells.map((x) => amountOf(x).qty).filter((q): q is number => q !== null);
+      const counting = amounts.length > 2 && amounts.every((q, i) => q === i + 1);
+      if (cols.qty === undefined && amounts.length >= cells.length * 0.6 && !counting) cols.qty = c;
+      const count = cells.reduce((n, x) => n + (x.match(/\p{L}/gu)?.length ?? 0), 0) / cells.length;
+      if (count > letters) ((letters = count), (cols.name = c));
+    }
+    if (cols.qty === undefined || cols.name === undefined || cols.qty === cols.name)
+      return { lines: [] as Line[], heading: rows.map((r) => r.join(" ")).join("\n") };
+  }
+
+  const names = (p: Product) => [p.name.en, p.name.el, p.short.en, p.short.el].map(bare);
+  const lines: Line[] = [];
+  const above: string[] = rows.slice(0, Math.max(top, 0)).map((r) => r.join(" "));
+  for (const row of rows.slice(top + 1)) {
+    if (lines.length >= 200) break;
+    const cell = (c: number | undefined) => (c === undefined ? "" : (row[c] ?? "").trim());
+    const name = cell(cols.name);
+    const amount = amountOf(cell(cols.qty));
+    if (!name || amount.qty === null) {
+      // With no headings, what comes before the first line is the sheet's own heading.
+      if (top < 0 && lines.length === 0) above.push(row.join(" "));
+      continue;
+    }
+    if (/^(γενικο )?(συνολο|total|sum)/.test(bare(name))) continue;
+    const unitText = cell(cols.unit) || amount.unit;
+    const unit = SHEET_UNIT.find(([re]) => re.test(bare(unitText)))?.[1] ?? null;
+    const note = cell(cols.note).normalize("NFC");
+    const said = [cell(cols.qty), cols.unit === undefined ? "" : cell(cols.unit), name]
+      .filter(Boolean)
+      .join(" ")
+      .normalize("NFC");
+    const base = {
+      id: idOf(lines.length + 1),
+      qty: amount.qty,
+      said: { en: said, el: said },
+      ...(note ? { note } : {}),
+    };
+
+    // A code is the surest thing a sheet can say. Then the name as written, in either language it was given in.
+    const code = bare(cell(cols.code));
+    let found = code ? all.filter((p) => bare(p.id) === code) : [];
+    for (const written of [name, ...otherNames.map(cell)].map(bare).filter((w) => w.length > 1)) {
+      if (found.length > 0) break;
+      found = all.filter((p) => names(p).includes(written));
+      // Then a name that holds what was written ("ελαιόλαδο" fits three oils), or that is held in it as whole
+      // words ("ντομάτες, ώριμες"): never as part of a longer word.
+      if (found.length === 0 && written.length > 2)
+        found = all.filter((p) => names(p).some((n) => n.includes(written) || inWords(written, n)));
+    }
+    lines.push(
+      found.length === 0
+        ? { ...base, unit: unit ?? "pcs", productId: null, state: "missing", options: [] }
+        : {
+            ...base,
+            unit: unit ?? found[0].unit,
+            productId: found[0].id,
+            state: found.length === 1 ? "sure" : "review",
+            options: found.length === 1 ? [] : found.slice(0, 3).map((x) => ({ productId: x.id, times: 0 })),
+          },
+    );
+  }
+  return { lines, heading: above.join("\n") };
+}
+
 /**
  * Turns one email forwarded to the order address into a draft order: who it is for and when, from the subject
  * and the words; the lines, from the words. A stand-in for the AI reader, like readHeading and readTyped: it
- * knows amounts, units and the products' own names, and nothing else. A file that came with the email is named
- * on the order but not read.
+ * knows amounts, units and the products' own names, and nothing else. A spreadsheet that came with the email is read into
+ * lines by sheetOrder; any other file is named on the order with why it was not read.
  */
 export function orderFromEmail(
-  email: { id: string; from: string; subject: string; text: string; files: { name: string; type: string }[] },
+  email: { id: string; from: string; subject: string; text: string; files: InboundFile[] },
   customers: Customer[],
   products: Product[],
   now: string,
@@ -516,15 +658,21 @@ export function orderFromEmail(
   const writer = nameOf(sender) || nameOf(email.from);
   const around = readHeading(`${writer}\n${subject}`, customers, now);
   const inside = readHeading(body, customers, now);
-  const code = inside.customer ?? around.customer;
+  // A spreadsheet that came with it is read into lines; what stands above its headings can say who and when too.
+  const file =
+    email.files.find((f) => f.rows) ?? email.files.find((f) => !/^image\/(gif|svg)/.test(f.type)) ?? null;
+  const sheet = file?.rows ? sheetOrder(file.rows, products, (n) => `${id}-f${n}`) : null;
+  const top = sheet ? readHeading(sheet.heading, customers, now) : null;
+  const code = inside.customer ?? top?.customer ?? around.customer;
   const who = writer || sender || email.from;
   const customer = customers.find((c) => c.code === code) ?? {
     // Nobody the supplier knows by that name: the order is kept under the sender's, for a person to put right.
     code: "?",
     name: { en: who, el: who },
   };
-  const day = inside.day ?? around.day ?? readHeading("tomorrow", customers, now).day ?? now.slice(0, 10);
-  const time = inside.time ?? around.time ?? "07:00";
+  const day =
+    inside.day ?? top?.day ?? around.day ?? readHeading("tomorrow", customers, now).day ?? now.slice(0, 10);
+  const time = inside.time ?? top?.time ?? around.time ?? "07:00";
   // A line is an amount and what follows it. Words with no amount are the customer talking ("Good morning",
   // "thank you"), and so is what comes before the amount ("also add 6 milk") and a closing "please".
   const asked = inside.rest
@@ -537,7 +685,6 @@ export function orderFromEmail(
     ...l,
     said: { en: l.said.en.normalize("NFC"), el: l.said.el.normalize("NFC") },
   }));
-  const file = email.files.find((f) => !/^image\/(gif|svg)/.test(f.type)) ?? null;
   const kind = !file
     ? null
     : /sheet|excel|csv/.test(file.type) || /\.(xlsx?|csv)$/i.test(file.name)
@@ -554,11 +701,27 @@ export function orderFromEmail(
     greet: { en: "", el: "" },
     bye: { en: "", el: "" },
     // With a file, the lines read here are the ones the message asked for in its own words.
-    lines: file ? lines.map((l) => ({ ...l, from: "message" as const })) : lines,
+    lines: file
+      ? [...lines.map((l) => ({ ...l, from: "message" as const })), ...(sheet?.lines ?? [])]
+      : lines,
     sent: false,
     edited: false,
     emailId: email.id,
     raw: body.normalize("NFC"),
-    ...(file && kind ? { attachment: { name: { en: file.name, el: file.name }, kind, unread: true } } : {}),
+    ...(file && kind
+      ? {
+          attachment: {
+            name: { en: file.name, el: file.name },
+            kind,
+            href: `/api/inbound/file?email=${encodeURIComponent(email.id)}&file=${encodeURIComponent(file.id)}`,
+            // A sheet that was read but held no lines says so; one that could not be read says why.
+            ...(sheet
+              ? sheet.lines.length === 0
+                ? { unread: "empty" as const }
+                : {}
+              : { unread: file.problem ?? ("kind" as const) }),
+          },
+        }
+      : {}),
   };
 }

@@ -1,5 +1,7 @@
 // An order that arrived by email, as the server hands it to the app: who sent it, what it says, and the names of
 // any files that came with it. Nothing else of the email leaves the server.
+import type { SheetProblem } from "@/lib/inbound/sheet";
+
 export type InboundEmail = {
   id: string;
   /** The sender as written: "Maria <maria@akti.example>". */
@@ -9,7 +11,18 @@ export type InboundEmail = {
   text: string;
   /** When it arrived, as an ISO date and time. */
   at: string;
-  files: { name: string; type: string }[];
+  files: InboundFile[];
+};
+
+/** A file that came with an email. A spreadsheet is read on the server and its rows come along; nothing else is. */
+export type InboundFile = {
+  id: string;
+  name: string;
+  type: string;
+  /** The rows of the first sheet, each a list of cells as text. */
+  rows?: string[][];
+  /** Why there are no rows. */
+  problem?: SheetProblem;
 };
 
 export type InboundAnswer = {

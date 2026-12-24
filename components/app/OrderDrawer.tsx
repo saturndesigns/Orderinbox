@@ -15,6 +15,7 @@ import {
   qtyText,
   statusOf,
   when,
+  wordsOnly,
 } from "@/lib/app/logic";
 import Icon from "@/components/app/Icon";
 import Picker from "@/components/app/Picker";
@@ -171,21 +172,30 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
             <span>
               <b className="oi-clip">{o.attachment.name[lang]}</b>
               <span className="oi-sub oi-num">
-                {o.attachment.unread
-                  ? t("Not read yet: files are the next thing to build")
-                  : gave(filed, t("{n} line from the file"), t("{n} lines from the file"))}
+                {o.attachment.unread === "kind"
+                  ? t("Not read: only Excel (.xlsx) and CSV files are read so far")
+                  : o.attachment.unread === "size"
+                    ? t("Not read: this file is too big")
+                    : o.attachment.unread === "broken"
+                      ? t("This file couldn’t be read")
+                      : o.attachment.unread === "empty"
+                        ? t("No order lines found in this file")
+                        : gave(filed, t("{n} line from the file"), t("{n} lines from the file"))}
               </span>
             </span>
-            <button type="button" className="oi-btn is-small" onClick={() => setAsked(true)}>
-              {t("Open")}
-            </button>
+            {o.attachment.href ? (
+              <a className="oi-btn is-small" href={o.attachment.href} target="_blank" rel="noreferrer">
+                {t("Open")}
+              </a>
+            ) : (
+              <button type="button" className="oi-btn is-small" onClick={() => setAsked(true)}>
+                {t("Open")}
+              </button>
+            )}
           </div>
-          {/* Nothing reads or keeps a real file yet, so there is none to open. */}
+          {/* A sample order has no real file behind it. */}
           <span className="oi-sub" aria-live="polite">
-            {asked &&
-              (o.emailId
-                ? t("Opening the file from here isn’t built yet. It is in the email.")
-                : t("This is sample data, so there is no file to open."))}
+            {asked && t("This is sample data, so there is no file to open.")}
           </span>
         </>
       )}
@@ -299,7 +309,14 @@ function Body({
                   {qtyText(line.qty, lang)}
                   <small>{UNITS[line.unit].short[lang]}</small>
                 </span>
-                <span className="oi-line-name oi-clip">{lineName(line, lang)}</span>
+                {line.note ? (
+                  <span className="oi-line-name has-note">
+                    <span className="oi-clip">{lineName(line, lang)}</span>
+                    <small className="oi-clip">{line.note}</small>
+                  </span>
+                ) : (
+                  <span className="oi-line-name oi-clip">{lineName(line, lang)}</span>
+                )}
                 {line.state === "sure" && (
                   <>
                     <span className="oi-mono">{line.productId}</span>
@@ -317,6 +334,12 @@ function Body({
                 <div className={`oi-ask is-${line.state}`}>
                   <span className="oi-ask-q">
                     {line.state === "review" ? t("Which product?") : t("Not in your products.")}
+                    {/* The message marks its own words; a line from a file says here what the file called it. */}
+                    {line.state === "review" && o.emailId && o.attachment && line.from !== "message" && (
+                      <small>
+                        {fill(t("In the file: “{words}”"), { words: wordsOnly(line.said[lang]) })}
+                      </small>
+                    )}
                   </span>
                   <span className="oi-ask-a">
                     {line.options.slice(0, 2).map((opt) => (

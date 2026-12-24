@@ -270,6 +270,8 @@ export type Line = {
   options: { productId: string; times: number }[];
   /** On an order with a file attached: set on a line that came from the words of the message. The rest came from the file. */
   from?: "message";
+  /** What the customer added about this line in their file: "ripe, for salad". Shown under the product. */
+  note?: string;
 };
 
 export type Order = {
@@ -285,8 +287,13 @@ export type Order = {
   attachment?: {
     name: L;
     kind: "sheet" | "pdf" | "image";
-    /** Set on a real email's file: nothing reads files yet, so it gave no lines. */
-    unread?: boolean;
+    /**
+     * Set on a real email's file that gave no lines, with why: not a kind that is read (a PDF, a photo, an old
+     * .xls), too big, damaged, or no order lines in it.
+     */
+    unread?: "kind" | "size" | "broken" | "empty";
+    /** Where the file itself can be opened from, for a file that came with a real email. */
+    href?: string;
   };
   /** Set on an order read from a real email: which email, and its words exactly as they were written. */
   emailId?: string;

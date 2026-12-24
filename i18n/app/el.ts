@@ -124,12 +124,15 @@ const el: Dict = {
   "We couldn’t reach the server. Check your connection and try again.":
     "Δεν μπορέσαμε να συνδεθούμε με τον διακομιστή. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.",
   "New order by email from {name}": "Νέα παραγγελία με email από {name}",
-  "Not read yet: files are the next thing to build": "Δεν διαβάστηκε ακόμη: τα αρχεία είναι το επόμενο βήμα",
-  "Opening the file from here isn’t built yet. It is in the email.":
-    "Το άνοιγμα του αρχείου από εδώ δεν είναι έτοιμο ακόμη. Βρίσκεται στο email.",
   "No lines could be read from this email.": "Δεν διαβάστηκαν γραμμές από αυτό το email.",
   "Show less": "Λιγότερα",
   Open: "Άνοιγμα",
+  "Not read: only Excel (.xlsx) and CSV files are read so far":
+    "Δεν διαβάστηκε: προς το παρόν διαβάζονται μόνο αρχεία Excel (.xlsx) και CSV",
+  "Not read: this file is too big": "Δεν διαβάστηκε: το αρχείο είναι πολύ μεγάλο",
+  "This file couldn’t be read": "Το αρχείο δεν μπόρεσε να διαβαστεί",
+  "In the file: “{words}”": "Στο αρχείο: «{words}»",
+  "No order lines found in this file": "Δεν βρέθηκαν γραμμές παραγγελίας στο αρχείο",
   "This is sample data, so there is no file to open.": "Είναι δείγμα, οπότε δεν υπάρχει αρχείο για άνοιγμα.",
   "{n} lines need you": "{n} γραμμές σε χρειάζονται",
   "Draft sales order": "Προσχέδιο παραγγελίας πώλησης",
