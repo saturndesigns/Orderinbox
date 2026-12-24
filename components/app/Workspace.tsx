@@ -55,7 +55,7 @@ export default function Workspace({
   lang: Lang;
   fresh?: boolean;
   /** Who is signed in for real, with their company and its order address. Null: accounts are off (the sample). */
-  me?: { email: string; supplier: string | null; address: string | null } | null;
+  me?: { email: string; name: string; supplier: string | null; address: string | null } | null;
 }) {
   const t = tr(lang, el);
   const search = useSearchParams();
@@ -163,6 +163,13 @@ export default function Workspace({
   const sayNow = useRef(say);
   sayNow.current = say;
   const told = useRef(new Set<string>());
+  // The person at the desk: whoever is signed in, or the sample's Eleni when accounts are off.
+  const user = me
+    ? {
+        name: { en: me.name, el: me.name },
+        initial: { en: me.name.slice(0, 1).toUpperCase(), el: me.name.slice(0, 1).toUpperCase() },
+      }
+    : USER;
   useEffect(() => {
     if (!loaded) return;
     let stopped = false;
@@ -249,7 +256,7 @@ export default function Workspace({
       setOrders((now) =>
         now.map((o) =>
           ids.includes(o.id)
-            ? { ...o, sent: true, sentAt: NOW, approvedBy: USER.name, erpNo: numbers.get(o.id) }
+            ? { ...o, sent: true, sentAt: NOW, approvedBy: user.name, erpNo: numbers.get(o.id) }
             : o,
         ),
       );
@@ -323,6 +330,7 @@ export default function Workspace({
     customers: loaded ? sample.customers : [],
     sample,
     setSize,
+    user,
     company: me?.supplier ?? COMPANY,
     intake: me?.address ?? INTAKE_EMAIL,
     history,
@@ -460,7 +468,7 @@ export default function Workspace({
       title={t("Your settings")}
       onClick={() => setSettingsOpen(true)}
     >
-      {USER.initial[lang]}
+      {user.initial[lang]}
     </button>
   );
   const tabs: View[] = ["overview", "queue", "sent", "customers"];
@@ -736,6 +744,7 @@ export default function Workspace({
           onSize={setSize}
           onClose={() => setSettingsOpen(false)}
           me={me}
+          user={user}
         />
 
         <div role="status" aria-live="polite">
@@ -785,7 +794,7 @@ function MoreSheet({
         ))}
         <button type="button" className="oi-nav" onClick={onSettings}>
           <span className="oi-avatar is-small" aria-hidden="true">
-            {USER.initial[app.lang]}
+            {app.user.initial[app.lang]}
           </span>
           <span className="oi-navtext">{app.t("Your settings")}</span>
           <Icon name="right" size={13} />

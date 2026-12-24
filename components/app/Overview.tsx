@@ -4,7 +4,7 @@
 // A new workspace has none of that yet, so it opens on the three first steps.
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { LINK_CODE, USER, averageWait } from "@/lib/app/data";
+import { LINK_CODE, averageWait } from "@/lib/app/data";
 import {
   RANGES,
   SOURCE_COLOR,
@@ -32,7 +32,7 @@ import { DayTile, StatusBadge, sourceName } from "@/components/app/parts";
 const HoursChart = dynamic(() => import("@/components/app/HoursChart"), { ssr: false });
 
 export default function Overview() {
-  const { lang, t, orders, history, loaded, open, param, setParam, sample } = useApp();
+  const { lang, t, orders, history, loaded, open, param, setParam, sample, user } = useApp();
   if (!loaded) return <FirstSteps />;
 
   // The dates on show are kept in the address (/app?range=week), like the lists' filters.
@@ -72,7 +72,7 @@ export default function Overview() {
     <>
       <Hero>
         <PageHead
-          title={fill(t("Good morning, {name}"), { name: USER.name[lang] })}
+          title={fill(t("Good morning, {name}"), { name: user.name[lang] })}
           note={
             isToday
               ? t("Here are today’s orders, soonest delivery first.")
@@ -337,13 +337,13 @@ function Hero({ flat = false, children }: { flat?: boolean; children: React.Reac
 
 /** What a new person sees: three steps that end with a first order on the screen. */
 function FirstSteps() {
-  const { lang, t, soon, loadSample } = useApp();
+  const { lang, t, soon, loadSample, user } = useApp();
   const [codeShown, setCodeShown] = useState(false);
   return (
     <>
       <Hero flat>
         <PageHead
-          title={fill(t("Welcome to Order Inbox, {name}"), { name: USER.name[lang] })}
+          title={fill(t("Welcome to Order Inbox, {name}"), { name: user.name[lang] })}
           note={t("Three steps and your first order is in.")}
         />
       </Hero>

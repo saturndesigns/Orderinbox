@@ -3,7 +3,7 @@
 // What every app screen shares: the orders, what a person can do with them, and a few small layout pieces.
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
-import type { Alias, Customer, Member, Order, Sample, Size } from "@/lib/app/data";
+import type { Alias, Customer, Member, Order, Sample, Size, L } from "@/lib/app/data";
 import { fill } from "@/lib/app/logic";
 import Icon, { type IconName } from "@/components/app/Icon";
 
@@ -35,6 +35,8 @@ export type App = {
   /** The customers of the supplier the sample describes. Empty in a new workspace. */
   customers: Customer[];
   /** The company whose desk this is and the address it forwards order emails to: the real ones when signed in. */
+  /** The person at the desk: their first name and its first letter. */
+  user: { name: L; initial: L };
   company: string;
   intake: string;
   /** The supplier the sample describes: its size, and what today's figures are set against. */

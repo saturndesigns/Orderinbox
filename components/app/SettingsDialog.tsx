@@ -2,7 +2,7 @@
 
 // "Your settings": what one person chooses for themselves. Language is the first of them.
 import { LANGS, type Lang, type T } from "@/lib/i18n";
-import { SHAPES, SIZES, USER, type Size } from "@/lib/app/data";
+import { SHAPES, SIZES, type L, type Size } from "@/lib/app/data";
 import Icon from "@/components/app/Icon";
 import { useModal } from "@/components/app/OrderDrawer";
 import { fill } from "@/lib/app/logic";
@@ -17,9 +17,12 @@ export default function SettingsDialog({
   onSize,
   onClose,
   me,
+  user,
 }: {
+  /** The person at the desk. */
+  user: { name: L; initial: L };
   /** Who is signed in for real, with their company and its order address. Null: nobody, or accounts are off. */
-  me: { email: string; supplier: string | null; address: string | null } | null;
+  me: { email: string; name: string; supplier: string | null; address: string | null } | null;
   open: boolean;
   lang: Lang;
   t: T;
@@ -37,11 +40,11 @@ export default function SettingsDialog({
     <dialog className="oi-dialog is-narrow" aria-labelledby="oi-settings-title" {...modal}>
       <header className="oi-sheet-head">
         <span className="oi-avatar" aria-hidden="true">
-          {USER.initial[lang]}
+          {user.initial[lang]}
         </span>
         <div>
           <h2 id="oi-settings-title">{t("Your settings")}</h2>
-          <span className="oi-sub">{USER.name[lang]}</span>
+          <span className="oi-sub">{user.name[lang]}</span>
         </div>
         <button type="button" className="oi-iconbtn is-28" aria-label={t("Close")} onClick={onClose}>
           <Icon name="close" />

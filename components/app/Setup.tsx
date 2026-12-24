@@ -3,14 +3,14 @@
 // How orders get in (Viber and WhatsApp, email) and where they go (SoftOne).
 // Nothing is connected yet: these screens say what each connection does and hold the place for it.
 import { useState } from "react";
-import { LINK_CODE, LINK_QR, sample, UNITS, USER, product } from "@/lib/app/data";
+import { LINK_CODE, LINK_QR, sample, UNITS, product } from "@/lib/app/data";
 import { PageHead, ViewLink, useApp } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Logo, SourceTile, StatusBadge } from "@/components/app/parts";
 import { copyText, fill, lineName, messageParts, qtyText, type Status } from "@/lib/app/logic";
 
 export function Chat() {
-  const { lang, t, say, soon } = useApp();
+  const { lang, t, say, soon, user } = useApp();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     if (await copyText(LINK_CODE)) {
@@ -127,7 +127,7 @@ export function Chat() {
             <span className="oi-chat-day">{t("Today")}</span>
             <p className="oi-msg">
               {fill(t("Hello {name}. Your account is linked. Forward me an order whenever you like."), {
-                name: USER.name[lang],
+                name: user.name[lang],
               })}
             </p>
             {/* Customers write in Greek, so the forwarded message is the same in both languages. */}
