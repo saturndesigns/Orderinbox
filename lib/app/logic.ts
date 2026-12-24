@@ -4,6 +4,7 @@ import {
   NOW,
   UNITS,
   product,
+  type Customer,
   type L,
   type Line,
   type Order,
@@ -17,6 +18,8 @@ export type Status = "review" | "missing" | "ready" | "sent";
 
 export function statusOf(o: Order): Status {
   if (o.sent) return "sent";
+  // An email no line could be read from still needs a person.
+  if (o.lines.length === 0) return "missing";
   if (o.lines.some((l) => l.state === "missing")) return "missing";
   if (o.lines.some((l) => l.state === "review")) return "review";
   return "ready";
@@ -27,7 +30,9 @@ export const openLines = (o: Order) => o.lines.filter((l) => l.state !== "sure")
 
 /** How many of ten marks to fill for the share of lines that are matched. */
 export const matchedTenths = (o: Order) =>
-  Math.round((o.lines.filter((l) => l.state === "sure").length / o.lines.length) * 10);
+  o.lines.length === 0
+    ? 0
+    : Math.round((o.lines.filter((l) => l.state === "sure").length / o.lines.length) * 10);
 
 export const byDelivery = (a: Order, b: Order) =>
   a.delivery.localeCompare(b.delivery) || a.id.localeCompare(b.id);
@@ -100,6 +105,21 @@ export function messageParts(o: Order, lang: Lang): { text: string; flag: boolea
   const and = lang === "el" ? " και " : " and ";
   const said = messageLines(o);
   const parts: { text: string; flag: boolean }[] = [];
+  if (o.raw !== undefined) {
+    // A real email is shown as it was written. The words of each line that needs a person are found in it and marked.
+    const text = o.raw.normalize("NFD");
+    let at = 0;
+    for (const l of said.filter((line) => line.state !== "sure")) {
+      const words = l.said[lang].normalize("NFD");
+      const found = words ? text.indexOf(words, at) : -1;
+      if (found < 0) continue;
+      if (found > at) parts.push({ text: text.slice(at, found).normalize("NFC"), flag: false });
+      parts.push({ text: words.normalize("NFC"), flag: true });
+      at = found + words.length;
+    }
+    if (at < text.length) parts.push({ text: text.slice(at).normalize("NFC"), flag: false });
+    return parts;
+  }
   if (o.greet[lang]) parts.push({ text: o.greet[lang], flag: false });
   said.forEach((l, i) => {
     if (i > 0)
@@ -445,3 +465,100 @@ export async function copyText(text: string): Promise<boolean> {
 
 /** What an email address looks like, for checking one a person typed. */
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** The message of an email without what mail programs add around it: forwarding headers, quote marks, a signature. */
+export function emailBody(text: string): { body: string; sender: string } {
+  let sender = "";
+  const lines = text
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/^(?:>\s?)+/, ""))
+    .filter((line) => {
+      if (/^-{2,}\s*(forwarded message|προωθημένο μήνυμα)\s*-{2,}$/i.test(line.trim())) return false;
+      if (/^begin forwarded message:?$/i.test(line.trim())) return false;
+      const head = /^(from|date|sent|subject|to|cc|από|ημερομηνία|στάλθηκε|θέμα|προς|κοιν\.?):\s*(.*)$/i.exec(
+        line.trim(),
+      );
+      if (!head) return true;
+      // The first "From:" of a forwarded message is the customer who wrote it.
+      if (/^(from|από)$/i.test(head[1]) && !sender) sender = head[2];
+      return false;
+    });
+  let body = lines.join("\n");
+  const end = body.search(/\n-- ?\n|\n(?:sent from my|στάλθηκε από το)\s/i);
+  if (end >= 0) body = body.slice(0, end);
+  return { body: body.replace(/\n{3,}/g, "\n\n").trim(), sender };
+}
+
+/**
+ * Turns one email forwarded to the order address into a draft order: who it is for and when, from the subject
+ * and the words; the lines, from the words. A stand-in for the AI reader, like readHeading and readTyped: it
+ * knows amounts, units and the products' own names, and nothing else. A file that came with the email is named
+ * on the order but not read.
+ */
+export function orderFromEmail(
+  email: { id: string; from: string; subject: string; text: string; files: { name: string; type: string }[] },
+  customers: Customer[],
+  products: Product[],
+  now: string,
+  id: string,
+): Order {
+  const { body, sender } = emailBody(email.text);
+  const lang: Lang = /[\u0370-\u03ff]/.test(body) ? "el" : "en";
+  const nameOf = (from: string) =>
+    from
+      .replace(/<[^>]*>/g, "")
+      .replace(/["']/g, "")
+      .trim();
+  const subject = email.subject.replace(/^\s*(?:(?:fwd?|re|πρθ|απ|σχετ)\s*:\s*)+/i, "");
+  // Who and when can be said in the subject, by the sender's name, or in the message. The message wins.
+  // A forwarded email names its first sender inside; one sent straight to the address was written by the customer.
+  const writer = nameOf(sender) || nameOf(email.from);
+  const around = readHeading(`${writer}\n${subject}`, customers, now);
+  const inside = readHeading(body, customers, now);
+  const code = inside.customer ?? around.customer;
+  const who = writer || sender || email.from;
+  const customer = customers.find((c) => c.code === code) ?? {
+    // Nobody the supplier knows by that name: the order is kept under the sender's, for a person to put right.
+    code: "?",
+    name: { en: who, el: who },
+  };
+  const day = inside.day ?? around.day ?? readHeading("tomorrow", customers, now).day ?? now.slice(0, 10);
+  const time = inside.time ?? around.time ?? "07:00";
+  // A line is an amount and what follows it. Words with no amount are the customer talking ("Good morning",
+  // "thank you"), and so is what comes before the amount ("also add 6 milk") and a closing "please".
+  const asked = inside.rest
+    .split(/[\n,;]+|[.!]\s+(?=\p{Lu})|\s+(?:and|και)\s+/u)
+    .map((part) => part.replace(/^\D+/, "").replace(/[\s.!?]+$/, ""))
+    .map((part) => part.replace(/\s+(?:please|thanks|thank you|παρακαλω|ευχαριστω)$/iu, ""))
+    .filter((part) => /^\d{1,4}(?:[.,]\d+)?\s*\p{L}/u.test(part))
+    .join("\n");
+  const lines = readTyped(asked, lang, products, (n) => `${id}-${n}`).map((l) => ({
+    ...l,
+    said: { en: l.said.en.normalize("NFC"), el: l.said.el.normalize("NFC") },
+  }));
+  const file = email.files.find((f) => !/^image\/(gif|svg)/.test(f.type)) ?? null;
+  const kind = !file
+    ? null
+    : /sheet|excel|csv/.test(file.type) || /\.(xlsx?|csv)$/i.test(file.name)
+      ? "sheet"
+      : /pdf/.test(file.type) || /\.pdf$/i.test(file.name)
+        ? "pdf"
+        : "image";
+  return {
+    id,
+    customer,
+    source: "email",
+    received: now.slice(11),
+    delivery: `${day}T${time}`,
+    greet: { en: "", el: "" },
+    bye: { en: "", el: "" },
+    // With a file, the lines read here are the ones the message asked for in its own words.
+    lines: file ? lines.map((l) => ({ ...l, from: "message" as const })) : lines,
+    sent: false,
+    edited: false,
+    emailId: email.id,
+    raw: body.normalize("NFC"),
+    ...(file && kind ? { attachment: { name: { en: file.name, el: file.name }, kind, unread: true } } : {}),
+  };
+}

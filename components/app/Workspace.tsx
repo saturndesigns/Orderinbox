@@ -10,6 +10,7 @@ import el from "@/i18n/app/el";
 import {
   NEXT_ERP_NO,
   NOW,
+  PRODUCTS,
   SIZES,
   TEAM,
   USER,
@@ -21,7 +22,8 @@ import {
   type Member,
   type Order,
 } from "@/lib/app/data";
-import { fill, needsYou, statusOf, when, wordsOnly } from "@/lib/app/logic";
+import { fill, needsYou, orderFromEmail, statusOf, when, wordsOnly } from "@/lib/app/logic";
+import type { InboundAnswer } from "@/lib/inbound/email";
 import { AppContext, PageHead, SendReady, VIEWS, ViewLink, type App, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Customers, Products } from "@/components/app/Lists";
@@ -142,6 +144,60 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
     later(() => setToast((now) => (now?.id === id ? null : now)), 3200);
   };
   const soon = () => say(t("This part isn’t built yet"));
+
+  // Real orders: emails forwarded to the supplier's address. The server is asked for them when the app opens,
+  // every half minute, and when the window is looked at again; each new one is read into a draft order.
+  const customersNow = useRef(sample.customers);
+  customersNow.current = sample.customers;
+  const sayNow = useRef(say);
+  sayNow.current = say;
+  const told = useRef(new Set<string>());
+  useEffect(() => {
+    if (!loaded) return;
+    let stopped = false;
+    let first = true;
+    const look = async () => {
+      let got: InboundAnswer;
+      try {
+        const res = await fetch("/api/inbound", { cache: "no-store" });
+        if (!res.ok) return;
+        got = await res.json();
+      } catch {
+        return;
+      }
+      if (stopped || !got.on) return;
+      // Oldest first, so the numbers they get follow the order they came in.
+      const emails = [...got.emails].sort((a, b) => a.at.localeCompare(b.at));
+      // Said once each, and not for the ones already there when the app opened.
+      const news = emails.filter((e) => !told.current.has(e.id));
+      news.forEach((e) => told.current.add(e.id));
+      const customers = customersNow.current;
+      const read = (e: (typeof emails)[number], id: string) =>
+        orderFromEmail(e, customers, PRODUCTS, NOW, id);
+      if (!first && news.length > 0) {
+        const name = read(news[news.length - 1], "ORD-0").customer.name[lang];
+        sayNow.current(fill(t("New order by email from {name}"), { name }));
+      }
+      first = false;
+      setOrders((now) => {
+        const fresh = emails.filter((e) => !now.some((o) => o.emailId === e.id));
+        if (fresh.length === 0) return now;
+        let n = 5000 + now.filter((o) => o.emailId).length;
+        return [...now, ...fresh.map((e) => read(e, `ORD-${++n}`))];
+      });
+    };
+    look();
+    const every = setInterval(look, 30_000);
+    const back = () => document.visibilityState === "visible" && look();
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      stopped = true;
+      clearInterval(every);
+      document.removeEventListener("visibilitychange", back);
+    };
+    // Asked again when the sample changes size: today's orders start again then, and so do these.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, size, lang]);
 
   const count = {
     all: orders.length,
@@ -640,7 +696,8 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           lang={lang}
           t={t}
           customers={sample.customers}
-          nextId={`ORD-${Math.max(...[...sample.orders, ...orders].map((o) => Number(o.id.slice(4)))) + 1}`}
+          // Orders read from real emails are numbered apart, so they never take the next number here.
+          nextId={`ORD-${Math.max(...[...sample.orders, ...orders].filter((o) => !o.emailId).map((o) => Number(o.id.slice(4)))) + 1}`}
           onClose={() => setNewOpen(false)}
           onAdd={(order) => {
             setOrders((now) => [...now, order]);

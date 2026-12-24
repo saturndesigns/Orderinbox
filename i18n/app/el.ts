@@ -92,6 +92,11 @@ const el: Dict = {
   "{n} part needs a look, marked in the text": "{n} σημείο θέλει έλεγχο, σημειωμένο στο κείμενο",
   "{n} parts need a look, marked in the text": "{n} σημεία θέλουν έλεγχο, σημειωμένα στο κείμενο",
   "Show it all": "Όλο το μήνυμα",
+  "New order by email from {name}": "Νέα παραγγελία με email από {name}",
+  "Not read yet: files are the next thing to build": "Δεν διαβάστηκε ακόμη: τα αρχεία είναι το επόμενο βήμα",
+  "Opening the file from here isn’t built yet. It is in the email.":
+    "Το άνοιγμα του αρχείου από εδώ δεν είναι έτοιμο ακόμη. Βρίσκεται στο email.",
+  "No lines could be read from this email.": "Δεν διαβάστηκαν γραμμές από αυτό το email.",
   "Show less": "Λιγότερα",
   Open: "Άνοιγμα",
   "This is sample data, so there is no file to open.": "Είναι δείγμα, οπότε δεν υπάρχει αρχείο για άνοιγμα.",

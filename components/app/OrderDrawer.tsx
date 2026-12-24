@@ -117,7 +117,9 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
   const said = messageLines(o);
   const filed = fileLines(o);
   const waiting = (lines: Line[]) => lines.filter((l) => l.state !== "sure").length;
-  const long = o.layout === "list" && said.length > 6;
+  const long =
+    (o.layout === "list" && said.length > 6) ||
+    (o.raw !== undefined && (o.raw.split("\n").length > 7 || o.raw.length > 360));
   /** "6 lines from the message · 1 needs you" */
   const gave = (lines: Line[], one: string, many: string) => {
     const open = waiting(lines);
@@ -169,7 +171,9 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
             <span>
               <b className="oi-clip">{o.attachment.name[lang]}</b>
               <span className="oi-sub oi-num">
-                {gave(filed, t("{n} line from the file"), t("{n} lines from the file"))}
+                {o.attachment.unread
+                  ? t("Not read yet: files are the next thing to build")
+                  : gave(filed, t("{n} line from the file"), t("{n} lines from the file"))}
               </span>
             </span>
             <button type="button" className="oi-btn is-small" onClick={() => setAsked(true)}>
@@ -178,7 +182,10 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
           </div>
           {/* Nothing reads or keeps a real file yet, so there is none to open. */}
           <span className="oi-sub" aria-live="polite">
-            {asked && t("This is sample data, so there is no file to open.")}
+            {asked &&
+              (o.emailId
+                ? t("Opening the file from here isn’t built yet. It is in the email.")
+                : t("This is sample data, so there is no file to open."))}
           </span>
         </>
       )}
@@ -322,7 +329,7 @@ function Body({
                         <span>
                           {product(opt.productId)?.name[lang]}
                           {/* An order typed in at the desk has no history behind its guesses. */}
-                          {o.source !== "typed" && (
+                          {o.source !== "typed" && !o.emailId && (
                             <small>
                               {opt.times === 0
                                 ? t("never ordered")
@@ -443,7 +450,8 @@ function Body({
               : o.truckInMin !== undefined &&
                 fill(t("Truck leaves in {t}"), { t: duration(o.truckInMin, lang) })}
         </span>
-        {!o.sent && (
+        {!o.sent && n === 0 && <span className="oi-sub">{t("No lines could be read from this email.")}</span>}
+        {!o.sent && n > 0 && (
           <span>
             <button type="button" className="oi-btn" onClick={() => onLine(open[0] ?? o.lines[0])}>
               <Icon name="pencil" />

@@ -1,0 +1,68 @@
+// The emails forwarded to the supplier's order address, newest first, for the app to read into draft orders.
+// Resend receives and keeps them; this asks Resend for them. With no key set, it answers that reading is off.
+import { Resend } from "resend";
+import { INTAKE_EMAIL } from "@/lib/app/data";
+import type { InboundAnswer, InboundEmail } from "@/lib/inbound/email";
+
+export const dynamic = "force-dynamic";
+
+const MOST = 10;
+/** An email does not change once it has arrived, so each one is fetched in full only once. */
+const kept = new Map<string, InboundEmail>();
+let last: { at: number; answer: InboundAnswer } | null = null;
+
+const toText = (html: string) =>
+  html
+    .replace(/<(style|script)[\s\S]*?<\/\1>/gi, "")
+    .replace(/<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+
+const answer = (body: InboundAnswer) => Response.json(body, { headers: { "Cache-Control": "no-store" } });
+
+export async function GET() {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return answer({ on: false, emails: [] });
+  // Several people looking at once share one question to Resend.
+  if (last && Date.now() - last.at < 10_000) return answer(last.answer);
+
+  const resend = new Resend(key);
+  const list = await resend.emails.receiving.list({ limit: 50 });
+  if (list.error || !list.data) return answer({ on: true, emails: [...kept.values()].slice(0, MOST) });
+
+  // Only mail sent to this supplier's address. Anything else in the account is none of the app's business.
+  const mine = list.data.data
+    .filter((e) =>
+      [...(e.to ?? []), ...(e.received_for ?? [])].some((a) => a.toLowerCase().includes(INTAKE_EMAIL)),
+    )
+    .slice(0, MOST);
+
+  const emails: InboundEmail[] = [];
+  for (const e of mine) {
+    let email = kept.get(e.id);
+    if (!email) {
+      const full = await resend.emails.receiving.get(e.id);
+      if (full.error || !full.data) continue;
+      email = {
+        id: e.id,
+        from: e.from,
+        subject: e.subject ?? "",
+        text: (full.data.text ?? toText(full.data.html ?? "")).slice(0, 6000),
+        at: e.created_at,
+        files: (e.attachments ?? [])
+          // Pictures inside the message itself (a logo in a signature) are not files the customer attached.
+          .filter((a) => a.filename && a.content_disposition !== "inline")
+          .map((a) => ({ name: a.filename as string, type: a.content_type })),
+      };
+      kept.set(e.id, email);
+    }
+    emails.push(email);
+  }
+  last = { at: Date.now(), answer: { on: true, emails } };
+  return answer(last.answer);
+}

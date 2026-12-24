@@ -282,7 +282,15 @@ export type Order = {
   /** Local date and time of delivery, "2026-12-23T07:00". */
   delivery: string;
   /** A file that came with the order: its rows are read into lines. The message can ask for more lines of its own. */
-  attachment?: { name: L; kind: "sheet" | "pdf" | "image" };
+  attachment?: {
+    name: L;
+    kind: "sheet" | "pdf" | "image";
+    /** Set on a real email's file: nothing reads files yet, so it gave no lines. */
+    unread?: boolean;
+  };
+  /** Set on an order read from a real email: which email, and its words exactly as they were written. */
+  emailId?: string;
+  raw?: string;
   /** How the customer wrote the lines: one under the other. Left out when they run on as a sentence. */
   layout?: "list";
   /** The message around the lines: how it opens and closes. */
@@ -1108,8 +1116,8 @@ export const LINK_QR: Record<"viber" | "whatsapp", string[]> = {
   ],
 };
 
-/** The private address a supplier forwards order emails to. A sample: .example addresses reach no one. */
-export const INTAKE_EMAIL = "freshfoods@in.orderinbox.example";
+/** The private address a supplier forwards order emails to. It is real: mail sent to it is received and read. */
+export const INTAKE_EMAIL = "freshfoods@in.useorderinbox.com";
 
 /** Words a person has told the app to remember for a product: for one customer, or (customer null) for all. */
 export type Alias = { words: string; productId: string; customer: Customer | null };
