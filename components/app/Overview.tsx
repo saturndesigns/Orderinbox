@@ -409,8 +409,9 @@ function Kpi({
     <>
       <div className="oi-card">
         <span className="oi-kpi-name">
-          <span className={`oi-tile is-24 ${tone}`} aria-hidden="true">
-            <Icon name={icon} size={13} stroke={2.2} />
+          <span className={`oi-tile ${tone}`} aria-hidden="true">
+            {/* The exclamation mark is only two strokes, so it is drawn heavier to carry the same weight as the others. */}
+            <Icon name={icon} size={15} stroke={icon === "alert" ? 3 : 2.2} />
           </span>
           {name}
           {/* The arrow is what tells a figure you can open from one you can only read. */}

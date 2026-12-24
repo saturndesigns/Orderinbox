@@ -704,7 +704,13 @@ b.oi-crumb {
 }
 /* The figures' icons are round and in the trade's own colours: olive, amber, sea and leaf. */
 .oi-kpi .oi-tile {
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
+  /* A fine light edge inside the top, so the disc reads as a pressed seal and not a flat dot. */
+  box-shadow:
+    inset 0 1px 0 #ffffff40,
+    inset 0 -1px 0 #231f1a1f;
 }
 .oi-kpi .oi-tile.g-blue {
   background: #4f7133;
@@ -2690,11 +2696,14 @@ a.oi-kpi:active {
 .oi-hero .oi-head > div:first-child {
   max-width: min(60%, 640px);
 }
+/* The greeting is set in the landing page's serif: the one place the app borrows its voice. */
 .oi-hero .oi-head h1 {
   margin: 0;
-  font-size: 32px;
-  line-height: 1.1;
-  letter-spacing: -0.6px;
+  font-family: "Noto Serif Display", Georgia, serif;
+  font-size: 44px;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: -0.2px;
 }
 .oi-hero .oi-head p {
   margin-top: 6px;
@@ -3190,8 +3199,10 @@ a.oi-kpi:active {
     bottom: calc(76px + env(safe-area-inset-bottom));
   }
   /* The drawer and the dialog rise from the bottom edge and take the width of the phone. */
+  /* ".oi-dialog.is-narrow" too: the small sheets (your settings, More) are as wide as the phone, not their desktop width. */
   .oi-drawer,
-  .oi-dialog {
+  .oi-dialog,
+  .oi-dialog.is-narrow {
     width: 100%;
     max-width: none;
     margin: auto 0 0;
@@ -3291,7 +3302,7 @@ a.oi-kpi:active {
   }
   /* Filled line by line, so "Good morning," stays together and the name drops under it. */
   .oi-hero .oi-head h1 {
-    font-size: 26px;
+    font-size: 28px;
     text-wrap: wrap;
   }
   .oi-hero .oi-hero-statue {

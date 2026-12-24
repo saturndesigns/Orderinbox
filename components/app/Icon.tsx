@@ -19,7 +19,8 @@ const PATHS = {
   calendar: "M7 5h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM4 10h16M9 3v4M15 3v4",
   trendUp: "M5 16l5-5 3 3 6-6M14 8h5v5",
   trendDown: "M5 8l5 5 3-3 6 6M14 16h5v-5",
-  alert: "M12 8v5M12 16.5h.01",
+  // An exclamation mark with a long stroke and a clear gap above its dot, so it reads at small sizes.
+  alert: "M12 5.5v8M12 18h.01",
   clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2",
   dots: "M6 12h.01M12 12h.01M18 12h.01",
   mic: "M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v3",
