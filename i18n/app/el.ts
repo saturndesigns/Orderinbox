@@ -33,7 +33,7 @@ const el: Dict = {
   "oldest waiting {t}": "η παλαιότερη {t}",
   "Sent to SoftOne": "Στο SoftOne",
   "{n} without edits": "{n} χωρίς αλλαγές",
-  "Time per order": "Χρόνος ανά παραγγελία",
+  "Time to order": "Χρόνος έως την παραγγελία",
   "message to ERP": "μήνυμα έως ERP",
   "Up next": "Επόμενες",
   "{n} trucks before {time}": "{n} φορτηγά πριν τις {time}",

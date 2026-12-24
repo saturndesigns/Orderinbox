@@ -130,7 +130,7 @@ export default function Overview() {
         <Kpi
           icon="clock"
           tone="g-green"
-          name={t("Time per order")}
+          name={t("Time to order")}
           value={STATS.timePerOrder}
           chip={STATS.timeSaved}
           trend="trendDown"
