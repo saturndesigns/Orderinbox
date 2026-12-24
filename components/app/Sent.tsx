@@ -5,7 +5,7 @@
 import { NOW, type Order } from "@/lib/app/data";
 import { fill, when } from "@/lib/app/logic";
 import { Empty, ListSearch, PageHead, Pager, useApp, usePages } from "@/components/app/app";
-import { SourceTile, sourceName } from "@/components/app/parts";
+import { SourceTile, sourceOf } from "@/components/app/parts";
 
 type Span = "all" | "today" | "earlier";
 const TODAY = NOW.slice(0, 10);
@@ -130,7 +130,7 @@ export default function Sent() {
                                   {o.customer.name[lang]}
                                 </button>
                                 <span className="oi-sub oi-num">
-                                  {o.id} · {sourceName(o.source, t)}
+                                  {o.id} · {sourceOf(o, t)}
                                 </span>
                               </span>
                             </div>

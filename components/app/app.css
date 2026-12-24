@@ -1746,6 +1746,44 @@ a.oi-kpi:active {
   padding: 10px 12px;
   line-height: 20px;
 }
+.oi-xls {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 18px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--ring-in);
+}
+.oi-xls th,
+.oi-xls td {
+  padding: 5px 9px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.oi-xls tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.oi-xls thead th,
+.oi-xls thead td,
+.oi-xls tbody th {
+  background: var(--fill);
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 11.5px;
+}
+.oi-xls tbody th {
+  width: 30px;
+  text-align: center;
+}
+.oi-xls td:last-child,
+.oi-xls thead th:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.oi-xls .is-flag td {
+  background: var(--review-bg);
+}
 .oi mark {
   background: var(--review-bg);
   color: var(--ink);

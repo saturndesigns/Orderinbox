@@ -266,7 +266,11 @@ const el: Dict = {
   "Forward an order email here, or set your mailbox to forward them all.":
     "Προώθησε εδώ ένα email με παραγγελία ή ρύθμισε το γραμματοκιβώτιό σου να τα προωθεί όλα.",
   "The customer is recognised from the original sender.": "Ο πελάτης αναγνωρίζεται από τον αρχικό αποστολέα.",
-  "Attached PDFs and photos are read too.": "Διαβάζονται και τα συνημμένα PDF και οι φωτογραφίες.",
+  "Attached Excel files, PDFs and photos are read too.": "Διαβάζονται και τα συνημμένα αρχεία Excel, τα PDF και οι φωτογραφίες.",
+  Item: "Είδος",
+  Qty: "Ποσ.",
+  "{n} rows read from the file": "{n} γραμμές διαβάστηκαν από το αρχείο",
+  "{n} rows · attached to the email": "{n} γραμμές · συνημμένο στο email",
   "Where customers and products come from, and where approved orders go.":
     "Από εδώ έρχονται οι πελάτες και τα προϊόντα, και εδώ πηγαίνουν οι εγκεκριμένες παραγγελίες.",
   Connection: "Σύνδεση",

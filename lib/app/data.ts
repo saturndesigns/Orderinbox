@@ -142,6 +142,8 @@ export type Order = {
   received: string;
   /** Local date and time of delivery, "2026-12-23T07:00". */
   delivery: string;
+  /** A spreadsheet that came attached to an email: the lines were read from its rows, not from the message. */
+  attachment?: { name: L };
   /** The message around the lines: how it opens and closes. */
   greet: L;
   bye: L;
@@ -460,6 +462,36 @@ const generated: Order[] = SOURCES.map((source, n) => {
     truckInMin: SENT.has(k) ? undefined : 180 + n * 15,
   };
 });
+
+// One of the day's email orders came as an Excel file: more lines than a message holds, each one a row of the customer's sheet.
+const row = (id: string, qty: number, productId: string): Line => ({ ...sure(id, qty, productId), said: product(productId)!.short });
+const sheetOrder = generated.find((o) => o.id === "ORD-2247")!;
+sheetOrder.attachment = { name: { en: "order-week-52.xlsx", el: "παραγγελία-εβδ-52.xlsx" } };
+sheetOrder.greet = {
+  en: "Good morning, this week’s order is in the attached file.",
+  el: "Καλημέρα, σας στέλνω συνημμένη την παραγγελία της εβδομάδας.",
+};
+sheetOrder.bye = { en: "", el: "" };
+sheetOrder.lines = [
+  row("a", 8, "FET-0042"),
+  row("b", 40, "TOM-0011"),
+  unsure(row("c", 6, "OIL-0105"), [
+    ["OIL-0105", 6],
+    ["OIL-0115", 1],
+    ["OIL-0101", 0],
+  ]),
+  row("d", 10, "YOG-0020"),
+  row("e", 15, "LEM-0007"),
+  row("f", 60, "POT-0003"),
+  row("g", 12, "CUC-0009"),
+  row("h", 20, "ONI-0004"),
+  row("i", 24, "HAL-0031"),
+  row("j", 4, "OLV-0052"),
+  missing("k", 4, "cs", "paper napkins", "χαρτοπετσέτες"),
+  row("l", 6, "PIT-0060"),
+  row("m", 10, "EGG-0012"),
+  row("n", 3, "FLO-0070"),
+];
 
 const KOSTAS: L = { en: "Kostas", el: "Κώστας" };
 const plus = (hhmm: string, min: number) => {

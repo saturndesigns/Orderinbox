@@ -17,7 +17,7 @@ import {
 } from "@/lib/app/logic";
 import Icon from "@/components/app/Icon";
 import Picker from "@/components/app/Picker";
-import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
+import { SourceTile, StatusBadge, sourceOf } from "@/components/app/parts";
 
 /**
  * Opens and closes a <dialog> as a modal. The browser then keeps focus inside it, closes it on Escape
@@ -119,7 +119,7 @@ function Body({
   const via = o.via === "whatsapp" ? "WhatsApp" : "Viber";
 
   const steps = [
-    { name: t("Received", "step"), sub: `${sourceName(o.source, t)} · ${o.received}`, state: "done" },
+    { name: t("Received", "step"), sub: `${sourceOf(o, t)} · ${o.received}`, state: "done" },
     {
       name: t("Read"),
       sub: fill(t(n === 1 ? "{n} line found · {time}" : "{n} lines found · {time}"), { n, time: o.received }),
@@ -148,7 +148,7 @@ function Body({
         <div>
           <h2 id="oi-drawer-title">{o.customer.name[lang]}</h2>
           <span className="oi-sub oi-num">
-            {o.id} · {sourceName(o.source, t)} · {o.received}
+            {o.id} · {sourceOf(o, t)} · {o.received}
           </span>
         </div>
         <button type="button" className="oi-iconbtn is-28" aria-label={t("Close")} onClick={onClose}>
@@ -165,11 +165,45 @@ function Body({
             </span>
             <StatusBadge status={status} t={t} wording="long" />
           </div>
-          <p className="oi-bubble">
-            {messageParts(o, lang).map((part, i) =>
-              part.flag ? <mark key={i}>{part.text}</mark> : part.text,
-            )}
-          </p>
+          {o.attachment ? (
+            <>
+              <p className="oi-bubble">{o.greet[lang]}</p>
+              {/* The sheet as the customer filled it in: the first rows, and every row that needs a person. */}
+              <table className="oi-xls">
+                <caption className="oi-sr">{o.attachment.name[lang]}</caption>
+                <thead>
+                  <tr>
+                    <td />
+                    <th scope="col">A · {t("Item")}</th>
+                    <th scope="col">B · {t("Qty")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {o.lines
+                    .map((line, i) => ({ line, i }))
+                    .filter(({ line, i }) => i < 4 || line.state !== "sure")
+                    .map(({ line, i }) => (
+                      <tr key={line.id} className={line.state === "sure" ? undefined : "is-flag"}>
+                        <th scope="row" className="oi-num">
+                          {i + 2}
+                        </th>
+                        <td>{line.said[lang]}</td>
+                        <td className="oi-num">
+                          {qtyText(line.qty, lang)} {UNITS[line.unit].short[lang]}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+              <span className="oi-sub">{fill(t("{n} rows read from the file"), { n })}</span>
+            </>
+          ) : (
+            <p className="oi-bubble">
+              {messageParts(o, lang).map((part, i) =>
+                part.flag ? <mark key={i}>{part.text}</mark> : part.text,
+              )}
+            </p>
+          )}
         </section>
 
         <h3>{t("Order lines")}</h3>
@@ -260,6 +294,17 @@ function Body({
           )}
         </dl>
 
+        {o.attachment && (
+          <div className="oi-card oi-file">
+            <span aria-hidden="true">
+              <Icon name="sheet" size={14} />
+            </span>
+            <span>
+              <b className="oi-clip">{o.attachment.name[lang]}</b>
+              <span className="oi-sub">{fill(t("{n} rows · attached to the email"), { n })}</span>
+            </span>
+          </div>
+        )}
         {(o.source === "voice" || o.source === "photo") && (
           <div className="oi-card oi-file">
             <span aria-hidden="true">

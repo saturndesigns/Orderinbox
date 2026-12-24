@@ -244,7 +244,7 @@ export function Email() {
           <Notes
             points={[
               ["check", t("The customer is recognised from the original sender.")],
-              ["check", t("Attached PDFs and photos are read too.")],
+              ["check", t("Attached Excel files, PDFs and photos are read too.")],
               ["check", t("Nothing reaches SoftOne until someone approves the order.")],
             ]}
           />

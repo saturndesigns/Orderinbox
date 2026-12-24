@@ -17,7 +17,7 @@ import {
 import { Empty, ListSearch, Pager, ViewLink, useApp, usePages } from "@/components/app/app";
 import Icon from "@/components/app/Icon";
 import Picker, { Menu } from "@/components/app/Picker";
-import { SourceTile, StatusBadge, sourceName } from "@/components/app/parts";
+import { SourceTile, StatusBadge, sourceName, sourceOf } from "@/components/app/parts";
 
 type Filter = "all" | "review" | "ready" | "sent";
 
@@ -235,7 +235,7 @@ export default function OrderList({
                               {o.customer.name[lang]}
                             </button>
                             <span className="oi-sub oi-num">
-                              {sourceName(o.source, t)} · {o.received}
+                              {sourceOf(o, t)} · {o.received}
                             </span>
                           </span>
                         </div>
@@ -311,7 +311,7 @@ export default function OrderList({
                     <span>
                       <b className="oi-clip">{o.customer.name[lang]}</b>
                       <span className="oi-sub oi-num">
-                        {sourceName(o.source, t)} · {linesText(o.lines.length)}
+                        {sourceOf(o, t)} · {linesText(o.lines.length)}
                       </span>
                     </span>
                     <span>
