@@ -532,6 +532,18 @@ export default function Workspace({ lang, fresh = false }: { lang: Lang; fresh?:
           sending={open !== null && sending.includes(open.id)}
           onClose={() => setOpenId(null)}
           onLine={(l) => setLineId(l.id)}
+          onPick={(l, productId) =>
+            open &&
+            settle(open, l, { productId, qty: l.qty, unit: l.unit, forCustomer: false, forEveryone: false })
+          }
+          onDrop={(l) =>
+            open &&
+            setOrders((now) =>
+              now.map((o) =>
+                o.id === open.id ? { ...o, edited: true, lines: o.lines.filter((x) => x.id !== l.id) } : o,
+              ),
+            )
+          }
           onSend={() => open && send([open.id], t("Order sent to SoftOne"))}
           onCustomer={(code) => {
             // The order was matched to the wrong customer: a person names the right one.

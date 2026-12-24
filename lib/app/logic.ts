@@ -1,6 +1,16 @@
 /** What the screens work out from the orders: status, counts, dates and the order the list is in. */
 import type { Lang } from "@/lib/i18n";
-import { NOW, UNITS, product, type L, type Line, type Order, type Source } from "@/lib/app/data";
+import {
+  NOW,
+  UNITS,
+  product,
+  type L,
+  type Line,
+  type Order,
+  type Product,
+  type Source,
+  type UnitId,
+} from "@/lib/app/data";
 
 /** review: a guess to confirm. missing: a line with no product. ready: every line matched. sent: in the ERP. */
 export type Status = "review" | "missing" | "ready" | "sent";
@@ -72,7 +82,9 @@ export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));
 
 /** The name a line shows: its product, or the customer's own words when nothing matched. */
-export const lineName = (line: Line, lang: Lang) => product(line.productId)?.name[lang] ?? line.said[lang];
+/** The product a line points at, or the customer's own words (without the amount) when nothing matched. */
+export const lineName = (line: Line, lang: Lang) =>
+  product(line.productId)?.name[lang] ?? (wordsOnly(line.said[lang]) || line.said[lang]);
 
 /** A customer's message, in pieces: plain text, and each line's words with whether they still need a person. */
 export function messageParts(o: Order, lang: Lang): { text: string; flag: boolean }[] {
@@ -118,6 +130,47 @@ export function channelShares(orders: Order[], marks = 40) {
     left -= 1;
   }
   return rows;
+}
+
+/**
+ * Turns an order typed as plain words ("2 cs feta, 5 kg tomatoes, the big oil") into lines. Here it stands in for
+ * the AI reader: it splits on commas, new lines and "and", takes a leading amount and unit, and looks the rest
+ * up in the product list. One product found is a sure line, several are a line to check, none is a line not found.
+ */
+export function readTyped(text: string, lang: Lang, all: Product[], idOf: (n: number) => string): Line[] {
+  const UNIT: [RegExp, UnitId][] = [
+    [/^(cs|cases?|κιβ\.?|κιβώτι[οα])\s+/i, "cs"],
+    [/^(kg|kilos?|κιλ[άαόο])\s+/i, "kg"],
+    [/^(pcs|pieces?|τεμ\.?|τεμάχι[οα])\s+/i, "pcs"],
+  ];
+  return text
+    .split(/[\n,;]+|\s+(?:and|και)\s+/i)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part, i): Line => {
+      const amount = part.match(/^(\d+(?:[.,]\d+)?)\s*/);
+      const qty = amount ? (parseQty(amount[1]) ?? 1) : 1;
+      let words = amount ? part.slice(amount[0].length) : part;
+      let unit: UnitId | null = null;
+      for (const [pattern, u] of UNIT) {
+        if (pattern.test(words)) {
+          unit = u;
+          words = words.replace(pattern, "");
+          break;
+        }
+      }
+      const found = searchProducts(words, lang, all);
+      const base = { id: idOf(i + 1), qty, said: { en: part, el: part } };
+      if (found.length === 0)
+        return { ...base, unit: unit ?? "pcs", productId: null, state: "missing", options: [] };
+      return {
+        ...base,
+        unit: unit ?? (found[0] as Product).unit,
+        productId: found[0].id,
+        state: found.length === 1 ? "sure" : "review",
+        options: found.length === 1 ? [] : found.slice(0, 3).map((x) => ({ productId: x.id, times: 0 })),
+      };
+    });
 }
 
 /** Products whose name, short name or code contains what was typed. */

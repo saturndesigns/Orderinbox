@@ -1814,6 +1814,68 @@ a.oi-kpi:active {
   text-align: left;
   transition: background-color 120ms;
 }
+.oi-ask {
+  margin: 2px 0 6px;
+  padding: 9px 10px 10px;
+  border-radius: 10px;
+  background: var(--review-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.oi-ask.is-missing {
+  background: var(--missing-bg);
+}
+.oi-ask-q {
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.oi-ask-a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.oi-ask .oi-btn {
+  height: auto;
+  min-height: 34px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  background: var(--surface);
+  text-align: left;
+}
+.oi-ask .oi-btn small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.oi-sub.is-nudge {
+  color: #a52a22;
+  font-weight: 500;
+}
+.oi-how {
+  display: flex;
+  gap: 6px;
+}
+.oi-how .oi-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: none;
+}
+.oi-field.is-area {
+  height: auto;
+  padding: 8px 10px;
+}
+.oi-field.is-area textarea {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+  line-height: 20px;
+}
 .oi-lines li:nth-child(odd) .oi-line {
   background: var(--wash);
 }
@@ -1972,7 +2034,8 @@ a.oi-kpi:active {
   flex-direction: column;
   gap: 8px;
 }
-.oi-facts div {
+/* Only the rows themselves: a dropdown inside a row keeps its own display, or it sits unseen over the buttons below. */
+.oi-facts > div {
   display: flex;
   justify-content: space-between;
   gap: 12px;

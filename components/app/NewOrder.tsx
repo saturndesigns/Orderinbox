@@ -4,7 +4,7 @@
 // other, already matched, because the person picked each product themselves.
 import { useState } from "react";
 import { CUSTOMERS, NOW, PRODUCTS, UNITS, product, type Line, type Order, type UnitId } from "@/lib/app/data";
-import { parseQty, qtyText, when } from "@/lib/app/logic";
+import { parseQty, qtyText, readTyped, when } from "@/lib/app/logic";
 import type { Lang, T } from "@/lib/i18n";
 import Icon from "@/components/app/Icon";
 import { useModal } from "@/components/app/OrderDrawer";
@@ -64,6 +64,10 @@ function Form({
   const [time, setTime] = useState("07:00");
   const [rows, setRows] = useState<Row[]>([blank(0)]);
   const [tried, setTried] = useState(false);
+  // Two ways in: pick each product, or write the order as the customer said it and let the reader lay it out.
+  const [how, setHow] = useState<"pick" | "write">("write");
+  const [words, setWords] = useState("");
+  const [reading, setReading] = useState(false);
 
   const customers = [...CUSTOMERS].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
   const products = [...PRODUCTS].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
@@ -71,12 +75,34 @@ function Form({
     setRows((now) => now.map((r) => (r.key === key ? { ...r, ...to } : r)));
   const filled = rows.filter((r) => r.productId);
   const badQty = (r: Row) => parseQty(r.qty) === null;
-  const ready = customer !== "" && filled.length > 0 && !filled.some(badQty) && /^\d\d:\d\d$/.test(time);
+  const timeOk = /^\d\d:\d\d$/.test(time);
+  const ready =
+    customer !== "" &&
+    timeOk &&
+    (how === "write" ? words.trim() !== "" : filled.length > 0 && !filled.some(badQty));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setTried(true);
     if (!ready) return;
+    const order = (lines: Line[]): Order => ({
+      id: nextId,
+      customer: CUSTOMERS.find((c) => c.code === customer)!,
+      source: "typed",
+      received: NOW.slice(11),
+      delivery: `${day}T${time}`,
+      greet: { en: "", el: "" },
+      bye: { en: "", el: "" },
+      lines,
+      sent: false,
+      edited: false,
+    });
+    if (how === "write") {
+      // The pause stands in for the reader's work; the back end will answer here.
+      setReading(true);
+      setTimeout(() => onAdd(order(readTyped(words, lang, PRODUCTS, (n) => `${nextId}-${n}`))), 900);
+      return;
+    }
     const lines: Line[] = filled.map((r, i) => {
       const pr = product(r.productId)!;
       const qty = parseQty(r.qty)!;
@@ -92,18 +118,7 @@ function Form({
         options: [],
       };
     });
-    onAdd({
-      id: nextId,
-      customer: CUSTOMERS.find((c) => c.code === customer)!,
-      source: "typed",
-      received: NOW.slice(11),
-      delivery: `${day}T${time}`,
-      greet: { en: "", el: "" },
-      bye: { en: "", el: "" },
-      lines,
-      sent: false,
-      edited: false,
-    });
+    onAdd(order(lines));
   };
 
   return (
@@ -163,72 +178,121 @@ function Form({
           </label>
         </div>
 
-        <span className="oi-label">{t("Order lines")}</span>
-        <ul className="oi-newlines">
-          {rows.map((r, i) => (
-            <li key={r.key}>
-              <Picker
-                label={fill2(t("Product, line {n}"), i + 1)}
-                value={r.productId}
-                wide
-                onChange={(id) => set(r.key, { productId: id, unit: product(id)?.unit ?? r.unit })}
-                choices={[
-                  { value: "", name: t("Choose a product") },
-                  ...products.map((p) => ({ value: p.id, name: p.name[lang], meta: p.id })),
-                ]}
-              />
-              <span className={tried && r.productId && badQty(r) ? "oi-field is-wrong" : "oi-field"}>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={r.qty}
-                  aria-label={fill2(t("Quantity, line {n}"), i + 1)}
-                  onChange={(e) => set(r.key, { qty: e.target.value })}
-                  autoComplete="off"
-                />
-              </span>
-              <Picker
-                label={fill2(t("Unit, line {n}"), i + 1)}
-                value={r.unit}
-                wide
-                onChange={(u) => set(r.key, { unit: u })}
-                choices={(Object.keys(UNITS) as UnitId[]).map((u) => ({
-                  value: u,
-                  name: UNITS[u].short[lang],
-                }))}
-              />
-              <button
-                type="button"
-                className="oi-iconbtn"
-                aria-label={fill2(t("Remove line {n}"), i + 1)}
-                disabled={rows.length === 1}
-                onClick={() => setRows((now) => now.filter((x) => x.key !== r.key))}
-              >
-                <Icon name="trash" size={14} />
-              </button>
-            </li>
-          ))}
-        </ul>
-        {tried && filled.length === 0 && (
-          <span className="oi-wrong" role="alert">
-            {t("Add at least one product")}
-          </span>
-        )}
-        {tried && filled.some(badQty) && (
-          <span className="oi-wrong" role="alert">
-            {t("Enter a quantity above zero")}
-          </span>
-        )}
-        <div>
+        <div className="oi-how" role="group" aria-label={t("How to enter the order")}>
           <button
             type="button"
             className="oi-btn is-small"
-            onClick={() => setRows((now) => [...now, blank(Math.max(...now.map((x) => x.key)) + 1)])}
+            aria-pressed={how === "write"}
+            onClick={() => setHow("write")}
+          >
+            <Icon name="pencil" size={14} />
+            {t("Write it out")}
+          </button>
+          <button
+            type="button"
+            className="oi-btn is-small"
+            aria-pressed={how === "pick"}
+            onClick={() => setHow("pick")}
           >
             <Icon name="plus" size={14} />
-            {t("Add a line")}
+            {t("Pick products")}
           </button>
         </div>
+
+        {how === "write" && (
+          <label>
+            <span className="oi-label">{t("The order, as the customer said it")}</span>
+            <span className={tried && words.trim() === "" ? "oi-field is-area is-wrong" : "oi-field is-area"}>
+              <textarea
+                rows={5}
+                value={words}
+                placeholder={t("2 cs feta, 5 kg tomatoes, 3 olive oil")}
+                onChange={(e) => setWords(e.target.value)}
+              />
+            </span>
+            <span className="oi-sub">
+              {t(
+                "Order Inbox reads it into lines and marks any it is unsure of. You check them before sending.",
+              )}
+            </span>
+            {tried && words.trim() === "" && (
+              <span className="oi-wrong" role="alert">
+                {t("Write the order first")}
+              </span>
+            )}
+          </label>
+        )}
+
+        {how === "pick" && (
+          <>
+            <span className="oi-label">{t("Order lines")}</span>
+            <ul className="oi-newlines">
+              {rows.map((r, i) => (
+                <li key={r.key}>
+                  <Picker
+                    label={fill2(t("Product, line {n}"), i + 1)}
+                    value={r.productId}
+                    wide
+                    onChange={(id) => set(r.key, { productId: id, unit: product(id)?.unit ?? r.unit })}
+                    choices={[
+                      { value: "", name: t("Choose a product") },
+                      ...products.map((p) => ({ value: p.id, name: p.name[lang], meta: p.id })),
+                    ]}
+                  />
+                  <span className={tried && r.productId && badQty(r) ? "oi-field is-wrong" : "oi-field"}>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={r.qty}
+                      aria-label={fill2(t("Quantity, line {n}"), i + 1)}
+                      onChange={(e) => set(r.key, { qty: e.target.value })}
+                      autoComplete="off"
+                    />
+                  </span>
+                  <Picker
+                    label={fill2(t("Unit, line {n}"), i + 1)}
+                    value={r.unit}
+                    wide
+                    onChange={(u) => set(r.key, { unit: u })}
+                    choices={(Object.keys(UNITS) as UnitId[]).map((u) => ({
+                      value: u,
+                      name: UNITS[u].short[lang],
+                    }))}
+                  />
+                  <button
+                    type="button"
+                    className="oi-iconbtn"
+                    aria-label={fill2(t("Remove line {n}"), i + 1)}
+                    disabled={rows.length === 1}
+                    onClick={() => setRows((now) => now.filter((x) => x.key !== r.key))}
+                  >
+                    <Icon name="trash" size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {tried && filled.length === 0 && (
+              <span className="oi-wrong" role="alert">
+                {t("Add at least one product")}
+              </span>
+            )}
+            {tried && filled.some(badQty) && (
+              <span className="oi-wrong" role="alert">
+                {t("Enter a quantity above zero")}
+              </span>
+            )}
+            <div>
+              <button
+                type="button"
+                className="oi-btn is-small"
+                onClick={() => setRows((now) => [...now, blank(Math.max(...now.map((x) => x.key)) + 1)])}
+              >
+                <Icon name="plus" size={14} />
+                {t("Add a line")}
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       <footer className="oi-sheet-foot">
@@ -239,9 +303,9 @@ function Form({
           <button type="button" className="oi-btn is-quiet" onClick={onClose}>
             {t("Cancel")}
           </button>
-          <button type="submit" className="oi-btn is-ink">
+          <button type="submit" className="oi-btn is-ink" disabled={reading}>
             <Icon name="check" />
-            {t("Add order")}
+            {reading ? t("Reading…") : how === "write" ? t("Read and add") : t("Add order")}
           </button>
         </span>
       </footer>

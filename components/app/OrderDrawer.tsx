@@ -1,20 +1,10 @@
 "use client";
 
 // One order, opened from the list: what the customer wrote beside what was read from it, then approve.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
-import { CUSTOMERS, UNITS, type Line, type Order } from "@/lib/app/data";
-import {
-  duration,
-  fill,
-  lineName,
-  messageParts,
-  needsYou,
-  openLines,
-  qtyText,
-  statusOf,
-  when,
-} from "@/lib/app/logic";
+import { CUSTOMERS, UNITS, product, type Line, type Order } from "@/lib/app/data";
+import { duration, fill, lineName, messageParts, openLines, qtyText, statusOf, when } from "@/lib/app/logic";
 import Icon from "@/components/app/Icon";
 import Picker from "@/components/app/Picker";
 import { SourceTile, StatusBadge, sourceOf } from "@/components/app/parts";
@@ -59,6 +49,8 @@ export default function OrderDrawer({
   sending,
   onClose,
   onLine,
+  onPick,
+  onDrop,
   onSend,
   onCustomer,
 }: {
@@ -68,6 +60,10 @@ export default function OrderDrawer({
   sending: boolean;
   onClose: () => void;
   onLine: (line: Line) => void;
+  /** Answers a line that needed a person with one of the products offered beside it. */
+  onPick: (line: Line, productId: string) => void;
+  /** Takes a line off the order. */
+  onDrop: (line: Line) => void;
   onSend: () => void;
   /** Names the right customer when the order was matched to the wrong one. */
   onCustomer: (code: string) => void;
@@ -84,6 +80,8 @@ export default function OrderDrawer({
           sending={sending}
           onClose={onClose}
           onLine={onLine}
+          onPick={onPick}
+          onDrop={onDrop}
           onSend={onSend}
           onCustomer={onCustomer}
         />
@@ -99,6 +97,8 @@ function Body({
   sending,
   onClose,
   onLine,
+  onPick,
+  onDrop,
   onSend,
   onCustomer,
 }: {
@@ -108,6 +108,10 @@ function Body({
   sending: boolean;
   onClose: () => void;
   onLine: (line: Line) => void;
+  /** Answers a line that needed a person with one of the products offered beside it. */
+  onPick: (line: Line, productId: string) => void;
+  /** Takes a line off the order. */
+  onDrop: (line: Line) => void;
   onSend: () => void;
   /** Names the right customer when the order was matched to the wrong one. */
   onCustomer: (code: string) => void;
@@ -117,6 +121,13 @@ function Body({
   const w = when(o.delivery, lang);
   const n = o.lines.length;
   const via = o.via === "whatsapp" ? "WhatsApp" : "Viber";
+  // Set when Approve is pressed while lines still wait for an answer: the count is then said beside the button.
+  const [nudged, setNudged] = useState(false);
+  const approve = () => {
+    if (open.length === 0) return onSend();
+    setNudged(true);
+    document.querySelector(".oi-ask")?.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
 
   const steps = [
     { name: t("Received", "step"), sub: `${sourceOf(o, t)} · ${o.received}`, state: "done" },
@@ -234,6 +245,46 @@ function Body({
                 {line.state === "review" && <span className="oi-flag">{t("Review")}</span>}
                 {line.state === "missing" && <span className="oi-flag is-missing">{t("Not found")}</span>}
               </button>
+              {/* A line that needs a person is answered here, in one press, so the whole order is approved once at the end. */}
+              {!o.sent && line.state !== "sure" && (
+                <div className={`oi-ask is-${line.state}`}>
+                  <span className="oi-ask-q">
+                    {line.state === "review" ? t("Which product?") : t("Not in your products.")}
+                  </span>
+                  <span className="oi-ask-a">
+                    {line.options.slice(0, 2).map((opt) => (
+                      <button
+                        key={opt.productId}
+                        type="button"
+                        className="oi-btn is-small"
+                        onClick={() => onPick(line, opt.productId)}
+                      >
+                        <span>
+                          {product(opt.productId)?.name[lang]}
+                          {/* An order typed in at the desk has no history behind its guesses. */}
+                          {o.source !== "typed" && (
+                            <small>
+                              {opt.times === 0
+                                ? t("never ordered")
+                                : opt.times === 1
+                                  ? t("ordered once")
+                                  : fill(t("ordered {n} times"), { n: opt.times })}
+                            </small>
+                          )}
+                        </span>
+                      </button>
+                    ))}
+                    <button type="button" className="oi-btn is-small" onClick={() => onLine(line)}>
+                      {line.state === "review" ? t("Another…") : t("Choose a product")}
+                    </button>
+                    {line.state === "missing" && (
+                      <button type="button" className="oi-btn is-small" onClick={() => onDrop(line)}>
+                        {t("Leave it out")}
+                      </button>
+                    )}
+                  </span>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -327,11 +378,21 @@ function Body({
       </div>
 
       <footer className="oi-sheet-foot">
-        <span className="oi-sub">
+        <span
+          className={nudged && open.length > 0 && !o.sent ? "oi-sub is-nudge" : "oi-sub"}
+          aria-live="polite"
+        >
           {o.sent
             ? t("Sent to SoftOne as a draft")
-            : o.truckInMin !== undefined &&
-              fill(t("Truck leaves in {t}"), { t: duration(o.truckInMin, lang) })}
+            : nudged && open.length > 0
+              ? fill(
+                  t(open.length === 1 ? "{n} line still needs an answer" : "{n} lines still need an answer"),
+                  {
+                    n: open.length,
+                  },
+                )
+              : o.truckInMin !== undefined &&
+                fill(t("Truck leaves in {t}"), { t: duration(o.truckInMin, lang) })}
         </span>
         {!o.sent && (
           <span>
@@ -339,13 +400,7 @@ function Body({
               <Icon name="pencil" />
               {t("Correct")}
             </button>
-            <button
-              type="button"
-              className="oi-btn is-primary"
-              disabled={needsYou(o) || sending}
-              title={needsYou(o) ? t("Check the lines marked for review first") : undefined}
-              onClick={onSend}
-            >
+            <button type="button" className="oi-btn is-primary" disabled={sending} onClick={approve}>
               <Icon name="up" />
               {sending ? t("Sending…") : t("Approve and send")}
             </button>
