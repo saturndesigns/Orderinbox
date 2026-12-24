@@ -94,16 +94,7 @@ const el: Dict = {
   "Show it all": "Όλο το μήνυμα",
   or: "ή",
   "Continue with Google": "Συνέχεια με Google",
-  "Enter the code from the email": "Γράψε τον κωδικό από το email",
-  "That code has expired. Sign up again to get a new one.":
-    "Ο κωδικός έληξε. Κάνε ξανά εγγραφή για να πάρεις νέο.",
-  "That code didn’t work. Check it and try again.":
-    "Ο κωδικός δεν ήταν σωστός. Έλεγξέ τον και δοκίμασε ξανά.",
   "Confirm your email": "Επιβεβαίωσε το email σου",
-  "We sent an email to {email}. Open the link in it, or type its code here.":
-    "Στείλαμε email στο {email}. Άνοιξε τον σύνδεσμο που έχει ή γράψε εδώ τον κωδικό του.",
-  "Checking…": "Έλεγχος…",
-  Continue: "Συνέχεια",
   "Enter your password": "Γράψε τον κωδικό πρόσβασής σου",
   "Too many attempts. Wait a minute and try again.":
     "Πάρα πολλές προσπάθειες. Περίμενε ένα λεπτό και δοκίμασε ξανά.",
@@ -120,6 +111,14 @@ const el: Dict = {
   "We couldn’t create the account. Check the email address and try again.":
     "Δεν μπορέσαμε να δημιουργήσουμε τον λογαριασμό. Έλεγξε το email και δοκίμασε ξανά.",
   "Signed in as {email}": "Συνδεδεμένος ως {email}",
+  "We sent an email to {email}. Open the link in it, then log in here.":
+    "Στείλαμε email στο {email}. Άνοιξε τον σύνδεσμο που έχει και μετά συνδέσου εδώ.",
+  "Book a demo": "Κλείσε μια παρουσίαση",
+  "Your email is confirmed. Log in to continue.": "Το email σου επιβεβαιώθηκε. Συνδέσου για να συνεχίσεις.",
+  "Accounts are by invitation. Use the email address your invite was sent to.":
+    "Οι λογαριασμοί ανοίγουν με πρόσκληση. Χρησιμοποίησε το email στο οποίο ήρθε η πρόσκλησή σου.",
+  "This email hasn’t been invited yet. Book a demo and we’ll set you up.":
+    "Αυτό το email δεν έχει προσκληθεί ακόμη. Κλείσε μια παρουσίαση και θα σου ανοίξουμε λογαριασμό.",
   "We couldn’t reach the server. Check your connection and try again.":
     "Δεν μπορέσαμε να συνδεθούμε με τον διακομιστή. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.",
   "New order by email from {name}": "Νέα παραγγελία με email από {name}",

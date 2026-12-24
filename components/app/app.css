@@ -3983,3 +3983,8 @@ html.oi-under-sky {
   align-items: flex-start;
   gap: 10px;
 }
+.oi-auth-ok {
+  margin: 0 0 14px;
+  color: var(--ready-fg);
+  font-size: 14px;
+}

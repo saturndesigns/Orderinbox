@@ -102,59 +102,29 @@ function Google({ t, home }: P) {
   );
 }
 
-/** The step after signing up: the code from the email, or its link. */
+/**
+ * The step after signing up. The email carries a link and no code, so this says only that: open the link, then
+ * log in. (A code to type comes back when the emails are sent from Order Inbox's own address.)
+ */
 function Confirm({ t, home, email, back }: P & { email: string; back: () => void }) {
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
   return (
-    <form
-      noValidate
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const token = code.replace(/\D/g, "");
-        if (token.length < 6) return setError(t("Enter the code from the email"));
-        setBusy(true);
-        const res = await createSupabaseBrowser()!.auth.verifyOtp({ email, token, type: "email" });
-        if (res.error) {
-          setBusy(false);
-          return setError(
-            res.error.code === "otp_expired"
-              ? t("That code has expired. Sign up again to get a new one.")
-              : t("That code didn’t work. Check it and try again."),
-          );
-        }
-        await recordSignIn();
-        leave(`${home}?new=1`);
-      }}
-    >
+    <div>
       <h1>{t("Confirm your email")}</h1>
       <p className="oi-auth-note">
-        {fill(t("We sent an email to {email}. Open the link in it, or type its code here."), { email })}
+        {fill(t("We sent an email to {email}. Open the link in it, then log in here."), { email })}
       </p>
-      <Field
-        label={t("Code")}
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={8}
-        placeholder="123456"
-        value={code}
-        onChange={(e) => setCode(e.target.value)}
-        error={error}
-      />
-      <button type="submit" className="oi-btn is-ink is-big" disabled={busy}>
-        {busy ? t("Checking…") : t("Continue")}
-      </button>
+      <a className="oi-btn is-ink is-big" href={`${home}/login`}>
+        {t("Log in")}
+      </a>
       <p className="oi-auth-alt">
         <button type="button" className="oi-textlink" onClick={back}>
           {t("Back")}
         </button>
       </p>
-    </form>
+    </div>
   );
 }
 
-/** One labelled field with its error under it. */
 function Field({
   label,
   error,
@@ -187,7 +157,12 @@ function Login({ t, home }: P) {
   // A link that didn't work sends people back here saying so (/app/login?error=link). Read once the page is
   // in the browser, so what the server drew and what the browser draws first are the same.
   const [failed, setFailed] = useState<string | null>(null);
-  useEffect(() => setFailed(new URLSearchParams(window.location.search).get("error")), []);
+  const [confirmed, setConfirmed] = useState(false);
+  useEffect(() => {
+    const said = new URLSearchParams(window.location.search);
+    setFailed(said.get("error"));
+    setConfirmed(said.has("confirmed"));
+  }, []);
   return (
     <form
       noValidate
@@ -222,6 +197,11 @@ function Login({ t, home }: P) {
     >
       <h1>{t("Welcome back")}</h1>
       <p className="oi-auth-note">{t("Log in to check and send today’s orders.")}</p>
+      {confirmed && (
+        <p className="oi-auth-ok" role="status">
+          {t("Your email is confirmed. Log in to continue.")}
+        </p>
+      )}
       {failed && (
         <p className="oi-wrong" role="alert">
           {failed === "google"
@@ -258,9 +238,16 @@ function Login({ t, home }: P) {
       <Google t={t} home={home} />
       <p className="oi-auth-alt">
         <span className="oi-sub">{t("New to Order Inbox?")}</span>{" "}
-        <a className="oi-textlink" href={`${home}/signup`}>
-          {t("Create an account")}
-        </a>
+        {REAL ? (
+          // Accounts are by invitation: someone new is shown the way to a demo, not to a sign-up form.
+          <a className="oi-textlink" href={`${home === "/el/app" ? "/el" : "/"}#start`}>
+            {t("Book a demo")}
+          </a>
+        ) : (
+          <a className="oi-textlink" href={`${home}/signup`}>
+            {t("Create an account")}
+          </a>
+        )}
       </p>
     </form>
   );
@@ -312,7 +299,9 @@ function Signup({ t, home }: P) {
               ? t("We couldn’t reach the server. Check your connection and try again.")
               : res.error.status === 429
                 ? t("Too many emails. Wait a minute and try again.")
-                : t("We couldn’t create the account. Check the email address and try again."),
+                : res.error.status >= 500
+                  ? t("This email hasn’t been invited yet. Book a demo and we’ll set you up.")
+                  : t("We couldn’t create the account. Check the email address and try again."),
           );
         // With email confirmation off there is a session at once; otherwise the email has to be confirmed first.
         if (res.data.session) {
@@ -323,7 +312,11 @@ function Signup({ t, home }: P) {
       }}
     >
       <h1>{t("Create your account")}</h1>
-      <p className="oi-auth-note">{t("Set up your order desk. It takes three short steps after this.")}</p>
+      <p className="oi-auth-note">
+        {REAL
+          ? t("Accounts are by invitation. Use the email address your invite was sent to.")
+          : t("Set up your order desk. It takes three short steps after this.")}
+      </p>
       <Field
         label={t("Your name")}
         type="text"
