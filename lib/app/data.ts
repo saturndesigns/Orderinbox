@@ -270,6 +270,8 @@ export type Line = {
   options: { productId: string; times: number }[];
   /** On an order with a file attached: set on a line that came from the words of the message. The rest came from the file. */
   from?: "message";
+  /** On a line nothing matched: what the customer called the product, without the amount. "lamb kofta". */
+  asked?: string;
   /** What the customer added about this line in their file: "ripe, for salad". Shown under the product. */
   note?: string;
 };

@@ -561,7 +561,7 @@ export default function Workspace({
       ),
     );
     // "Remember" keeps the customer's words against the product: for everyone, or for this customer only.
-    const words = wordsOnly(settled.said[lang]);
+    const words = settled.asked || wordsOnly(settled.said[lang]);
     if (words && (c.forCustomer || c.forEveryone)) {
       const customer = c.forEveryone ? null : order.customer;
       setAliases((now) => [

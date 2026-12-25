@@ -90,7 +90,7 @@ export const fill = (text: string, values: Record<string, string | number>) =>
 /** The name a line shows: its product, or the customer's own words when nothing matched. */
 /** The product a line points at, or the customer's own words (without the amount) when nothing matched. */
 export const lineName = (line: Line, lang: Lang) =>
-  product(line.productId)?.name[lang] ?? (wordsOnly(line.said[lang]) || line.said[lang]);
+  product(line.productId)?.name[lang] ?? (line.asked || wordsOnly(line.said[lang]) || line.said[lang]);
 
 /** The lines read from the file that came with an order. None when it came as words alone. */
 export const fileLines = (o: Order) => (o.attachment ? o.lines.filter((l) => l.from !== "message") : []);
@@ -164,45 +164,171 @@ export function channelShares(orders: Order[], marks = 40) {
   return rows;
 }
 
+// How an amount is written, and where. Customers put it in front ("2 cs feta"), behind ("feta 2 cs", "lamb kofta
+// 1kg", "feta x2") and in words ("one lamb kofta", "δύο κιβώτια φέτα"). All of it is matched on the text in small
+// letters without accents, which is as long as the text itself, so a place found there is the same place here.
+const NUMBER_WORDS: Record<string, number> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  ενα: 1,
+  ενας: 1,
+  μια: 1,
+  δυο: 2,
+  τρια: 3,
+  τρεις: 3,
+  τεσσερα: 4,
+  τεσσερις: 4,
+  πεντε: 5,
+  εξι: 6,
+  επτα: 7,
+  εφτα: 7,
+  οκτω: 8,
+  οχτω: 8,
+  εννεα: 9,
+  εννια: 9,
+  δεκα: 10,
+};
+const UNIT_WORDS: [UnitId, string][] = [
+  ["cs", "cs|cases?|box(?:es)?|κιβ\\.?|κιβωτι[οα]|κουτ(?:α|ες)"],
+  ["kg", "kgs?|kilos?|kilograms?|κιλ[αο]"],
+  ["pcs", "pcs?|pieces?|τεμ\\.?|τεμαχι[οα]"],
+];
+const N = "\\d{1,4}(?:[.,]\\d+)?";
+const NW = Object.keys(NUMBER_WORDS).join("|");
+const U = UNIT_WORDS.map(([, words]) => words).join("|");
+const EDGE = "(?![\\p{L}\\p{N}])";
+// "2 ", "2kg ", "two cases of ", "a case of ": an amount in front, with its unit if one is given.
+const AMOUNT_FIRST = new RegExp(
+  `^(?:(${N})|(${NW})${EDGE}|(an?)(?=\\s+(?:${U})${EDGE}))\\s*(?:(${U})${EDGE})?\\s*(?:(?:of|απο)\\s+)?`,
+  "u",
+);
+// " 1kg", " 2 cs", " x2", " one kilo": an amount at the end.
+const AMOUNT_LAST = new RegExp(
+  `^(.+?)\\s+(?:([x×*])\\s*)?(?:(${N})|(${NW})(?=\\s+(?:${U})${EDGE}))\\s*(?:(${U})${EDGE})?$`,
+  "u",
+);
+const TALK = /^(?:more|last|other|thing|moment|second|minute|question|note|day|week|time)(?![\p{L}])/u;
+const flat = (text: string) => {
+  const bare = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return bare.length === text.length ? bare : text.toLowerCase();
+};
+const unitOf = (word: string | undefined): UnitId | null =>
+  word ? (UNIT_WORDS.find(([, words]) => new RegExp(`^(?:${words})$`, "u").test(word))?.[0] ?? null) : null;
+
+/**
+ * One line as a customer wrote it, taken apart: how many, of what unit, and the words that name the product.
+ * `amount` says they gave an amount at all. `found` is what those words find in the product list.
+ */
+function readPart(part: string, lang: Lang, all: Product[]) {
+  const text = part.normalize("NFC").trim();
+  const low = flat(text);
+  const first = AMOUNT_FIRST.exec(low);
+  // "one more thing", "one last question": the customer talking, not counting.
+  const talk = Boolean(first?.[2]) && !first?.[4] && TALK.test(low.slice(first![0].length));
+  if (first && !talk && (first[1] || first[2] || first[3])) {
+    const qty = first[1] ? (parseQty(first[1]) ?? 1) : first[2] ? NUMBER_WORDS[first[2]] : 1;
+    const words = text.slice(first[0].length).trim();
+    let found = searchProducts(words, lang, all) as Product[];
+    // "one lamb kofta 1kg": the size on the end is part of what they called it. Looked up without it as well.
+    const sized = found.length === 0 ? AMOUNT_LAST.exec(flat(words)) : null;
+    if (sized?.[5]) {
+      const without = searchProducts(words.slice(0, sized[1].length), lang, all) as Product[];
+      if (without.length > 0) found = without;
+    }
+    return { qty, unit: unitOf(first[4]), words, amount: true, found };
+  }
+  // No amount in front. The words as they stand may be a product's own name, size and all ("Feta PDO 2 kg").
+  const whole = searchProducts(text, lang, all) as Product[];
+  if (whole.length > 0) return { qty: 1, unit: null, words: text, amount: false, found: whole };
+  const last = AMOUNT_LAST.exec(low);
+  if (last && /\p{L}/u.test(last[1])) {
+    const words = text.slice(0, last[1].length).trim();
+    const found = searchProducts(words, lang, all) as Product[];
+    // A bare number on the end ("see you at 5") is only an amount when the words before it are a product.
+    if (last[2] || last[5] || found.length > 0) {
+      const qty = last[3] ? (parseQty(last[3]) ?? 1) : NUMBER_WORDS[last[4]];
+      return { qty, unit: unitOf(last[5]), words, amount: true, found };
+    }
+  }
+  return { qty: 1, unit: null, words: text, amount: false, found: [] as Product[] };
+}
+
 /**
  * Turns an order typed as plain words ("2 cs feta, 5 kg tomatoes, the big oil") into lines. Here it stands in for
- * the AI reader: it splits on commas, new lines and "and", takes a leading amount and unit, and looks the rest
- * up in the product list. One product found is a sure line, several are a line to check, none is a line not found.
+ * the AI reader: it splits on commas, new lines and "and", takes the amount and unit from the front or the end,
+ * and looks the rest up in the product list. One product found is a sure line, several are a line to check, none
+ * is a line not found, kept in the customer's own words.
  */
 export function readTyped(text: string, lang: Lang, all: Product[], idOf: (n: number) => string): Line[] {
-  const UNIT: [RegExp, UnitId][] = [
-    [/^(cs|cases?|κιβ\.?|κιβώτι[οα])\s+/i, "cs"],
-    [/^(kg|kilos?|κιλ[άαόο])\s+/i, "kg"],
-    [/^(pcs|pieces?|τεμ\.?|τεμάχι[οα])\s+/i, "pcs"],
-  ];
-  return text
-    .split(/[\n,;]+|\s+(?:and|και)\s+/i)
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .map((part, i): Line => {
-      const amount = part.match(/^(\d+(?:[.,]\d+)?)\s*/);
-      const qty = amount ? (parseQty(amount[1]) ?? 1) : 1;
-      let words = amount ? part.slice(amount[0].length) : part;
-      let unit: UnitId | null = null;
-      for (const [pattern, u] of UNIT) {
-        if (pattern.test(words)) {
-          unit = u;
-          words = words.replace(pattern, "");
-          break;
-        }
-      }
-      const found = searchProducts(words, lang, all);
-      const base = { id: idOf(i + 1), qty, said: { en: part, el: part } };
-      if (found.length === 0)
-        return { ...base, unit: unit ?? "pcs", productId: null, state: "missing", options: [] };
-      return {
-        ...base,
-        unit: unit ?? (found[0] as Product).unit,
-        productId: found[0].id,
-        state: found.length === 1 ? "sure" : "review",
-        options: found.length === 1 ? [] : found.slice(0, 3).map((x) => ({ productId: x.id, times: 0 })),
-      };
-    });
+  return (
+    text
+      .split(/[\n,;]+|\s+(?:and|και)\s+/i)
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => ({ part, read: readPart(part, lang, all) }))
+      // An amount with nothing after it ("2kg") names no product: not a line.
+      .filter(({ read }) => read.words !== "")
+      .map(({ part, read }, i): Line => {
+        const { qty, unit, found } = read;
+        const base = { id: idOf(i + 1), qty, said: { en: part, el: part } };
+        if (found.length === 0)
+          return {
+            ...base,
+            unit: unit ?? "pcs",
+            productId: null,
+            state: "missing",
+            options: [],
+            asked: read.words,
+          };
+        return {
+          ...base,
+          unit: unit ?? found[0].unit,
+          productId: found[0].id,
+          state: found.length === 1 ? "sure" : "review",
+          options: found.length === 1 ? [] : found.slice(0, 3).map((x) => ({ productId: x.id, times: 0 })),
+        };
+      })
+  );
+}
+
+/** Words a customer puts in front of what they want: "also add", "please send", "βάλε και". Not part of the line. */
+const LEAD_IN =
+  /^(?:(?:please|pls|also|and|plus|add|include|send|can you|could you|we need|i need|we want|i want|we would like|i would like|need|και|επισης|ακομα|ακομη|βαλε|βαλτε|προσθεσε|προσθεστε|θελω|θελουμε|στειλε|στειλτε|παρακαλω)\s+)+/u;
+/** Whether the words are a product's name or part of it, as whole words: "feta" is, "hi" (in "chicken") is not. */
+const namesProduct = (words: string, lang: Lang, all: Product[]) =>
+  all.some((p) => [p.name[lang], p.short[lang]].some((name) => whole(WORD(words)).test(name)));
+/** The lines in a message's words: each part that gives an amount of something, without the talk around it. */
+function askedFor(text: string, lang: Lang, all: Product[]): string {
+  return (
+    text
+      .split(/[\n,;]+|[.!]\s+(?=\p{Lu})|\s+(?:and|και)\s+/u)
+      .map((part) => part.trim().replace(/[\s.!?]+$/, ""))
+      .map((part) => part.replace(/\s+(?:please|thanks|thank you|παρακαλω|ευχαριστω)$/iu, ""))
+      // What is left of "for Akti Hotel" once the customer's name has been read out of the message.
+      .map((part) => part.replace(/\s+(?:for|to|για|στο|στη|στην|στον)$/iu, ""))
+      .map((part) => {
+        const said = part.slice(LEAD_IN.exec(flat(part))?.[0].length ?? 0);
+        const read = readPart(said, lang, all);
+        if (read.amount) return read.words ? said : "";
+        // A product named with no amount ("Feta PDO 2 kg") is one of it.
+        if (said.length >= 4 && namesProduct(said, lang, all)) return said;
+        // No amount where one is looked for. What follows the first number, if anything does: "we'd like 6 milk".
+        const after = part.replace(/^\D+/, "");
+        return /^\d{1,4}(?:[.,]\d+)?\s*\p{L}/u.test(after) && readPart(after, lang, all).words ? after : "";
+      })
+      .filter(Boolean)
+      .join("\n")
+  );
 }
 
 const WORD = (w: string) =>
@@ -359,8 +485,11 @@ export function duration(min: number, lang: Lang) {
 }
 
 /** A line's words without the amount in front: "3 olive oil 5l" → "olive oil 5l". What gets remembered. */
-export const wordsOnly = (said: string) =>
-  said.replace(/^\s*[\d.,]+\s*(cs|kg|pcs|κιβ\.|κιλά|τεμ\.)?\s*/i, "").trim();
+export const wordsOnly = (said: string) => {
+  const text = said.normalize("NFC").trim();
+  const first = AMOUNT_FIRST.exec(flat(text));
+  return first && (first[1] || first[2] || first[3]) ? text.slice(first[0].length).trim() : text;
+};
 
 /** How much of each product today's orders ask for, by product and unit. */
 export function orderedToday(orders: Order[]) {
@@ -673,14 +802,9 @@ export function orderFromEmail(
   const day =
     inside.day ?? top?.day ?? around.day ?? readHeading("tomorrow", customers, now).day ?? now.slice(0, 10);
   const time = inside.time ?? top?.time ?? around.time ?? "07:00";
-  // A line is an amount and what follows it. Words with no amount are the customer talking ("Good morning",
-  // "thank you"), and so is what comes before the amount ("also add 6 milk") and a closing "please".
-  const asked = inside.rest
-    .split(/[\n,;]+|[.!]\s+(?=\p{Lu})|\s+(?:and|και)\s+/u)
-    .map((part) => part.replace(/^\D+/, "").replace(/[\s.!?]+$/, ""))
-    .map((part) => part.replace(/\s+(?:please|thanks|thank you|παρακαλω|ευχαριστω)$/iu, ""))
-    .filter((part) => /^\d{1,4}(?:[.,]\d+)?\s*\p{L}/u.test(part))
-    .join("\n");
+  // A line is an amount of something. Words with no amount are the customer talking ("Good morning", "thank
+  // you"), and so are the words in front of a line ("also add 6 milk") and a closing "please".
+  const asked = askedFor(inside.rest, lang, products);
   const lines = readTyped(asked, lang, products, (n) => `${id}-${n}`).map((l) => ({
     ...l,
     said: { en: l.said.en.normalize("NFC"), el: l.said.el.normalize("NFC") },

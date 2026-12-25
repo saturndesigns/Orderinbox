@@ -1672,6 +1672,16 @@ a.oi-kpi:active {
   margin: 22px 22px 22px auto;
   border-radius: 20px;
 }
+/* Only the middle of a drawer scrolls: never the drawer itself. A drag that starts on its heading or its buttons
+   moves nothing, not the drawer and not the page behind it. */
+.oi-drawer {
+  overflow: hidden;
+  overflow: clip;
+}
+.oi-sheet-head,
+.oi-sheet-foot {
+  touch-action: none;
+}
 .oi-drawer:not([open]) {
   transform: translateX(28px);
 }
@@ -1700,7 +1710,10 @@ a.oi-kpi:active {
 }
 /* 4px of room at the top, taken back from the head above: a scrolling area cuts off whatever reaches past
    its edge, and the glow around a focused field reaches 3px. */
+/* It holds its own hidden labels (position: relative), so they scroll with it. Left to the sheet, a label far
+   down a long order made the sheet itself scrollable, and a drag that began on the buttons slid the whole sheet up. */
 .oi-sheet-body {
+  position: relative;
   padding: 4px 16px 16px;
   margin-top: -4px;
   display: flex;
