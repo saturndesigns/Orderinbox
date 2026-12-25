@@ -4206,11 +4206,11 @@ html.oi-under-sky {
   /* "Add order" is one height whichever of its three ways is showing, so the sheet does not jump when you switch.
      The tallest way sets it. */
   .oi-dialog.is-new[open] {
-    height: min(512px, calc(var(--vv-height, 100dvh) - 28px));
+    height: min(624px, calc(var(--vv-height, 100dvh) - 28px));
   }
   /* Greek runs longer, so its tallest way is taller. */
   :lang(el) .oi-dialog.is-new[open] {
-    height: min(588px, calc(var(--vv-height, 100dvh) - 28px));
+    height: min(648px, calc(var(--vv-height, 100dvh) - 28px));
   }
   .oi-dialog.is-new form {
     height: 100%;

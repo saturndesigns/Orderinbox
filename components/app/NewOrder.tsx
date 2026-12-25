@@ -2,7 +2,7 @@
 
 // An order typed in by hand: for one taken at the desk, on a call or from a note. It joins the queue like any
 // other, already matched, because the person picked each product themselves.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   NOW,
   PRODUCTS,
@@ -337,8 +337,10 @@ function Form({
   const [words, setWords] = useState("");
   const [speaking, setSpeaking] = useState<Speaking>("idle");
   const [reading, setReading] = useState(false);
-  // Written out, the order says who it is for and when as well. A field shows only for what the words left out.
-  const [ask, setAsk] = useState({ customer: false, day: false });
+  // Written or spoken, the order says who it is for and when as well. The three fields under the box always show,
+  // and follow the words as they change; one the person sets by hand stays as they set it.
+  const [hand, setHand] = useState({ customer: false, day: false, time: false });
+  const [stuck, setStuck] = useState(false);
   const [noLines, setNoLines] = useState(false);
   // Speaking an order needs the server to write it down, which only a signed-in company has.
   const { real } = useApp();
@@ -356,6 +358,27 @@ function Form({
       : customer !== "" &&
         timeOk &&
         (how === "file" ? file !== "" : filled.length > 0 && !filled.some(badQty));
+
+  const said = useMemo(() => {
+    const read = readHeading(words, all, NOW);
+    return { customer: read.customer ?? "", day: read.day ?? days()[0], time: read.time ?? "07:00" };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [words]);
+  useEffect(() => {
+    if (how !== "write") return;
+    if (!hand.customer) setCustomer(said.customer);
+    if (!hand.day) setDay(said.day);
+    if (!hand.time) setTime(said.time);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [said, how]);
+  const byHand = {
+    customer: (to: string) => (setCustomer(to), setHand((now) => ({ ...now, customer: true }))),
+    day: (to: string) => (setDay(to), setHand((now) => ({ ...now, day: true }))),
+    time: (to: string) => (setTime(to), setHand((now) => ({ ...now, time: true }))),
+  };
+  const wrong = how === "write" && stuck && (noLines || !customer || !timeOk);
+  // A day the words name can be further off than the three on offer.
+  const dayChoices = [...new Set([...days(), day])].sort();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -392,10 +415,10 @@ function Form({
     if (how === "write") {
       // The pause stands in for the reader's work; the back end will answer here.
       const read = readHeading(words, all, NOW);
-      // A field the person filled in wins over the words; one still hidden is whatever the words said.
-      const who = (ask.customer && customer) || read.customer;
-      const on = ask.day ? day : read.day;
-      const at = ask.day ? time : (read.time ?? "07:00");
+      // What the three fields show is what is added: the words' own answer, or the person's where they set one.
+      const who = customer;
+      const on = day;
+      const at = time;
       const idOf = (n: number) => `${nextId}-${n}`;
       // The language model reads the words, where there is one (a signed-in company with a key set). Anywhere
       // else, and whenever it gives no answer, the app's own rules read them. Never quicker than a blink, so the
@@ -418,16 +441,13 @@ function Form({
       setReading(true);
       void Promise.all([byModel(), new Promise((done) => setTimeout(done, 600))]).then(([read2]) => {
         const lines = read2 ?? readTyped(read.rest, lang, PRODUCTS, idOf);
-        const missing = { customer: !who, day: !on || !/^\d\d:\d\d$/.test(at) };
         setNoLines(lines.length === 0);
-        if (missing.customer || missing.day || lines.length === 0) {
-          setAsk((now) => ({ customer: now.customer || missing.customer, day: now.day || missing.day }));
-          if (!ask.day && read.day) setDay(read.day);
-          if (!ask.day && read.time) setTime(read.time);
+        if (!who || !timeOk || lines.length === 0) {
+          setStuck(true);
           setReading(false);
           return;
         }
-        onAdd(order(lines, who!, `${on}T${at}`));
+        onAdd(order(lines, who, `${on}T${at}`));
       });
       return;
     }
@@ -520,11 +540,14 @@ function Form({
                 />
               )}
             </span>
-            <span className="oi-sub">
-              {t(
-                "Write it all in one go. Order Inbox reads the customer, the delivery and each line, and marks anything it is unsure of.",
-              )}
-            </span>
+            {/* What went wrong takes the place of the hint, so the fields under it stay in view. */}
+            {!wrong && (
+              <span className="oi-sub">
+                {t(
+                  "Write it all in one go. Order Inbox reads the customer, the delivery and each line, and marks anything it is unsure of.",
+                )}
+              </span>
+            )}
             {tried && words.trim() === "" && (
               <span className="oi-wrong" role="alert">
                 {t("Write the order first")}
@@ -533,63 +556,57 @@ function Form({
           </label>
         )}
 
-        {how === "write" && (ask.customer || ask.day || noLines) && (
+        {wrong && (
           <p className="oi-unread" role="alert">
             <Icon name="alert" size={14} />
-            {noLines
-              ? t("That says who and when, but not what they want. Add the products.")
-              : ask.customer && ask.day && !customer
-                ? t("The words don’t say who it is for or when. Fill those in below.")
-                : ask.customer && !customer
-                  ? t("The words don’t say who it is for. Choose the customer below.")
-                  : t("The words don’t say when it is wanted. Set the delivery below.")}
+            {!customer
+              ? t("The words don’t say who it is for. Choose the customer below.")
+              : !timeOk
+                ? t("The words don’t say when it is wanted. Set the delivery below.")
+                : t("That says who and when, but not what they want. Add the products.")}
           </p>
         )}
 
-        {(how !== "write" || ask.customer) && (
-          <div>
-            <span className="oi-label">{t("Customer")}</span>
-            <Picker
-              label={t("Customer")}
-              value={customer}
-              wide
-              onChange={setCustomer}
-              choices={[
-                { value: "", name: t("Choose a customer") },
-                ...customers.map((c) => ({ value: c.code, name: c.name[lang], meta: c.code })),
-              ]}
-            />
-            {tried && customer === "" && how !== "write" && (
-              <span className="oi-wrong" role="alert">
-                {t("Choose who the order is for")}
-              </span>
-            )}
-          </div>
-        )}
+        <div>
+          <span className="oi-label">{t("Customer")}</span>
+          <Picker
+            label={t("Customer")}
+            value={customer}
+            wide
+            onChange={byHand.customer}
+            choices={[
+              { value: "", name: t("Choose a customer") },
+              ...customers.map((c) => ({ value: c.code, name: c.name[lang], meta: c.code })),
+            ]}
+          />
+          {tried && customer === "" && how !== "write" && (
+            <span className="oi-wrong" role="alert">
+              {t("Choose who the order is for")}
+            </span>
+          )}
+        </div>
 
-        {(how !== "write" || ask.day) && (
-          <div className="oi-pair">
-            <div>
-              <span className="oi-label">{t("Delivery day")}</span>
-              <Picker
-                label={t("Delivery day")}
-                value={day}
-                wide
-                onChange={setDay}
-                choices={days().map((d) => {
-                  const w = when(`${d}T00:00`, lang);
-                  return { value: d, name: `${w.weekday} ${w.day} ${w.month}` };
-                })}
-              />
-            </div>
-            <label>
-              <span className="oi-label">{t("Time")}</span>
-              <span className="oi-field">
-                <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-              </span>
-            </label>
+        <div className="oi-pair">
+          <div>
+            <span className="oi-label">{t("Delivery day")}</span>
+            <Picker
+              label={t("Delivery day")}
+              value={day}
+              wide
+              onChange={byHand.day}
+              choices={dayChoices.map((d) => {
+                const w = when(`${d}T00:00`, lang);
+                return { value: d, name: `${w.weekday} ${w.day} ${w.month}` };
+              })}
+            />
           </div>
-        )}
+          <label>
+            <span className="oi-label">{t("Time")}</span>
+            <span className="oi-field">
+              <input type="time" value={time} onChange={(e) => byHand.time(e.target.value)} />
+            </span>
+          </label>
+        </div>
 
         {how === "file" && (
           <div>
