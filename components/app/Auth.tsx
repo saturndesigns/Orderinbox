@@ -454,7 +454,8 @@ function Forgot({ t, home }: P) {
 /**
  * Where the link in a "choose a new password" email leads. The link's proof is used only when the form is sent,
  * so a mail program that opens the link to check it uses nothing up. It signs the person in and sets the
- * password in one go; the proof is taken out of the address bar as soon as it has been read.
+ * password in one go. The proof stays in the address until then: a phone reloads a page whenever it likes
+ * (coming back from a password app, say), and a page that had dropped its proof would call a good link dead.
  */
 function NewPassword({ t, home }: P) {
   const [token, setToken] = useState<string | null>(null);
@@ -466,7 +467,6 @@ function NewPassword({ t, home }: P) {
   useEffect(() => {
     const got = new URLSearchParams(window.location.search).get("token") ?? "";
     setToken(got);
-    if (got) window.history.replaceState(null, "", window.location.pathname);
     if (REAL && !got) setState("no");
   }, []);
   if (state === "no")
