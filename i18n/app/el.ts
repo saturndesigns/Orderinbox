@@ -342,6 +342,8 @@ const el: Dict = {
   "Not an order": "Δεν είναι παραγγελία",
   Duplicate: "Διπλή",
   "Customer cancelled": "Ακύρωση από τον πελάτη",
+  "Just discard": "Απλώς απόρριψη",
+  "by {name}": "από {name}",
   "Keep the order": "Κράτησέ την",
   "{why} · by {name}": "{why} · από {name}",
   "Not sent to SoftOne. Out of the queue and the counts.":

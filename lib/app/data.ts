@@ -276,7 +276,8 @@ export type Line = {
   note?: string;
 };
 
-export type DiscardReason = "not-order" | "duplicate" | "cancelled";
+/** Why an order was discarded. "none" is discarding without saying why. */
+export type DiscardReason = "not-order" | "duplicate" | "cancelled" | "none";
 
 export type Order = {
   id: string;

@@ -241,7 +241,8 @@ function Discard({
       <span className="oi-set-aside-a">
         {(Object.keys(why) as DiscardReason[]).map((k) => (
           <button key={k} type="button" className="oi-btn is-small" onClick={() => onDiscard(k)}>
-            {why[k]}
+            {/* The last choice gives no reason: it only discards. */}
+            {k === "none" ? t("Just discard") : why[k]}
           </button>
         ))}
         <button type="button" className="oi-btn is-small is-quiet" onClick={() => setAsking(false)}>
@@ -290,6 +291,8 @@ function Body({
     "not-order": t("Not an order"),
     duplicate: t("Duplicate"),
     cancelled: t("Customer cancelled"),
+    // No reason given: nothing is said after "Discarded".
+    none: "",
   };
   const status = statusOf(o);
   const open = openLines(o);
@@ -316,7 +319,7 @@ function Body({
       sub: o.sent
         ? [t("Approved"), o.approvedBy?.[lang], o.sentAt?.slice(11, 16)].filter(Boolean).join(" · ")
         : o.discarded
-          ? `${t("Discarded", "status")} · ${why[o.discarded.why]}`
+          ? [t("Discarded", "status"), why[o.discarded.why]].filter(Boolean).join(" · ")
           : open.length
             ? fill(t(open.length === 1 ? "{n} line needs you" : "{n} lines need you"), { n: open.length })
             : t("Waiting for your approval"),
@@ -354,7 +357,9 @@ function Body({
             <span>
               <b>{t("Discarded", "status")}</b>
               <span className="oi-sub">
-                {fill(t("{why} · by {name}"), { why: why[o.discarded.why], name: o.discarded.by })}
+                {o.discarded.why === "none"
+                  ? fill(t("by {name}"), { name: o.discarded.by })
+                  : fill(t("{why} · by {name}"), { why: why[o.discarded.why], name: o.discarded.by })}
               </span>
             </span>
             <span className="oi-sub">{t("Not sent to SoftOne. Out of the queue and the counts.")}</span>
