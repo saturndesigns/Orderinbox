@@ -282,7 +282,8 @@ export function readTyped(text: string, lang: Lang, all: Product[], idOf: (n: nu
   return (
     text
       .split(/[\n,;]+|\s+(?:and|και)\s+/i)
-      .map((part) => part.trim())
+      // "Add two kg of lamb chops." is "two kg of lamb chops": the asking word and the full stop are not the line.
+      .map(tidy)
       .filter(Boolean)
       .map((part) => ({ part, read: readPart(part, lang, all) }))
       // An amount with nothing after it ("2kg") names no product: not a line.
@@ -344,6 +345,16 @@ const LEAD_IN =
 /** Whether the words are a product's name or part of it, as whole words: "feta" is, "hi" (in "chicken") is not. */
 const namesProduct = (words: string, lang: Lang, all: Product[]) =>
   all.some((p) => [p.name[lang], p.short[lang]].some((name) => whole(WORD(words)).test(name)));
+/** A line without what people put round it: a closing full stop or "please", and "add" or "also" in front. */
+function tidy(line: string): string {
+  const part = line
+    .trim()
+    .replace(/[\s.!?]+$/, "")
+    .replace(/\s+(?:please|thanks|thank you|παρακαλω|ευχαριστω)$/iu, "");
+  // "thanks" left on its own after a comma is the customer being polite, not a product.
+  if (/^(?:please|pls|thanks|thank you|thx|cheers|παρακαλω|ευχαριστω)$/u.test(flat(part))) return "";
+  return part.slice(LEAD_IN.exec(flat(part))?.[0].length ?? 0).trim();
+}
 /** The lines in a message's words: each part that gives an amount of something, without the talk around it. */
 function askedFor(text: string, lang: Lang, all: Product[]): string {
   return (
