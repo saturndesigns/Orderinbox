@@ -209,7 +209,9 @@ const UNIT_WORDS: [UnitId, string][] = [
 ];
 const N = "\\d{1,4}(?:[.,]\\d+)?";
 const NW = Object.keys(NUMBER_WORDS).join("|");
-const U = UNIT_WORDS.map(([, words]) => words).join("|");
+// Grams are read as a unit and handed on as kilos: nothing is sold by the gram, and 500 g is not 500 kg.
+const GRAMS = "g|gr|grams?|γρ\\.?|γραμμαρι[οα]";
+const U = [...UNIT_WORDS.map(([, words]) => words), GRAMS].join("|");
 const EDGE = "(?![\\p{L}\\p{N}])";
 // "2 ", "2kg ", "two cases of ", "a case of ": an amount in front, with its unit if one is given.
 const AMOUNT_FIRST = new RegExp(
@@ -228,6 +230,11 @@ const flat = (text: string) => {
 };
 const unitOf = (word: string | undefined): UnitId | null =>
   word ? (UNIT_WORDS.find(([, words]) => new RegExp(`^(?:${words})$`, "u").test(word))?.[0] ?? null) : null;
+/** An amount with the unit it was given in; an amount in grams, as kilos. */
+const amountIn = (qty: number, word: string | undefined): { qty: number; unit: UnitId | null } =>
+  word && new RegExp(`^(?:${GRAMS})$`, "u").test(word)
+    ? { qty: Math.round(qty) / 1000, unit: "kg" }
+    : { qty, unit: unitOf(word) };
 
 /**
  * One line as a customer wrote it, taken apart: how many, of what unit, and the words that name the product.
@@ -252,9 +259,9 @@ function readPart(part: string, lang: Lang, all: Product[]) {
       // "one lamb kofta 1kg" says the amount twice, the second time with its unit: one kilo of it.
       const again = sized[3] ? parseQty(sized[3]) : NUMBER_WORDS[sized[4]];
       if (!first[4] && again === qty)
-        return { qty, unit: unitOf(sized[5]), words: short, amount: true, found: without };
+        return { ...amountIn(qty, sized[5]), words: short, amount: true, found: without };
     }
-    return { qty, unit: unitOf(first[4]), words, amount: true, found };
+    return { ...amountIn(qty, first[4]), words, amount: true, found };
   }
   // No amount in front. The words as they stand may be a product's own name, size and all ("Feta PDO 2 kg").
   const whole = searchProducts(text, lang, all) as Product[];
@@ -266,7 +273,7 @@ function readPart(part: string, lang: Lang, all: Product[]) {
     // A bare number on the end ("see you at 5") is only an amount when the words before it are a product.
     if (last[2] || last[5] || found.length > 0) {
       const qty = last[3] ? (parseQty(last[3]) ?? 1) : NUMBER_WORDS[last[4]];
-      return { qty, unit: unitOf(last[5]), words, amount: true, found };
+      return { ...amountIn(qty, last[5]), words, amount: true, found };
     }
   }
   return { qty: 1, unit: null, words: text, amount: false, found: [] as Product[] };
@@ -355,10 +362,15 @@ export function linesFromRead(
       const named = (x: Product) => [x.name.en, x.name.el].some((n) => plain(n) === plain(words));
       // "Olive oil" fits three olive oils. Whatever the model says, one of several the words fit is offered with
       // the others for a person to choose, unless the words are a product's name in full.
+      // A code for one product beside the full name of another ("MLK-0016 Fresh milk 1 L"): the order contradicts
+      // itself, and a person says which was meant.
+      const called = all.filter(named);
       const guessed =
-        picked.length === 1 && near.length > 1 && near.includes(picked[0]) && !named(picked[0])
-          ? [picked[0], ...near.filter((x) => x !== picked[0])]
-          : null;
+        picked.length === 1 && called.length > 0 && !called.includes(picked[0])
+          ? [picked[0], ...called]
+          : picked.length === 1 && near.length > 1 && near.includes(picked[0]) && !named(picked[0])
+            ? [picked[0], ...near.filter((x) => x !== picked[0])]
+            : null;
       const offer = guessed ?? (picked.length > 0 ? picked : (searchProducts(words, lang, all) as Product[]));
       // The line as the model read it, kept for a person who has to say how many.
       const wrote = said && said !== words ? { wrote: said.slice(0, 140) } : {};
@@ -808,7 +820,9 @@ export function sheetOrder(rows: string[][], all: Product[], idOf: (n: number) =
     }
     if (/^(γενικο )?(συνολο|total|sum)/.test(bare(name))) continue;
     const unitText = cell(cols.unit) || amount.unit;
-    const unit = SHEET_UNIT.find(([re]) => re.test(bare(unitText)))?.[1] ?? null;
+    // An amount in grams is kilos: 500 γρ. of lemons is half a kilo, never 500 of anything.
+    const grams = /γρ|(?<!\p{L})(g|gr|grams?)(?!\p{L})/u.test(bare(unitText));
+    const unit = grams ? "kg" : (SHEET_UNIT.find(([re]) => re.test(bare(unitText)))?.[1] ?? null);
     const note = cell(cols.note).normalize("NFC");
     const said = [cell(cols.qty), cols.unit === undefined ? "" : cell(cols.unit), name]
       .filter(Boolean)
@@ -816,7 +830,7 @@ export function sheetOrder(rows: string[][], all: Product[], idOf: (n: number) =
       .normalize("NFC");
     const base = {
       id: idOf(lines.length + 1),
-      qty: amount.qty,
+      qty: grams ? Math.round(amount.qty) / 1000 : amount.qty,
       said: { en: said, el: said },
       ...(note ? { note } : {}),
       ...(unit ? { unitSaid: true as const } : {}),
@@ -833,6 +847,10 @@ export function sheetOrder(rows: string[][], all: Product[], idOf: (n: number) =
       if (found.length === 0 && written.length > 2)
         found = all.filter((p) => names(p).some((n) => n.includes(written) || inWords(written, n)));
     }
+    // A code for one product on a row that names another in full: the row contradicts itself, a person decides.
+    const called = all.filter((p) => [p.name.en, p.name.el].map(bare).includes(bare(name)));
+    if (code && found.length === 1 && called.length > 0 && !called.includes(found[0]))
+      found = [found[0], ...called];
     lines.push(
       found.length === 0
         ? { ...base, unit: unit ?? "pcs", productId: null, state: "missing", options: [] }

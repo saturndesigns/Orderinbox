@@ -15,17 +15,17 @@ const SYSTEM = `You read orders that customers send to a food wholesaler in Gree
 
 For each item give:
 - quantity: how much they want, as a number. 1 when they name an item with no amount.
-- unit: "kg" for a weight in kilos (turn grams into kilos), "cs" for cases, boxes, κιβώτια or κούτες, "pcs" for single pieces, bottles, packs or τεμάχια, "none" when they gave no unit. Crates, trays, sacks and τελάρα count as "cs". Give the unit the customer used even when the product is sold in another one, and the quantity as they wrote it: never convert between units, and never choose between two amounts the customer gave ("2 crates, about 20 kg" is 2 "cs").
+- unit: the unit the customer counted in. "kg" for kilos. "g" for grams: give the number as written, 500 for "500 γρ."; it is turned into kilos for you. "cs" for an outer case, box or crate that holds several: cases, boxes, κιβώτια, κούτες, crates, τελάρα. "pcs" for single pieces, bottles, tins, tubs, packs or τεμάχια. "none" when they gave no unit. A word for the product's own pack is "pcs" when that product is sold by the piece: a sack of "Flour 25 kg", a tin of "Feta 4 kg tin", a tray of "Eggs, tray of 30". Give the unit the customer used even when the product is sold in another one, and the quantity as they wrote it: never convert between units yourself, and never choose between two amounts the customer gave ("2 crates, about 20 kg" is 2 "cs").
 - product: the customer's own words for the product, in their language, without the quantity or the unit. Keep a pack size when it is part of what the product is called ("olive oil 5 L").
 - said: the exact stretch of the message this item came from, copied character for character.
 
-- matches: the codes of the products on the wholesaler's product list that the customer could mean, most likely first, three at most. You are given the list, one product per line as "code | name | name in Greek | unit it is sold by". Give one code when their words fit exactly one product on the list. When the list has what they asked for in more than one size, pack, grade or kind and they did not say which, give each of them: "olive oil" fits every olive oil on the list, "yoghurt" fits every tub size, "cheese" fits every cheese. Words such as "bottles", "tubs", "tins" or "pieces" do not say which size is meant; do not choose a size for the customer. Give none when nothing on the list is what they asked for. Never offer a product that is a different thing because its name looks similar.
+- matches: the codes of the products on the wholesaler's product list that the customer could mean, most likely first, three at most. You are given the list, one product per line as "code | name | name in Greek | unit it is sold by". Give one code when their words fit exactly one product on the list. When the list has what they asked for in more than one size, pack, grade or kind and they did not say which, give each of them: "olive oil" fits every olive oil on the list, "yoghurt" fits every tub size, "cheese" fits every cheese. Words such as "bottles", "tubs", "tins" or "pieces" do not say which size is meant; do not choose a size for the customer. Give none when nothing on the list is what they asked for. Never offer a product that is a different thing because its name looks similar. When the order gives a product code and the name written beside it is a different product on the list, give both, the code's first, and sure is false.
 - sure: true only when their words fit exactly one product on the list. False whenever you gave more than one code, or had to guess a size or kind.
 
 List every item the customer asks for, including items that are not on the product list. An item that is not on the list is still recorded, with no matches, so that a person sees it was asked for. Leaving an item out because the list does not have it is a mistake.
 - source: 0 for an item the message itself asks for. When attachments come with the message, the number of the attachment the item was read from.
 
-Attachments, when there are any, are numbered and are part of the order: a photo of a written or printed list, a PDF order form, or a voice note already written down as text. Read the items from them as carefully as from the message. For an item read from a photo or PDF, "said" is the item as it is written there. Handwriting can be hard to read: give your best reading in "product". Only a line you cannot make out at all is left out; never invent an item. Do not list the same item twice when the message and an attachment both ask for it.
+Attachments, when there are any, are numbered and are part of the order: a photo of a written or printed list, a PDF order form, or a voice note already written down as text. Read the items from them as carefully as from the message. For an item read from a photo or PDF, "said" is the item as it is written there. From a row of a table, leave out the row number and any code. Handwriting can be hard to read: give your best reading in "product". Only a line you cannot make out at all is left out; never invent an item. Do not list the same item twice when the message and an attachment both ask for it.
 
 Use your own judgement about what the customer means, as an experienced order clerk would. Amounts can come before or after the product, as digits or as words, and a customer may say the same amount twice.
 
@@ -42,7 +42,7 @@ const SCHEMA = {
         type: "object",
         properties: {
           quantity: { type: "number" },
-          unit: { type: "string", enum: ["kg", "cs", "pcs", "none"] },
+          unit: { type: "string", enum: ["kg", "g", "cs", "pcs", "none"] },
           product: { type: "string" },
           said: { type: "string" },
           matches: { type: "array", items: { type: "string" } },
@@ -166,8 +166,19 @@ function linesOf(lines: unknown, files: string[] = []): ReadLine[] | null {
   for (const l of lines.slice(0, 80)) {
     if (!l || typeof l !== "object") continue;
     const { quantity, unit, product, said } = l as Record<string, unknown>;
-    const qty =
+    const given =
       typeof quantity === "number" && Number.isFinite(quantity) ? Math.round(quantity * 1000) / 1000 : 0;
+    const wrote = typeof said === "string" ? said : "";
+    // Grams are kilos. The model is asked to say "g" and leave the sum to us; where it says "kg" and the words it
+    // copied show that same number in grams, the words are believed: 500 γρ. of lemons is not 500 kg.
+    const grams =
+      unit === "g" ||
+      (unit === "kg" &&
+        new RegExp(
+          `(?<![\\d.,])${String(given).replace(".", "[.,]")}\\s*(?:γρ(?![\\p{L}])|γραμμ|gr(?:ams?)?(?![\\p{L}])|g(?![\\p{L}]))`,
+          "iu",
+        ).test(wrote));
+    const qty = grams ? Math.round(given) / 1000 : given;
     const words = typeof product === "string" ? product.trim().slice(0, 120) : "";
     if (qty <= 0 || qty > 99_999 || !words) continue;
     const { matches, sure, source } = l as Record<string, unknown>;
@@ -177,7 +188,7 @@ function linesOf(lines: unknown, files: string[] = []): ReadLine[] | null {
       : undefined;
     out.push({
       qty,
-      unit: unit === "kg" || unit === "cs" || unit === "pcs" ? unit : null,
+      unit: grams ? "kg" : unit === "kg" || unit === "cs" || unit === "pcs" ? unit : null,
       words,
       said: typeof said === "string" ? said.trim().slice(0, 300) : "",
       ...(picks ? { picks, sure: sure === true && picks.length === 1 } : {}),
