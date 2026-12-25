@@ -2,7 +2,7 @@
 
 // An order typed in by hand: for one taken at the desk, on a call or from a note. It joins the queue like any
 // other, already matched, because the person picked each product themselves.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   NOW,
   PRODUCTS,
@@ -17,6 +17,7 @@ import {
 import { linesFromRead, parseQty, qtyText, readHeading, readTyped, when } from "@/lib/app/logic";
 import type { ReadLine } from "@/lib/inbound/email";
 import type { Lang, T } from "@/lib/i18n";
+import { useApp } from "@/components/app/app";
 import Icon from "@/components/app/Icon";
 import { useModal } from "@/components/app/OrderDrawer";
 import Picker from "@/components/app/Picker";
@@ -70,6 +71,130 @@ export default function NewOrder({
   );
 }
 
+/**
+ * Speaks an order into the "Write it out" box. It records for up to a minute, sends the sound to be written
+ * down, and adds the words to whatever is already in the box, where the person reads them over before anything
+ * is added. Shown only where the browser can record.
+ */
+function Voice({ t, onWords }: { t: T; onWords: (said: string) => void }) {
+  const [can, setCan] = useState(false);
+  const [state, setState] = useState<"idle" | "listening" | "working">("idle");
+  const [secs, setSecs] = useState(0);
+  const [problem, setProblem] = useState("");
+  const recorder = useRef<MediaRecorder | null>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const parts = useRef<Blob[]>([]);
+  const tick = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const gone = useRef(false);
+
+  const release = () => {
+    clearInterval(tick.current);
+    stream.current?.getTracks().forEach((track) => track.stop());
+    stream.current = null;
+  };
+  const stop = () => {
+    if (recorder.current?.state === "recording") recorder.current.stop();
+    release();
+  };
+  useEffect(() => {
+    setCan(typeof MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia));
+    gone.current = false;
+    return () => {
+      // Closing the sheet mid-sentence lets go of the microphone and sends nothing.
+      gone.current = true;
+      stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // A minute is plenty for an order, and keeps the recording small.
+  useEffect(() => {
+    if (state === "listening" && secs >= 60) stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secs, state]);
+
+  const send = async (type: string) => {
+    if (gone.current) return;
+    setState("working");
+    const failed = t("That couldn’t be written down. Try again, or type it.");
+    try {
+      const res = await fetch("/api/voice", {
+        method: "POST",
+        headers: { "Content-Type": type.split(";")[0] },
+        body: new Blob(parts.current, { type }),
+      });
+      const got = res.ok ? await res.json() : null;
+      if (gone.current) return;
+      if (typeof got?.text === "string" && got.text.trim()) onWords(got.text.trim());
+      else setProblem(got?.text === "" ? t("Nothing was heard. Try again, a little closer.") : failed);
+    } catch {
+      if (!gone.current) setProblem(failed);
+    }
+    if (!gone.current) setState("idle");
+  };
+  const start = async () => {
+    setProblem("");
+    try {
+      const sound = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (gone.current) return sound.getTracks().forEach((track) => track.stop());
+      stream.current = sound;
+      const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].find((kind) =>
+        MediaRecorder.isTypeSupported(kind),
+      );
+      const now = new MediaRecorder(sound, {
+        ...(type ? { mimeType: type } : {}),
+        audioBitsPerSecond: 32_000,
+      });
+      parts.current = [];
+      now.ondataavailable = (e) => {
+        if (e.data.size > 0) parts.current.push(e.data);
+      };
+      now.onstop = () => void send(now.mimeType || type || "audio/webm");
+      now.start();
+      recorder.current = now;
+      setSecs(0);
+      setState("listening");
+      tick.current = setInterval(() => setSecs((n) => n + 1), 1000);
+    } catch {
+      release();
+      setProblem(t("Allow the microphone to speak an order."));
+    }
+  };
+
+  if (!can) return null;
+  return (
+    <span className="oi-voice">
+      {problem && (
+        <span className="oi-wrong" role="alert">
+          {problem}
+        </span>
+      )}
+      {state === "idle" && (
+        <button type="button" className="oi-btn is-small" onClick={() => void start()}>
+          <Icon name="mic" size={14} />
+          {t("Speak it")}
+        </button>
+      )}
+      {state === "listening" && (
+        <button
+          type="button"
+          className="oi-btn is-small is-live"
+          aria-label={t("Stop and write it down")}
+          onClick={stop}
+        >
+          <i aria-hidden="true" />
+          {t("Stop")}
+          <span className="oi-num">0:{String(secs).padStart(2, "0")}</span>
+        </button>
+      )}
+      {state === "working" && (
+        <span className="oi-sub" role="status">
+          {t("Writing it down…")}
+        </span>
+      )}
+    </span>
+  );
+}
+
 function Form({
   lang,
   t,
@@ -98,6 +223,8 @@ function Form({
   // Written out, the order says who it is for and when as well. A field shows only for what the words left out.
   const [ask, setAsk] = useState({ customer: false, day: false });
   const [noLines, setNoLines] = useState(false);
+  // Speaking an order needs the server to write it down, which only a signed-in company has.
+  const { real } = useApp();
 
   const customers = [...all].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
   const products = [...PRODUCTS].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
@@ -261,6 +388,12 @@ function Form({
                 placeholder={t("Akti Hotel, Thursday 7am: 2 cs feta, 5 kg tomatoes, 3 olive oil")}
                 onChange={(e) => setWords(e.target.value)}
               />
+              {real && (
+                <Voice
+                  t={t}
+                  onWords={(said) => setWords((now) => (now.trim() ? `${now.trim()} ${said}` : said))}
+                />
+              )}
             </span>
             <span className="oi-sub">
               {t(

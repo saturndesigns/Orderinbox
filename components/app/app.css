@@ -2019,6 +2019,10 @@ a.oi-kpi:active {
 .oi-field.is-area {
   height: auto;
   padding: 8px 10px;
+  /* The words on top, and under them, inside the same box, the control for speaking them. */
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
 }
 .oi-field.is-area textarea {
   width: 100%;
@@ -2029,6 +2033,29 @@ a.oi-kpi:active {
   font: inherit;
   color: inherit;
   line-height: 20px;
+}
+/* Speaking an order: one small control at the foot of the box it fills. */
+.oi-voice {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 32px;
+  padding-top: 4px;
+}
+.oi-voice .oi-wrong {
+  margin-right: auto;
+}
+.oi-voice .oi-btn.is-live {
+  color: var(--missing-fg);
+}
+.oi-voice .oi-btn.is-live i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--missing-dot);
+  animation: oi-wait 0.7s ease-in-out infinite alternate;
 }
 .oi-lines li:nth-child(odd) .oi-line {
   background: var(--wash);
@@ -4113,6 +4140,12 @@ html.oi-under-sky {
   }
   .oi-dialog.is-new .oi-write textarea {
     resize: none;
+  }
+  /* Big enough to press with a thumb. */
+  .oi-voice .oi-btn {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
   }
   .oi-step-actions .oi-btn {
     height: 44px;
