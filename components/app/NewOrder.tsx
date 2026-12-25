@@ -557,6 +557,12 @@ function Form({
               name: { en: chosen.name, el: chosen.name },
               kind,
               ...(heard ? { heard: heard.slice(0, 1500) } : {}),
+              // Kept with the order, so it can be opened again from there.
+              ...(typeof got.file === "string"
+                ? {
+                    href: `/api/read/file?key=${encodeURIComponent(got.file)}&name=${encodeURIComponent(chosen.name)}`,
+                  }
+                : {}),
             },
           });
         } catch {

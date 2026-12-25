@@ -336,7 +336,19 @@ export function linesFromRead(
       const picked = r.picks
         .map((id) => all.find((x) => x.id === id))
         .filter((x): x is Product => Boolean(x));
-      const offer = picked.length > 0 ? picked : (searchProducts(words, lang, all) as Product[]);
+      // The customer's words, looked up in the list in either language: every product whose name holds them.
+      const near = [
+        ...new Set([...searchProducts(words, "en", all), ...searchProducts(words, "el", all)]),
+      ] as Product[];
+      const plain = (s: string) => s.trim().toLocaleLowerCase();
+      const named = (x: Product) => [x.name.en, x.name.el].some((n) => plain(n) === plain(words));
+      // "Olive oil" fits three olive oils. Whatever the model says, one of several the words fit is offered with
+      // the others for a person to choose, unless the words are a product's name in full.
+      const guessed =
+        picked.length === 1 && near.length > 1 && near.includes(picked[0]) && !named(picked[0])
+          ? [picked[0], ...near.filter((x) => x !== picked[0])]
+          : null;
+      const offer = guessed ?? (picked.length > 0 ? picked : (searchProducts(words, lang, all) as Product[]));
       const line = lineOf(idOf(i + 1), r.qty, r.unit, heard, words, offer);
       return offer.length === 1 && !(picked.length === 1 && r.sure)
         ? { ...line, state: "review" as const, options: [{ productId: offer[0].id, times: 0 }] }

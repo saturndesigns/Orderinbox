@@ -1,7 +1,7 @@
 // A supplier's real orders, kept in the database. The app reads them when it opens, takes a number for each new
 // one, and saves an order whenever a person changes it. The database checks who may do what (only people of the
 // company, and not those who can only look) and refuses a save made on top of an old copy of the order.
-import { FILE_LINK, type Claimed, type KeptOrder } from "@/lib/app/keep";
+import { opens, type Claimed, type KeptOrder } from "@/lib/app/keep";
 import { answer, mine, sent } from "@/lib/supabase/api";
 
 export const dynamic = "force-dynamic";
@@ -66,7 +66,7 @@ export async function PUT(request: Request) {
   // The only link an order carries is to its own file. Anything else put there is dropped.
   const file = data.attachment as Record<string, unknown> | undefined;
   if (file && typeof file === "object" && "href" in file) {
-    if (typeof file.href !== "string" || !file.href.startsWith(FILE_LINK)) delete file.href;
+    if (!opens(file.href)) delete file.href;
   }
   const { data: rows, error } = await who.supabase.rpc("save_order", {
     p_supplier: who.supplier,

@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
 import { UNITS, product, type Customer, type DiscardReason, type Line, type Order } from "@/lib/app/data";
-import { FILE_LINK } from "@/lib/app/keep";
+import { opens } from "@/lib/app/keep";
 import {
   duration,
   fill,
@@ -183,7 +183,7 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
                 size={16}
               />
               {/* A photo that came with a real email is shown small, over its icon; one that will not load leaves the icon. */}
-              {o.attachment.kind === "image" && o.attachment.href?.startsWith(FILE_LINK) && (
+              {o.attachment.kind === "image" && opens(o.attachment.href) && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={o.attachment.href}
@@ -207,7 +207,7 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
                         : gave(filed, t("{n} line from the file"), t("{n} lines from the file"))}
               </span>
             </span>
-            {o.attachment.href?.startsWith(FILE_LINK) ? (
+            {opens(o.attachment.href) ? (
               <a className="oi-btn is-small" href={o.attachment.href} target="_blank" rel="noreferrer">
                 {t("Open")}
               </a>

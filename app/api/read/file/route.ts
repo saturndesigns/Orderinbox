@@ -1,8 +1,10 @@
 // Reads a file a person has chosen in "Add order": a spreadsheet's rows, the items in a photo or PDF of an
 // order, or the words of a voice note and the items in them. Only for someone signed in to a company, only from
-// the app's own pages, and nothing of the file is kept: it is read and let go.
+// the app's own pages. A file that gave an order is kept, privately, under the company it belongs to, so it can
+// be opened again from the order; the same address, asked for a kept file, hands it back to that company's people.
 import { isPdf, MAX_SOUND, mediaKind, shrink, soundType } from "@/lib/inbound/media";
 import { modelOn, readWithModel } from "@/lib/inbound/model";
+import { passOn } from "@/lib/inbound/pass";
 import { readSheet, sheetKind } from "@/lib/inbound/sheet";
 import { transcribe } from "@/lib/inbound/voice";
 import { answer, mine } from "@/lib/supabase/api";
@@ -12,6 +14,52 @@ export const maxDuration = 60;
 
 /** A little under what a request to the server may carry. */
 const MOST = 4_300_000;
+const BUCKET = "order-files";
+
+type Mine = Exclude<Awaited<ReturnType<typeof mine>>, { off: true } | { out: true }>;
+
+/**
+ * Keeps the file under the company's id, with a name of its own making: the customer's name for it is only ever
+ * shown, never used as a place. Null when it could not be kept; the order is made all the same.
+ */
+async function keep(who: Mine, bytes: Uint8Array, name: string, type: string): Promise<string | null> {
+  const ext = /\.([a-z0-9]{1,5})$/i.exec(name)?.[1].toLowerCase() ?? "bin";
+  const key = `${who.supplier}/${crypto.randomUUID()}.${ext}`;
+  try {
+    const put = await who.supabase.storage
+      .from(BUCKET)
+      .upload(key, bytes, { contentType: type || "application/octet-stream", upsert: false });
+    if (put.error) {
+      console.warn("order file: could not be kept");
+      return null;
+    }
+    return key;
+  } catch {
+    console.warn("order file: could not be kept");
+    return null;
+  }
+}
+
+/** A kept file, for someone in the company it belongs to. */
+export async function GET(request: Request) {
+  const none = (status: number) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
+  const who = await mine();
+  if ("off" in who) return none(404);
+  if ("out" in who) return none(401);
+  const asked = new URL(request.url).searchParams;
+  const key = asked.get("key") ?? "";
+  // Only a place this route itself could have made, under this person's own company.
+  const fits = /^([0-9a-f-]{36})\/[0-9a-f-]{36}\.([a-z0-9]{1,5})$/.exec(key);
+  if (!fits || fits[1] !== who.supplier) return none(404);
+  try {
+    const got = await who.supabase.storage.from(BUCKET).download(key);
+    if (got.error || !got.data) return none(404);
+    const name = (asked.get("name") ?? "").slice(0, 160) || `file.${fits[2]}`;
+    return passOn(await got.data.arrayBuffer(), name, fits[2]);
+  } catch {
+    return none(404);
+  }
+}
 
 export async function POST(request: Request) {
   const who = await mine();
@@ -41,7 +89,9 @@ export async function POST(request: Request) {
   if (sheetKind(name, type)) {
     const read = readSheet(bytes, name, type);
     return answer(
-      "rows" in read ? { kind: "sheet", rows: read.rows } : { kind: "sheet", problem: read.problem },
+      "rows" in read
+        ? { kind: "sheet", rows: read.rows, file: await keep(who, bytes, name, type) }
+        : { kind: "sheet", problem: read.problem },
     );
   }
   const kind = mediaKind(name, type);
@@ -53,7 +103,12 @@ export async function POST(request: Request) {
     if (heard === null) return answer({ kind, problem: "broken" });
     if (!heard) return answer({ kind, heard, lines: [] });
     // With no model, the words go back and the app's own rules read them.
-    return answer({ kind, heard, lines: await readWithModel("", [{ id: "file", name, heard }]) });
+    return answer({
+      kind,
+      heard,
+      lines: await readWithModel("", [{ id: "file", name, heard }]),
+      file: await keep(who, bytes, name, type),
+    });
   }
   // Nothing but the language model can look at a picture.
   if (!modelOn()) return answer({ kind, problem: "broken" });
@@ -65,5 +120,7 @@ export async function POST(request: Request) {
       : await shrink(bytes);
   if (!seen) return answer({ kind, problem: "broken" });
   const lines = await readWithModel("", [{ id: "file", name, seen: { kind, name, ...seen } }]);
-  return answer(lines ? { kind, lines } : { kind, problem: "broken" });
+  return answer(
+    lines ? { kind, lines, file: await keep(who, bytes, name, type) } : { kind, problem: "broken" },
+  );
 }

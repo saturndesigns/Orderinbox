@@ -36,3 +36,8 @@ export const renumber = (order: Order, number: string): Order => ({
 
 /** Where a file that came with a real email is opened from. Nothing else is ever used as a link on an order. */
 export const FILE_LINK = "/api/inbound/file?";
+/** Where a file a person uploaded in "Add order" is opened from. */
+export const KEPT_LINK = "/api/read/file?";
+/** Whether a link on an order is one of the two the app itself makes. */
+export const opens = (href?: unknown): href is string =>
+  typeof href === "string" && (href.startsWith(FILE_LINK) || href.startsWith(KEPT_LINK));
