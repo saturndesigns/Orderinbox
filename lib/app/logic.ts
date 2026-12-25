@@ -14,11 +14,15 @@ import {
   type UnitId,
 } from "@/lib/app/data";
 
-/** review: a guess to confirm. missing: a line with no product. ready: every line matched. sent: in the ERP. */
-export type Status = "review" | "missing" | "ready" | "sent";
+/**
+ * review: a guess to confirm. missing: a line with no product. ready: every line matched. sent: in the ERP.
+ * discarded: a person set it aside as not to be sent.
+ */
+export type Status = "review" | "missing" | "ready" | "sent" | "discarded";
 
 export function statusOf(o: Order): Status {
   if (o.sent) return "sent";
+  if (o.discarded) return "discarded";
   // An email no line could be read from still needs a person.
   if (o.lines.length === 0) return "missing";
   if (o.lines.some((l) => l.state === "missing")) return "missing";

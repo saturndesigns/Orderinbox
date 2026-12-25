@@ -486,11 +486,15 @@ export default function Workspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, size, lang]);
 
+  // What the screens list and count: every order but the discarded ones. `orders` itself keeps them all, so a
+  // discarded order is still saved, and the email it came from is not read into a new order.
+  const live = orders.filter((o) => !o.discarded);
+  const discarded = orders.filter((o) => o.discarded);
   const count = {
-    all: orders.length,
-    review: orders.filter(needsYou).length,
-    ready: orders.filter((o) => statusOf(o) === "ready").length,
-    sent: orders.filter(isSent).length,
+    all: live.length,
+    review: live.filter(needsYou).length,
+    ready: live.filter((o) => statusOf(o) === "ready").length,
+    sent: live.filter(isSent).length,
   };
   const history = loaded ? sample.history : [];
   const sentSoFar = useRef(0);
@@ -535,7 +539,7 @@ export default function Workspace({
     }, SEND_MS);
   }
   const sendAllReady = () => {
-    const ids = orders.filter((o) => statusOf(o) === "ready" && !sending.includes(o.id)).map((o) => o.id);
+    const ids = live.filter((o) => statusOf(o) === "ready" && !sending.includes(o.id)).map((o) => o.id);
     send(
       ids,
       ids.length === 1
@@ -594,7 +598,8 @@ export default function Workspace({
     lang,
     t,
     view,
-    orders,
+    orders: live,
+    discarded,
     loaded,
     customers: loaded ? sample.customers : [],
     sample,
@@ -754,7 +759,7 @@ export default function Workspace({
         : undefined;
   const chevron = <Icon name="right" size={12} stroke={2.4} />;
   // The bell lists the orders waiting on a person, taken from the orders themselves, so it is never out of date.
-  const waiting = orders.filter(needsYou);
+  const waiting = live.filter(needsYou);
   const bell = (
     <Menu
       label={t("Notifications")}
@@ -955,6 +960,7 @@ export default function Workspace({
                   inAddress
                   more
                 />
+                {discarded.length > 0 && <OrderList title={t("Discarded")} perPage={5} from={discarded} />}
               </>
             )}
             {view === "sent" && <Sent />}
@@ -1034,6 +1040,26 @@ export default function Workspace({
             )
           }
           onSend={() => open && send([open.id], t("Order sent to SoftOne"))}
+          onDiscard={(why) => {
+            if (!open || open.sent) return;
+            const at = new Date().toISOString();
+            setOrders((now) =>
+              now.map((o) => (o.id === open.id ? { ...o, discarded: { why, by: user.name.en, at } } : o)),
+            );
+            setOpenId(null);
+            say(fill(t("{id} discarded. It’s kept under Discarded in the queue."), { id: open.id }));
+          }}
+          onRestore={() => {
+            if (!open) return;
+            setOrders((now) =>
+              now.map((o) => {
+                if (o.id !== open.id) return o;
+                const { discarded: _gone, ...rest } = o;
+                return rest;
+              }),
+            );
+            say(fill(t("{id} is back in the queue"), { id: open.id }));
+          }}
           onCustomer={(code) => {
             // The order was matched to the wrong customer: a person names the right one.
             const to = sample.customers.find((c) => c.code === code);

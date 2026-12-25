@@ -276,6 +276,8 @@ export type Line = {
   note?: string;
 };
 
+export type DiscardReason = "not-order" | "duplicate" | "cancelled";
+
 export type Order = {
   id: string;
   customer: Customer;
@@ -285,6 +287,11 @@ export type Order = {
   received: string;
   /** Local date and time of delivery, "2026-12-23T07:00". */
   delivery: string;
+  /**
+   * Set when a person has discarded the order: it was not an order, came in twice, or the customer called it
+   * off. It is kept, out of the queue and the counts, and can be put back.
+   */
+  discarded?: { why: DiscardReason; by: string; at: string };
   /** Set when a language model read the message's words. Absent when the app's own rules did. */
   readBy?: "model";
   /** A file that came with the order: its rows are read into lines. The message can ask for more lines of its own. */

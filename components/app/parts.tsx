@@ -78,6 +78,7 @@ export function StatusBadge({
     missing: t("Not found"),
     ready: t("Ready"),
     sent: t("Sent", "status"),
+    discarded: t("Discarded", "status"),
   }[status];
   const long = status === "review" ? t("Needs review") : short;
   return (

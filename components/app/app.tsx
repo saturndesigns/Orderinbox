@@ -30,6 +30,8 @@ export type App = {
   view: View;
   /** Today's orders. Empty in a new workspace. */
   orders: Order[];
+  /** Orders a person has discarded. Not in `orders`, so no list or count takes them in by accident. */
+  discarded: Order[];
   /** False in a new workspace, before any customers, products or orders have come in. */
   loaded: boolean;
   /** Orders sent on earlier days. With today's sent orders they make up the Sent screen. */

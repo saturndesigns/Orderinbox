@@ -14,7 +14,8 @@ import {
   type Order,
   type UnitId,
 } from "@/lib/app/data";
-import { parseQty, qtyText, readHeading, readTyped, when } from "@/lib/app/logic";
+import { linesFromRead, parseQty, qtyText, readHeading, readTyped, when } from "@/lib/app/logic";
+import type { ReadLine } from "@/lib/inbound/email";
 import type { Lang, T } from "@/lib/i18n";
 import Icon from "@/components/app/Icon";
 import { useModal } from "@/components/app/OrderDrawer";
@@ -151,9 +152,28 @@ function Form({
       const who = (ask.customer && customer) || read.customer;
       const on = ask.day ? day : read.day;
       const at = ask.day ? time : (read.time ?? "07:00");
-      const lines = readTyped(read.rest, lang, PRODUCTS, (n) => `${nextId}-${n}`);
+      const idOf = (n: number) => `${nextId}-${n}`;
+      // The language model reads the words, where there is one (a signed-in company with a key set). Anywhere
+      // else, and whenever it gives no answer, the app's own rules read them. Never quicker than a blink, so the
+      // button is seen to work.
+      const byModel = async (): Promise<Line[] | null> => {
+        try {
+          const res = await fetch("/api/read", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: words }),
+          });
+          const got = res.ok ? await res.json() : null;
+          return Array.isArray(got?.lines)
+            ? linesFromRead(got.lines as ReadLine[], words, lang, PRODUCTS, idOf)
+            : null;
+        } catch {
+          return null;
+        }
+      };
       setReading(true);
-      setTimeout(() => {
+      void Promise.all([byModel(), new Promise((done) => setTimeout(done, 600))]).then(([read2]) => {
+        const lines = read2 ?? readTyped(read.rest, lang, PRODUCTS, idOf);
         const missing = { customer: !who, day: !on || !/^\d\d:\d\d$/.test(at) };
         setNoLines(lines.length === 0);
         if (missing.customer || missing.day || lines.length === 0) {
@@ -164,7 +184,7 @@ function Form({
           return;
         }
         onAdd(order(lines, who!, `${on}T${at}`));
-      }, 900);
+      });
       return;
     }
     const lines: Line[] = filled.map((r, i) => {

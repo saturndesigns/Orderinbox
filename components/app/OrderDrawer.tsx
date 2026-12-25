@@ -3,7 +3,7 @@
 // One order, opened from the list: what the customer wrote beside what was read from it, then approve.
 import { useEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
-import { UNITS, product, type Customer, type Line, type Order } from "@/lib/app/data";
+import { UNITS, product, type Customer, type DiscardReason, type Line, type Order } from "@/lib/app/data";
 import { FILE_LINK } from "@/lib/app/keep";
 import {
   duration,
@@ -66,6 +66,8 @@ export default function OrderDrawer({
   onPick,
   onDrop,
   onSend,
+  onDiscard,
+  onRestore,
   onCustomer,
 }: {
   order: Order | null;
@@ -81,6 +83,10 @@ export default function OrderDrawer({
   /** Takes a line off the order. */
   onDrop: (line: Line) => void;
   onSend: () => void;
+  /** Sets the order aside as not to be sent, with why. */
+  onDiscard: (why: DiscardReason) => void;
+  /** Puts a discarded order back in the queue. */
+  onRestore: () => void;
   /** Names the right customer when the order was matched to the wrong one. */
   onCustomer: (code: string) => void;
 }) {
@@ -100,6 +106,8 @@ export default function OrderDrawer({
           onPick={onPick}
           onDrop={onDrop}
           onSend={onSend}
+          onDiscard={onDiscard}
+          onRestore={onRestore}
           onCustomer={onCustomer}
         />
       )}
@@ -204,6 +212,46 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
   );
 }
 
+/**
+ * The way out for something that should never reach the ERP: an email that was not an order, one that came in
+ * twice, an order the customer called off. Asking why is the confirmation, so it takes two presses, not one.
+ */
+function Discard({
+  t,
+  why,
+  onDiscard,
+}: {
+  t: T;
+  why: Record<DiscardReason, string>;
+  onDiscard: (why: DiscardReason) => void;
+}) {
+  const [asking, setAsking] = useState(false);
+  if (!asking)
+    return (
+      <button type="button" className="oi-discard" onClick={() => setAsking(true)}>
+        {t("Not an order? Discard it")}
+      </button>
+    );
+  return (
+    <div className="oi-set-aside is-asking" role="group" aria-label={t("Discard this order")}>
+      <span>
+        <b>{t("Why discard it?")}</b>
+        <span className="oi-sub">{t("It won’t be sent to SoftOne. You can put it back later.")}</span>
+      </span>
+      <span className="oi-set-aside-a">
+        {(Object.keys(why) as DiscardReason[]).map((k) => (
+          <button key={k} type="button" className="oi-btn is-small" onClick={() => onDiscard(k)}>
+            {why[k]}
+          </button>
+        ))}
+        <button type="button" className="oi-btn is-small is-quiet" onClick={() => setAsking(false)}>
+          {t("Keep the order")}
+        </button>
+      </span>
+    </div>
+  );
+}
+
 function Body({
   o,
   lang,
@@ -215,6 +263,8 @@ function Body({
   onPick,
   onDrop,
   onSend,
+  onDiscard,
+  onRestore,
   onCustomer,
 }: {
   o: Order;
@@ -229,9 +279,18 @@ function Body({
   /** Takes a line off the order. */
   onDrop: (line: Line) => void;
   onSend: () => void;
+  onDiscard: (why: DiscardReason) => void;
+  onRestore: () => void;
   /** Names the right customer when the order was matched to the wrong one. */
   onCustomer: (code: string) => void;
 }) {
+  // A sent order is changed in the ERP, and a discarded one is not to be worked on: neither opens its lines.
+  const locked = o.sent || Boolean(o.discarded);
+  const why = {
+    "not-order": t("Not an order"),
+    duplicate: t("Duplicate"),
+    cancelled: t("Customer cancelled"),
+  };
   const status = statusOf(o);
   const open = openLines(o);
   const w = when(o.delivery, lang);
@@ -256,14 +315,20 @@ function Body({
       name: t("Review"),
       sub: o.sent
         ? [t("Approved"), o.approvedBy?.[lang], o.sentAt?.slice(11, 16)].filter(Boolean).join(" · ")
-        : open.length
-          ? fill(t(open.length === 1 ? "{n} line needs you" : "{n} lines need you"), { n: open.length })
-          : t("Waiting for your approval"),
-      state: o.sent ? "done" : "now",
+        : o.discarded
+          ? `${t("Discarded", "status")} · ${why[o.discarded.why]}`
+          : open.length
+            ? fill(t(open.length === 1 ? "{n} line needs you" : "{n} lines need you"), { n: open.length })
+            : t("Waiting for your approval"),
+      state: o.sent ? "done" : o.discarded ? "todo" : "now",
     },
     {
       name: "SoftOne",
-      sub: o.erpNo ? `${t("Draft sales order")} · ${o.erpNo}` : t("Draft sales order"),
+      sub: o.erpNo
+        ? `${t("Draft sales order")} · ${o.erpNo}`
+        : o.discarded
+          ? t("Not sent")
+          : t("Draft sales order"),
       state: o.sent ? "done" : "todo",
     },
   ];
@@ -284,6 +349,17 @@ function Body({
       </header>
 
       <div className="oi-sheet-body">
+        {o.discarded && (
+          <div className="oi-set-aside" role="status">
+            <span>
+              <b>{t("Discarded", "status")}</b>
+              <span className="oi-sub">
+                {fill(t("{why} · by {name}"), { why: why[o.discarded.why], name: o.discarded.by })}
+              </span>
+            </span>
+            <span className="oi-sub">{t("Not sent to SoftOne. Out of the queue and the counts.")}</span>
+          </div>
+        )}
         <section className="oi-card oi-said">
           <div className="oi-said-top">
             <span>
@@ -303,7 +379,7 @@ function Body({
               <button
                 type="button"
                 className={`oi-line is-${line.state}`}
-                disabled={o.sent}
+                disabled={locked}
                 onClick={() => onLine(line)}
               >
                 <span className="oi-qty oi-num">
@@ -331,7 +407,7 @@ function Body({
                 {line.state === "missing" && <span className="oi-flag is-missing">{t("Not found")}</span>}
               </button>
               {/* A line that needs a person is answered here, in one press, so the whole order is approved once at the end. */}
-              {!o.sent && line.state !== "sure" && (
+              {!locked && line.state !== "sure" && (
                 <div className={`oi-ask is-${line.state}`}>
                   <span className="oi-ask-q">
                     {line.state === "review" ? t("Which product?") : t("Not in your products.")}
@@ -409,7 +485,7 @@ function Body({
             <dt>{t("Customer")}</dt>
             <dd>
               {/* Until it is sent, a person can name the right customer if the match was wrong. */}
-              {o.sent ? (
+              {locked ? (
                 o.customer.name[lang]
               ) : (
                 <Picker
@@ -455,6 +531,7 @@ function Body({
             </span>
           </div>
         )}
+        {!locked && <Discard key={o.id} t={t} why={why} onDiscard={onDiscard} />}
       </div>
 
       <footer className="oi-sheet-foot">
@@ -464,18 +541,30 @@ function Body({
         >
           {o.sent
             ? t("Sent to SoftOne as a draft")
-            : nudged && open.length > 0
-              ? fill(
-                  t(open.length === 1 ? "{n} line still needs an answer" : "{n} lines still need an answer"),
-                  {
-                    n: open.length,
-                  },
-                )
-              : o.truckInMin !== undefined &&
-                fill(t("Truck leaves in {t}"), { t: duration(o.truckInMin, lang) })}
+            : o.discarded
+              ? ""
+              : nudged && open.length > 0
+                ? fill(
+                    t(
+                      open.length === 1 ? "{n} line still needs an answer" : "{n} lines still need an answer",
+                    ),
+                    {
+                      n: open.length,
+                    },
+                  )
+                : o.truckInMin !== undefined &&
+                  fill(t("Truck leaves in {t}"), { t: duration(o.truckInMin, lang) })}
         </span>
-        {!o.sent && n === 0 && <span className="oi-sub">{t("No lines could be read from this email.")}</span>}
-        {!o.sent && n > 0 && (
+        {o.discarded && (
+          <span>
+            <button type="button" className="oi-btn" onClick={onRestore}>
+              <Icon name="up" />
+              {t("Put back in the queue")}
+            </button>
+          </span>
+        )}
+        {!locked && n === 0 && <span className="oi-sub">{t("No lines could be read from this email.")}</span>}
+        {!locked && n > 0 && (
           <span>
             <button type="button" className="oi-btn" onClick={() => onLine(open[0] ?? o.lines[0])}>
               <Icon name="pencil" />
