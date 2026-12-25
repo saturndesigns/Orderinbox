@@ -124,6 +124,7 @@ const el: Dict = {
   "We couldn’t reach the server. Check your connection and try again.":
     "Δεν μπορέσαμε να συνδεθούμε με τον διακομιστή. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.",
   "New order by email from {name}": "Νέα παραγγελία με email από {name}",
+  "{n} new orders by email": "{n} νέες παραγγελίες με email",
   "No lines could be read from this email.": "Δεν διαβάστηκαν γραμμές από αυτό το email.",
   "Show less": "Λιγότερα",
   Open: "Άνοιγμα",

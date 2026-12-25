@@ -28,6 +28,7 @@ import {
 import { EMAIL, fill, needsYou, orderFromEmail, statusOf, when, wordsOnly } from "@/lib/app/logic";
 import type { HeldEmail, InboundAnswer } from "@/lib/inbound/email";
 import { canon, renumber, type Claimed, type KeptOrder } from "@/lib/app/keep";
+import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { AppContext, PageHead, SendReady, VIEWS, ViewLink, type App, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Customers, Products } from "@/components/app/Lists";
@@ -335,15 +336,27 @@ export default function Workspace({
     let stopped = false;
     let first = true;
     let looking = false;
+    // A look asked for while one is running is not dropped: one more is made straight after.
+    let again = false;
     const look = async () => {
-      if (looking) return;
+      if (looking) {
+        again = true;
+        return;
+      }
       looking = true;
       try {
-        await lookOnce();
+        do {
+          again = false;
+          await lookOnce();
+        } while (again && !stopped);
       } finally {
         looking = false;
       }
     };
+    const newOrders = (list: Order[]) =>
+      list.length === 1
+        ? fill(t("New order by email from {name}"), { name: list[0].customer.name[lang] })
+        : fill(t("{n} new orders by email"), { n: list.length });
     const lookOnce = async () => {
       // First what the database has: orders already read and worked on, here or on a colleague's screen.
       const have = new Set<string>();
@@ -354,6 +367,11 @@ export default function Workspace({
             const rows = ((await res.json()).orders ?? []) as KeptOrder[];
             rows.forEach((row) => row.data.emailId && have.add(row.data.emailId));
             show(rows);
+            // Orders the server made from emails that landed since the last look. Said once, and as one
+            // message however many came together; not for the ones already there when the app opened.
+            const landed = rows.filter((row) => row.data.emailId && !told.current.has(row.data.emailId));
+            landed.forEach((row) => told.current.add(row.data.emailId!));
+            if (!first && landed.length > 0) sayNow.current(newOrders(landed.map((row) => row.data)));
           }
         } catch {
           // Asked again next time.
@@ -394,10 +412,7 @@ export default function Workspace({
       const customers = customersNow.current;
       const read = (e: (typeof emails)[number], id: string) =>
         orderFromEmail(e, customers, PRODUCTS, NOW, id);
-      if (!first && news.length > 0) {
-        const name = read(news[news.length - 1], "ORD-0").customer.name[lang];
-        sayNow.current(fill(t("New order by email from {name}"), { name }));
-      }
+      if (!first && news.length > 0) sayNow.current(newOrders(news.map((e) => read(e, "ORD-0"))));
       first = false;
       if (!keeps) {
         setOrders((now) => {
@@ -438,11 +453,29 @@ export default function Workspace({
       void loadAddresses();
       void loadTeam();
     }
+    // The database says so the moment an order is added or changed, by the server or by a colleague, and the
+    // screen looks straight away. Changes that come together are taken in one look. The timer below stays, for
+    // when that line is down.
+    const db = keeps ? createSupabaseBrowser() : null;
+    let soon: ReturnType<typeof setTimeout> | undefined;
+    const live = db
+      ?.channel("orders-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (change) => {
+        // This screen's own save coming back: nothing new to look for.
+        const row = change.new as { number?: string; version?: number } | null;
+        const had = row?.number ? kept.current.get(row.number) : undefined;
+        if (had && typeof row?.version === "number" && had.version >= row.version) return;
+        clearTimeout(soon);
+        soon = setTimeout(() => void look(), 500);
+      })
+      .subscribe();
     const every = setInterval(look, 30_000);
     const back = () => document.visibilityState === "visible" && look();
     document.addEventListener("visibilitychange", back);
     return () => {
       stopped = true;
+      clearTimeout(soon);
+      if (db && live) void db.removeChannel(live);
       lookNow.current = () => {};
       clearInterval(every);
       document.removeEventListener("visibilitychange", back);
