@@ -3129,6 +3129,44 @@ a.oi-kpi:active {
   box-shadow: 0 12px 32px #18181b33;
   animation: oi-toast 280ms var(--ease-out);
 }
+/* "Add order", floating over the dashboard: a labelled pill in the corner on a computer, a round button above
+   the tab bar on a phone. It sits outside the page, so the page's own layout never moves it. */
+.oi .oi-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  box-shadow:
+    0 6px 18px #231f1a40,
+    0 1px 3px #231f1a33;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    scale 120ms;
+}
+.oi .oi-fab:active {
+  scale: 0.97;
+}
+.oi .oi-fab:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .oi .oi-fab:hover {
+    background: var(--brand-deep);
+  }
+}
 @keyframes oi-toast {
   from {
     opacity: 0;
@@ -4122,6 +4160,31 @@ html.oi-under-sky {
   }
   .oi-toast {
     bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .oi .oi-fab {
+    right: 16px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  /* Its name is still read out; only the plus is drawn. */
+  .oi .oi-fab span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* A message rises clear of the button, and the last of the page can be scrolled out from under it. */
+  .oi:has(.oi-fab) .oi-toast {
+    bottom: calc(144px + env(safe-area-inset-bottom));
+  }
+  .oi:has(.oi-fab) .oi-page {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
   }
   /* The drawer and the dialog rise from the bottom edge and take the width of the phone. */
   /* ".oi-dialog.is-narrow" too: the small sheets (your settings, More) are as wide as the phone, not their desktop width. */

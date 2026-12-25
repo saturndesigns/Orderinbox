@@ -1068,6 +1068,14 @@ export default function Workspace({
             say(fill(t("Customer changed to {name}"), { name: to.name[lang] }));
           }}
         />
+        {/* On the dashboard, "Add order" floats in the corner, in reach of a thumb however far the page has
+            scrolled: the page opens here, and a customer on the phone will not wait for a change of screen. */}
+        {view === "overview" && loaded && (
+          <button type="button" className="oi-fab" onClick={() => setNewOpen(true)}>
+            <Icon name="plus" size={20} stroke={2.2} />
+            <span>{t("Add order")}</span>
+          </button>
+        )}
         <NewOrder
           open={newOpen}
           lang={lang}
