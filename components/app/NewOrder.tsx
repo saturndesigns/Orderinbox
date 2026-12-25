@@ -72,6 +72,14 @@ export default function NewOrder({
 }
 
 type Speaking = "idle" | "listening" | "working";
+/** The model's reading of one wording of the Write it out box. Nulls are what it did not say. */
+type Seen = {
+  text: string;
+  lines: ReadLine[] | null;
+  customer: string | null;
+  day: string | null;
+  time: string | null;
+};
 /** How many bars the level meter keeps: enough to fill the widest box, the newest on the right. */
 const BARS = 72;
 
@@ -342,6 +350,14 @@ function Form({
   const [hand, setHand] = useState({ customer: false, day: false, time: false });
   const [stuck, setStuck] = useState(false);
   const [noLines, setNoLines] = useState(false);
+  // What the language model made of the words, where there is one: the lines, and who it is for and when. It is
+  // asked once for any one wording, when spoken words arrive or when the order is read, whichever is first.
+  const [seen, setSeen] = useState<Seen | null>(null);
+  const asking = useRef<{ text: string; got: Promise<Seen> } | null>(null);
+  // The model changed a field the person had not seen it change: they look before it is added.
+  const [check, setCheck] = useState(false);
+  const wordsNow = useRef(words);
+  wordsNow.current = words;
   // Speaking an order needs the server to write it down, which only a signed-in company has.
   const { real } = useApp();
 
@@ -359,11 +375,52 @@ function Form({
         timeOk &&
         (how === "file" ? file !== "" : filled.length > 0 && !filled.some(badQty));
 
-  const said = useMemo(() => {
-    const read = readHeading(words, all, NOW);
-    return { customer: read.customer ?? "", day: read.day ?? days()[0], time: read.time ?? "07:00" };
+  const readOnce = (text: string): Promise<Seen> => {
+    if (asking.current?.text === text) return asking.current.got;
+    const got = (async (): Promise<Seen> => {
+      const none: Seen = { text, lines: null, customer: null, day: null, time: null };
+      try {
+        const res = await fetch("/api/read", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            now: NOW,
+            customers: all.map((c) => ({ code: c.code, en: c.name.en, el: c.name.el })),
+          }),
+        });
+        const got = res.ok ? await res.json() : null;
+        if (!Array.isArray(got?.lines)) return none;
+        const h = got.heading ?? {};
+        return {
+          text,
+          lines: got.lines as ReadLine[],
+          customer: all.some((c) => c.code === h.customer) ? h.customer : null,
+          day: typeof h.day === "string" && /^\d{4}-\d\d-\d\d$/.test(h.day) ? h.day : null,
+          time: typeof h.time === "string" && /^\d\d:\d\d$/.test(h.time) ? h.time : null,
+        };
+      } catch {
+        return none;
+      }
+    })();
+    asking.current = { text, got };
+    return got;
+  };
+  /** What the fields show when nobody has set them: the model's answer for these very words, else the rules'. */
+  const headingOf = (text: string, model: Seen | null) => {
+    const rules = readHeading(text, all, NOW);
+    const m = model && model.text === text.trim() ? model : null;
+    return {
+      customer: m?.customer ?? rules.customer ?? "",
+      day: m?.day ?? rules.day ?? days()[0],
+      time: m?.time ?? rules.time ?? "07:00",
+    };
+  };
+  const said = useMemo(
+    () => headingOf(words, seen),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [words]);
+    [words, seen],
+  );
   useEffect(() => {
     if (how !== "write") return;
     if (!hand.customer) setCustomer(said.customer);
@@ -371,6 +428,16 @@ function Form({
     if (!hand.time) setTime(said.time);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [said, how]);
+  /** Spoken words land in the box, and the model is asked about them straight away so the fields fill in. */
+  const heard = (spoken: string) => {
+    const before = wordsNow.current.trim();
+    const next = before ? `${before} ${spoken}` : spoken;
+    setWords(next);
+    setCheck(false);
+    void readOnce(next.trim()).then((got) => {
+      if (wordsNow.current.trim() === got.text) setSeen(got);
+    });
+  };
   const byHand = {
     customer: (to: string) => (setCustomer(to), setHand((now) => ({ ...now, customer: true }))),
     day: (to: string) => (setDay(to), setHand((now) => ({ ...now, day: true }))),
@@ -415,35 +482,32 @@ function Form({
     if (how === "write") {
       // The pause stands in for the reader's work; the back end will answer here.
       const read = readHeading(words, all, NOW);
-      // What the three fields show is what is added: the words' own answer, or the person's where they set one.
-      const who = customer;
-      const on = day;
-      const at = time;
       const idOf = (n: number) => `${nextId}-${n}`;
+      const text = words.trim();
       // The language model reads the words, where there is one (a signed-in company with a key set). Anywhere
       // else, and whenever it gives no answer, the app's own rules read them. Never quicker than a blink, so the
       // button is seen to work.
-      const byModel = async (): Promise<Line[] | null> => {
-        try {
-          const res = await fetch("/api/read", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: words }),
-          });
-          const got = res.ok ? await res.json() : null;
-          return Array.isArray(got?.lines)
-            ? linesFromRead(got.lines as ReadLine[], words, lang, PRODUCTS, idOf)
-            : null;
-        } catch {
-          return null;
-        }
-      };
       setReading(true);
-      void Promise.all([byModel(), new Promise((done) => setTimeout(done, 600))]).then(([read2]) => {
-        const lines = read2 ?? readTyped(read.rest, lang, PRODUCTS, idOf);
+      setCheck(false);
+      void Promise.all([readOnce(text), new Promise((done) => setTimeout(done, 600))]).then(([got]) => {
+        const lines =
+          (got.lines && linesFromRead(got.lines, words, lang, PRODUCTS, idOf)) ??
+          readTyped(read.rest, lang, PRODUCTS, idOf);
+        // What the three fields show is what is added. Where the model's answer would change one the person has
+        // not set, the fields change and the order waits for one more press, so nothing unseen is added.
+        const now = headingOf(words, got);
+        const who = hand.customer ? customer : now.customer;
+        const on = hand.day ? day : now.day;
+        const at = hand.time ? time : now.time;
+        setSeen(got);
         setNoLines(lines.length === 0);
-        if (!who || !timeOk || lines.length === 0) {
+        if (!who || !/^\d\d:\d\d$/.test(at) || lines.length === 0) {
           setStuck(true);
+          setReading(false);
+          return;
+        }
+        if (who !== customer || on !== day || at !== time) {
+          setCheck(true);
           setReading(false);
           return;
         }
@@ -530,18 +594,12 @@ function Form({
                       ? t("Writing it down…")
                       : t("Akti Hotel, Thursday 7am: 2 cs feta, 5 kg tomatoes, 3 olive oil")
                 }
-                onChange={(e) => setWords(e.target.value)}
+                onChange={(e) => (setWords(e.target.value), setCheck(false))}
               />
-              {real && (
-                <Voice
-                  t={t}
-                  onState={setSpeaking}
-                  onWords={(said) => setWords((now) => (now.trim() ? `${now.trim()} ${said}` : said))}
-                />
-              )}
+              {real && <Voice t={t} onState={setSpeaking} onWords={heard} />}
             </span>
             {/* What went wrong takes the place of the hint, so the fields under it stay in view. */}
-            {!wrong && (
+            {!wrong && !check && (
               <span className="oi-sub">
                 {t(
                   "Write it all in one go. Order Inbox reads the customer, the delivery and each line, and marks anything it is unsure of.",
@@ -556,6 +614,12 @@ function Form({
           </label>
         )}
 
+        {how === "write" && check && !wrong && (
+          <p className="oi-unread" role="status">
+            <Icon name="alert" size={14} />
+            {t("Check who it is for and when, then add it.")}
+          </p>
+        )}
         {wrong && (
           <p className="oi-unread" role="alert">
             <Icon name="alert" size={14} />

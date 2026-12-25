@@ -43,6 +43,33 @@ const SCHEMA = {
   required: ["lines"],
 };
 
+// An order taken at the desk ("Write it out", typed or spoken) is one message that also says who it is for and
+// when. The model is given the supplier's customer list and today's date, and names the customer and the delivery
+// as well as the items. Speech turned into text misspells names, so it is asked to match loosely but only when sure.
+const DESK_SYSTEM = `${SYSTEM}
+
+This message was typed or dictated by the wholesaler's own staff while taking an order, so it may also say who the order is for and when it is wanted. Dictated messages can misspell names. You are also given today's date and the wholesaler's customer list, one customer per line as "code | name | name in Greek". Fill in three more fields:
+- customer: the code of the one customer on the list that the message means. The name may be misspelled, shortened, or written in the other language. Give a code only when you are confident which customer is meant; give "" when no customer is named or more than one could be meant.
+- delivery_day: the day the order is wanted, as YYYY-MM-DD, worked out from today's date ("tomorrow" is the day after today; a weekday means the next such day after today). "" when the message does not say.
+- delivery_time: the time it is wanted, as 24-hour HH:MM. "" when the message does not say.`;
+
+const DESK_SCHEMA = {
+  type: "object",
+  properties: {
+    ...SCHEMA.properties,
+    customer: { type: "string" },
+    delivery_day: { type: "string" },
+    delivery_time: { type: "string" },
+  },
+  required: ["lines", "customer", "delivery_day", "delivery_time"],
+};
+
+export type DeskCustomer = { code: string; en: string; el: string };
+export type DeskRead = {
+  lines: ReadLine[];
+  heading: { customer: string | null; day: string | null; time: string | null };
+};
+
 /** Whether a model is set up to read with. */
 export const modelOn = () => Boolean(process.env.ANTHROPIC_API_KEY);
 
@@ -56,13 +83,10 @@ const within = () => {
   return true;
 };
 
-/** The items a message asks for, as the model reads it. Null when there is no model or it gave no usable answer. */
-export async function readWithModel(message: string): Promise<ReadLine[] | null> {
+/** Asks the model once and hands back what it put in the tool call, unchecked. Null when it gave no answer. */
+async function ask(system: string, schema: object, content: string): Promise<Record<string, unknown> | null> {
   const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return null;
-  const text = message.trim().slice(0, 6000);
-  if (!/\p{L}/u.test(text)) return [];
-  if (!within()) return null;
+  if (!key || !within()) return null;
   try {
     const res = await fetch(`${process.env.ANTHROPIC_BASE_URL ?? "https://api.anthropic.com"}/v1/messages`, {
       method: "POST",
@@ -70,14 +94,14 @@ export async function readWithModel(message: string): Promise<ReadLine[] | null>
       body: JSON.stringify({
         model: process.env.ORDER_MODEL ?? "claude-haiku-5-5",
         max_tokens: 3000,
-        system: SYSTEM,
-        messages: [{ role: "user", content: `<message>\n${text}\n</message>` }],
-        tools: [{ name: TOOL, description: "Records the items the customer ordered.", input_schema: SCHEMA }],
+        system,
+        messages: [{ role: "user", content }],
+        tools: [{ name: TOOL, description: "Records the items the customer ordered.", input_schema: schema }],
         tool_choice: { type: "tool", name: TOOL },
       }),
       signal: AbortSignal.timeout(12_000),
     });
-    // Said in the server's own log, with nothing from the email: a wrong key or model name shows up here.
+    // Said in the server's own log, with nothing from the message: a wrong key or model name shows up here.
     if (!res.ok) {
       console.warn(`order model: answered ${res.status}`);
       return null;
@@ -86,33 +110,88 @@ export async function readWithModel(message: string): Promise<ReadLine[] | null>
     const blocks = (got as { content?: unknown })?.content;
     if (!Array.isArray(blocks)) return null;
     const call = blocks.find(
-      (b): b is { input: { lines?: unknown } } =>
+      (b): b is { input: Record<string, unknown> } =>
         Boolean(b) &&
         typeof b === "object" &&
         b.type === "tool_use" &&
         b.name === TOOL &&
+        Boolean(b.input) &&
         typeof b.input === "object",
     );
-    const lines = call?.input?.lines;
-    if (!Array.isArray(lines)) return null;
-    const out: ReadLine[] = [];
-    for (const l of lines.slice(0, 80)) {
-      if (!l || typeof l !== "object") continue;
-      const { quantity, unit, product, said } = l as Record<string, unknown>;
-      const qty =
-        typeof quantity === "number" && Number.isFinite(quantity) ? Math.round(quantity * 1000) / 1000 : 0;
-      const words = typeof product === "string" ? product.trim().slice(0, 120) : "";
-      if (qty <= 0 || qty > 99_999 || !words) continue;
-      out.push({
-        qty,
-        unit: unit === "kg" || unit === "cs" || unit === "pcs" ? unit : null,
-        words,
-        said: typeof said === "string" ? said.trim().slice(0, 300) : "",
-      });
-    }
-    return out;
+    return call?.input ?? null;
   } catch {
     console.warn("order model: no answer in time");
     return null;
   }
+}
+
+/** The model's items, each field checked before it is used. Null when it handed back no list. */
+function linesOf(lines: unknown): ReadLine[] | null {
+  if (!Array.isArray(lines)) return null;
+  const out: ReadLine[] = [];
+  for (const l of lines.slice(0, 80)) {
+    if (!l || typeof l !== "object") continue;
+    const { quantity, unit, product, said } = l as Record<string, unknown>;
+    const qty =
+      typeof quantity === "number" && Number.isFinite(quantity) ? Math.round(quantity * 1000) / 1000 : 0;
+    const words = typeof product === "string" ? product.trim().slice(0, 120) : "";
+    if (qty <= 0 || qty > 99_999 || !words) continue;
+    out.push({
+      qty,
+      unit: unit === "kg" || unit === "cs" || unit === "pcs" ? unit : null,
+      words,
+      said: typeof said === "string" ? said.trim().slice(0, 300) : "",
+    });
+  }
+  return out;
+}
+
+/** The items a message asks for, as the model reads it. Null when there is no model or it gave no usable answer. */
+export async function readWithModel(message: string): Promise<ReadLine[] | null> {
+  if (!modelOn()) return null;
+  const text = message.trim().slice(0, 6000);
+  if (!/\p{L}/u.test(text)) return [];
+  const got = await ask(SYSTEM, SCHEMA, `<message>\n${text}\n</message>`);
+  return got ? linesOf(got.lines) : null;
+}
+
+/**
+ * An order taken at the desk, as the model reads it: the items, and who it is for and when where the words say.
+ * The customer is only ever one of the codes it was given, the day a real date from today to two months on, and
+ * the time a real time; anything else comes back as null. Null altogether when there is no model or no answer.
+ */
+export async function readDeskOrder(
+  message: string,
+  customers: DeskCustomer[],
+  today: string,
+): Promise<DeskRead | null> {
+  if (!modelOn()) return null;
+  const text = message.trim().slice(0, 6000);
+  const none = { customer: null, day: null, time: null };
+  if (!/\p{L}/u.test(text)) return { lines: [], heading: none };
+  const day0 = new Date(`${today}T12:00:00Z`);
+  const weekday = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][
+    day0.getUTCDay()
+  ];
+  const list = customers.map((c) => `${c.code} | ${c.en} | ${c.el}`).join("\n");
+  const got = await ask(
+    DESK_SYSTEM,
+    DESK_SCHEMA,
+    `<today>${today} (${weekday})</today>\n<customers>\n${list}\n</customers>\n<message>\n${text}\n</message>`,
+  );
+  const lines = got ? linesOf(got.lines) : null;
+  if (!got || !lines) return null;
+  const code = typeof got.customer === "string" ? got.customer.trim() : "";
+  const on = typeof got.delivery_day === "string" ? got.delivery_day.trim() : "";
+  const at = typeof got.delivery_time === "string" ? got.delivery_time.trim() : "";
+  const date = /^\d{4}-\d\d-\d\d$/.test(on) ? new Date(`${on}T12:00:00Z`) : null;
+  const ahead = date ? (date.getTime() - day0.getTime()) / 86_400_000 : -1;
+  return {
+    lines,
+    heading: {
+      customer: customers.some((c) => c.code === code) ? code : null,
+      day: date && date.toISOString().slice(0, 10) === on && ahead >= 0 && ahead <= 62 ? on : null,
+      time: /^([01]\d|2[0-3]):[0-5]\d$/.test(at) ? at : null,
+    },
+  };
 }

@@ -333,6 +333,7 @@ const el: Dict = {
   "Nothing matches": "Δεν βρέθηκε κάτι",
   "Speak it": "Πες το",
   "Listening…": "Ακούω…",
+  "Check who it is for and when, then add it.": "Έλεγξε για ποιον είναι και πότε, και μετά πρόσθεσέ την.",
   "Stop and write it down": "Σταμάτα και γράψ’ το",
   "Writing it down…": "Το γράφω…",
   "Allow the microphone to speak an order.": "Επίτρεψε το μικρόφωνο για να πεις την παραγγελία.",
