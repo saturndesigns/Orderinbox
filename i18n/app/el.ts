@@ -332,7 +332,7 @@ const el: Dict = {
   "Search customers": "Αναζήτηση πελατών",
   "Nothing matches": "Δεν βρέθηκε κάτι",
   "Speak it": "Πες το",
-  Stop: "Σταμάτα",
+  "Listening…": "Ακούω…",
   "Stop and write it down": "Σταμάτα και γράψ’ το",
   "Writing it down…": "Το γράφω…",
   "Allow the microphone to speak an order.": "Επίτρεψε το μικρόφωνο για να πεις την παραγγελία.",

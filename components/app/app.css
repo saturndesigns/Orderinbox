@@ -2034,28 +2034,116 @@ a.oi-kpi:active {
   color: inherit;
   line-height: 20px;
 }
-/* Speaking an order: one small control at the foot of the box it fills. */
+/* Speaking an order. The foot of the box is one row that stays the same height whatever it holds: the
+   microphone button; then, while it listens, a cross, the moving bars, the time and a tick where the
+   microphone was; then two grey lines while the words are written down. */
 .oi-voice {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  min-height: 32px;
+  gap: 10px;
+  min-height: 40px;
   padding-top: 4px;
 }
 .oi-voice .oi-wrong {
   margin-right: auto;
 }
-.oi-voice .oi-btn.is-live {
-  color: var(--missing-fg);
+.oi-voice-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s;
 }
-.oi-voice .oi-btn.is-live i {
-  width: 9px;
-  height: 9px;
+.oi-voice-btn.is-go {
+  background: var(--brand);
+  color: #fff;
+}
+.oi-voice-btn:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .oi-voice-btn:hover {
+    background: var(--side-hover);
+  }
+  .oi-voice-btn.is-go:hover {
+    background: var(--brand-deep);
+  }
+}
+.oi-wave {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  overflow: hidden;
+}
+.oi-wave i {
+  flex: none;
+  width: 3px;
+  height: 100%;
   border-radius: 2px;
-  background: var(--missing-dot);
-  animation: oi-wait 0.7s ease-in-out infinite alternate;
+  background: var(--brand);
+  transform: scaleY(0.12);
+  transition: transform 0.09s linear;
+}
+/* Where the level cannot be read, the bars keep moving so it still reads as listening. */
+.oi-wave.is-blind i {
+  --h: 0.55;
+  animation: oi-wave 0.8s ease-in-out infinite alternate;
+}
+.oi-wave.is-blind i:nth-child(2n) {
+  --h: 0.85;
+  animation-duration: 0.62s;
+  animation-delay: -0.3s;
+}
+.oi-wave.is-blind i:nth-child(3n) {
+  --h: 0.35;
+  animation-duration: 0.95s;
+  animation-delay: -0.55s;
+}
+.oi-wave.is-blind i:nth-child(5n) {
+  --h: 1;
+  animation-duration: 0.7s;
+  animation-delay: -0.15s;
+}
+@keyframes oi-wave {
+  to {
+    transform: scaleY(var(--h));
+  }
+}
+.oi-voice .oi-num {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.oi-voice-wait {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  min-height: 36px;
+}
+.oi-voice-wait i {
+  display: block;
+  width: 82%;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--tray);
+  animation: oi-wait 1.2s ease-in-out infinite alternate;
+}
+.oi-voice-wait i:last-child {
+  width: 55%;
 }
 .oi-lines li:nth-child(odd) .oi-line {
   background: var(--wash);
@@ -4142,10 +4230,15 @@ html.oi-under-sky {
     resize: none;
   }
   /* Big enough to press with a thumb. */
-  .oi-voice .oi-btn {
-    height: 40px;
-    padding: 0 14px;
-    border-radius: 10px;
+  .oi-voice {
+    min-height: 48px;
+  }
+  .oi-voice-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .oi-voice-wait {
+    min-height: 44px;
   }
   .oi-step-actions .oi-btn {
     height: 44px;

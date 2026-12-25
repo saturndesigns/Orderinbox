@@ -71,30 +71,58 @@ export default function NewOrder({
   );
 }
 
+type Speaking = "idle" | "listening" | "working";
+/** How many bars the level meter keeps: enough to fill the widest box, the newest on the right. */
+const BARS = 72;
+
 /**
- * Speaks an order into the "Write it out" box. It records for up to a minute, sends the sound to be written
- * down, and adds the words to whatever is already in the box, where the person reads them over before anything
- * is added. Shown only where the browser can record.
+ * Speaks an order into the "Write it out" box. The foot of the box turns into the recorder in place: a cross to
+ * throw the recording away, bars that move with the microphone so you can see it hears you, the time, and a
+ * tick where the microphone button was. It records for up to a minute, sends the sound to be written down, and
+ * adds the words to whatever is already in the box, where the person reads them over before anything is added.
+ * Shown only where the browser can record.
  */
-function Voice({ t, onWords }: { t: T; onWords: (said: string) => void }) {
+function Voice({
+  t,
+  onWords,
+  onState,
+}: {
+  t: T;
+  onWords: (said: string) => void;
+  onState: (now: Speaking) => void;
+}) {
   const [can, setCan] = useState(false);
-  const [state, setState] = useState<"idle" | "listening" | "working">("idle");
+  const [state, setState] = useState<Speaking>("idle");
   const [secs, setSecs] = useState(0);
   const [problem, setProblem] = useState("");
+  // The level cannot be read (no audio engine, or it will not start): the bars move by themselves instead.
+  const [blind, setBlind] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const parts = useRef<Blob[]>([]);
   const tick = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const gone = useRef(false);
+  const dropped = useRef(false);
+  const wave = useRef<HTMLSpanElement | null>(null);
+  const engine = useRef<AudioContext | null>(null);
+  const frame = useRef(0);
 
   const release = () => {
     clearInterval(tick.current);
+    cancelAnimationFrame(frame.current);
+    void engine.current?.close().catch(() => {});
+    engine.current = null;
     stream.current?.getTracks().forEach((track) => track.stop());
     stream.current = null;
   };
   const stop = () => {
     if (recorder.current?.state === "recording") recorder.current.stop();
     release();
+  };
+  const cancel = () => {
+    dropped.current = true;
+    stop();
+    setState("idle");
   };
   useEffect(() => {
     setCan(typeof MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia));
@@ -111,9 +139,46 @@ function Voice({ t, onWords }: { t: T; onWords: (said: string) => void }) {
     if (state === "listening" && secs >= 60) stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [secs, state]);
+  useEffect(() => {
+    onState(state);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
+  /** Moves the bars with the microphone: the loudest moment of each fourteenth of a second becomes one bar. */
+  const watch = (ctx: AudioContext, sound: MediaStream) => {
+    const ear = ctx.createAnalyser();
+    ear.fftSize = 512;
+    ctx.createMediaStreamSource(sound).connect(ear);
+    const heard = new Uint8Array(ear.fftSize);
+    const levels = new Array<number>(BARS).fill(0);
+    const began = performance.now();
+    let last = began;
+    let peak = 0;
+    const look = (now: number) => {
+      frame.current = requestAnimationFrame(look);
+      if (ctx.state !== "running") {
+        if (now - began > 700) setBlind(true);
+        return;
+      }
+      ear.getByteTimeDomainData(heard);
+      let sum = 0;
+      for (const v of heard) sum += ((v - 128) / 128) ** 2;
+      peak = Math.max(peak, Math.sqrt(sum / heard.length));
+      if (now - last < 70) return;
+      last = now;
+      levels.shift();
+      levels.push(Math.min(1, Math.sqrt(peak) * 2.2));
+      peak = 0;
+      const bars = wave.current?.children;
+      if (!bars) return;
+      for (let i = 0; i < bars.length; i++)
+        (bars[i] as HTMLElement).style.transform = `scaleY(${Math.max(0.12, levels[i]).toFixed(2)})`;
+    };
+    frame.current = requestAnimationFrame(look);
+  };
 
   const send = async (type: string) => {
-    if (gone.current) return;
+    if (gone.current || dropped.current) return;
     setState("working");
     const failed = t("That couldn’t be written down. Try again, or type it.");
     try {
@@ -133,9 +198,24 @@ function Voice({ t, onWords }: { t: T; onWords: (said: string) => void }) {
   };
   const start = async () => {
     setProblem("");
+    setBlind(false);
+    dropped.current = false;
+    // Made inside the press itself: a phone will not start an audio engine made later.
+    let ctx: AudioContext | null = null;
+    try {
+      const Engine =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      ctx = Engine && !matchMedia("(prefers-reduced-motion: reduce)").matches ? new Engine() : null;
+    } catch {
+      ctx = null;
+    }
     try {
       const sound = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (gone.current) return sound.getTracks().forEach((track) => track.stop());
+      if (gone.current) {
+        void ctx?.close().catch(() => {});
+        return sound.getTracks().forEach((track) => track.stop());
+      }
       stream.current = sound;
       const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].find((kind) =>
         MediaRecorder.isTypeSupported(kind),
@@ -154,7 +234,17 @@ function Voice({ t, onWords }: { t: T; onWords: (said: string) => void }) {
       setSecs(0);
       setState("listening");
       tick.current = setInterval(() => setSecs((n) => n + 1), 1000);
+      if (ctx) {
+        engine.current = ctx;
+        void ctx.resume().catch(() => {});
+        try {
+          watch(ctx, sound);
+        } catch {
+          setBlind(true);
+        }
+      } else setBlind(true);
     } catch {
+      void ctx?.close().catch(() => {});
       release();
       setProblem(t("Allow the microphone to speak an order."));
     }
@@ -162,33 +252,59 @@ function Voice({ t, onWords }: { t: T; onWords: (said: string) => void }) {
 
   if (!can) return null;
   return (
-    <span className="oi-voice">
-      {problem && (
-        <span className="oi-wrong" role="alert">
-          {problem}
-        </span>
-      )}
+    // The box is a label for its words: a press on the recorder must not put the cursor (and the keyboard) there.
+    <span className="oi-voice" onClick={(e) => e.preventDefault()}>
       {state === "idle" && (
-        <button type="button" className="oi-btn is-small" onClick={() => void start()}>
-          <Icon name="mic" size={14} />
-          {t("Speak it")}
-        </button>
+        <>
+          {problem && (
+            <span className="oi-wrong" role="alert">
+              {problem}
+            </span>
+          )}
+          <button
+            type="button"
+            className="oi-voice-btn"
+            aria-label={t("Speak it")}
+            title={t("Speak it")}
+            onClick={() => void start()}
+          >
+            <Icon name="mic" size={18} />
+          </button>
+        </>
       )}
       {state === "listening" && (
-        <button
-          type="button"
-          className="oi-btn is-small is-live"
-          aria-label={t("Stop and write it down")}
-          onClick={stop}
-        >
-          <i aria-hidden="true" />
-          {t("Stop")}
+        <>
+          <button
+            type="button"
+            className="oi-voice-btn"
+            aria-label={t("Cancel")}
+            title={t("Cancel")}
+            onClick={cancel}
+          >
+            <Icon name="close" size={18} />
+          </button>
+          <span ref={wave} className={blind ? "oi-wave is-blind" : "oi-wave"} aria-hidden="true">
+            {Array.from({ length: BARS }, (_, i) => (
+              <i key={i} />
+            ))}
+          </span>
           <span className="oi-num">0:{String(secs).padStart(2, "0")}</span>
-        </button>
+          <button
+            type="button"
+            className="oi-voice-btn is-go"
+            aria-label={t("Stop and write it down")}
+            title={t("Stop and write it down")}
+            onClick={stop}
+          >
+            <Icon name="check" size={18} stroke={2.4} />
+          </button>
+        </>
       )}
       {state === "working" && (
-        <span className="oi-sub" role="status">
-          {t("Writing it down…")}
+        <span className="oi-voice-wait" role="status">
+          <span className="oi-sr">{t("Writing it down…")}</span>
+          <i />
+          <i />
         </span>
       )}
     </span>
@@ -219,6 +335,7 @@ function Form({
   const [how, setHow] = useState<"pick" | "write" | "file">("write");
   const [file, setFile] = useState<string>("");
   const [words, setWords] = useState("");
+  const [speaking, setSpeaking] = useState<Speaking>("idle");
   const [reading, setReading] = useState(false);
   // Written out, the order says who it is for and when as well. A field shows only for what the words left out.
   const [ask, setAsk] = useState({ customer: false, day: false });
@@ -385,12 +502,20 @@ function Form({
               <textarea
                 rows={4}
                 value={words}
-                placeholder={t("Akti Hotel, Thursday 7am: 2 cs feta, 5 kg tomatoes, 3 olive oil")}
+                readOnly={speaking !== "idle"}
+                placeholder={
+                  speaking === "listening"
+                    ? t("Listening…")
+                    : speaking === "working"
+                      ? t("Writing it down…")
+                      : t("Akti Hotel, Thursday 7am: 2 cs feta, 5 kg tomatoes, 3 olive oil")
+                }
                 onChange={(e) => setWords(e.target.value)}
               />
               {real && (
                 <Voice
                   t={t}
+                  onState={setSpeaking}
                   onWords={(said) => setWords((now) => (now.trim() ? `${now.trim()} ${said}` : said))}
                 />
               )}
