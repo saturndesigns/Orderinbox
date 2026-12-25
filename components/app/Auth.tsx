@@ -4,7 +4,7 @@
 // beside the form on a wide screen, and on a phone the form under a small header with a way back.
 // With Supabase set up, logging in and signing up are real: the code is Hellocard's, reworded. Without it, and
 // for a forgotten password and an invite still, every form leads on to the app, so the whole path can be walked.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { recordSignIn } from "@/app/auth/actions";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { googleSignInEnabled, safeNext, supabaseConfig } from "@/lib/supabase/config";
@@ -15,7 +15,7 @@ import el from "@/i18n/app/el";
 import Icon from "@/components/app/Icon";
 import { Logo } from "@/components/app/parts";
 
-export type Screen = "login" | "signup" | "forgot" | "invite" | "linked";
+export type Screen = "login" | "signup" | "forgot" | "invite" | "linked" | "newpass";
 
 export default function Auth({ lang, screen }: { lang: Lang; screen: Screen }) {
   const t = tr(lang, el);
@@ -28,6 +28,7 @@ export default function Auth({ lang, screen }: { lang: Lang; screen: Screen }) {
     forgot: "forgot-password",
     invite: "invite",
     linked: "linked",
+    newpass: "new-password",
   }[screen];
   return (
     <div className="oi oi-auth">
@@ -68,14 +69,14 @@ export default function Auth({ lang, screen }: { lang: Lang; screen: Screen }) {
           {screen === "invite" &&
             (REAL ? <Join t={t} home={home} /> : <Invite t={t} home={home} lang={lang} />)}
           {screen === "linked" && <Linked t={t} home={home} />}
-          {!(REAL && (screen === "login" || screen === "signup" || screen === "invite")) &&
-            screen !== "linked" && (
-              <p className="oi-auth-sample">
-                {t("This is a sample: no account is needed. Leave the fields empty and carry on.")}
-              </p>
-            )}
+          {screen === "newpass" && <NewPassword t={t} home={home} />}
+          {!REAL && screen !== "linked" && (
+            <p className="oi-auth-sample">
+              {t("This is a sample: no account is needed. Leave the fields empty and carry on.")}
+            </p>
+          )}
           {/* The page a confirmation link opens carries its secret in the address, so it offers no other address. */}
-          {screen !== "linked" && !(REAL && screen === "invite") && (
+          {screen !== "linked" && screen !== "newpass" && !(REAL && screen === "invite") && (
             <a className="oi-auth-lang" href={`${other}/${path}`} lang={lang === "el" ? "en" : "el"}>
               {lang === "el" ? "English" : "Ελληνικά"}
             </a>
@@ -388,7 +389,7 @@ function Signup({ t, home }: P) {
 
 function Forgot({ t, home }: P) {
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "sent">("idle");
+  const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [error, setError] = useState("");
   return (
     <>
@@ -405,11 +406,26 @@ function Forgot({ t, home }: P) {
       ) : (
         <form
           noValidate
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            if (wrongEmail(email)) return setError(t("Enter a valid email address"));
+            if (wrongEmail(email) || (REAL && !email.trim()))
+              return setError(t("Enter a valid email address"));
             setError("");
-            setState("sent"); // the same message whether or not the account exists
+            if (!REAL) return setState("sent");
+            setState("busy");
+            try {
+              const res = await fetch("/api/account/reset", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email.trim(), lang: home === "/el/app" ? "el" : "en" }),
+              });
+              // The same message whether or not the account exists: the server does not say, and neither do we.
+              if (res.ok) return setState("sent");
+            } catch {
+              // Said below.
+            }
+            setState("idle");
+            setError(t("We couldn’t reach the server. Check your connection and try again."));
           }}
         >
           <Field
@@ -421,7 +437,7 @@ function Forgot({ t, home }: P) {
             onChange={(e) => setEmail(e.target.value)}
             error={error}
           />
-          <button type="submit" className="oi-btn is-ink is-big">
+          <button type="submit" className="oi-btn is-ink is-big" disabled={state === "busy"}>
             {t("Email me a reset link")}
           </button>
         </form>
@@ -432,6 +448,89 @@ function Forgot({ t, home }: P) {
         </a>
       </p>
     </>
+  );
+}
+
+/**
+ * Where the link in a "choose a new password" email leads. The link's proof is used only when the form is sent,
+ * so a mail program that opens the link to check it uses nothing up. It signs the person in and sets the
+ * password in one go; the proof is taken out of the address bar as soon as it has been read.
+ */
+function NewPassword({ t, home }: P) {
+  const [token, setToken] = useState<string | null>(null);
+  const [password, setPassword] = useState("");
+  const [wrong, setWrong] = useState("");
+  const [state, setState] = useState<"ask" | "busy" | "no">("ask");
+  // The link's proof can be used once. Once it has signed the person in, a second try only sets the password.
+  const signedIn = useRef(false);
+  useEffect(() => {
+    const got = new URLSearchParams(window.location.search).get("token") ?? "";
+    setToken(got);
+    if (got) window.history.replaceState(null, "", window.location.pathname);
+    if (REAL && !got) setState("no");
+  }, []);
+  if (state === "no")
+    return (
+      <>
+        <h1>{t("Choose a new password")}</h1>
+        <p className="oi-auth-notice" role="alert">
+          {t("This link doesn’t work any more. It may have been used already, or be more than an hour old.")}
+        </p>
+        <p className="oi-auth-alt">
+          <a className="oi-textlink" href={`${home}/forgot-password`}>
+            {t("Ask for a new link")}
+          </a>
+        </p>
+      </>
+    );
+  return (
+    <form
+      noValidate
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const supabase = createSupabaseBrowser();
+        if (!supabase) return leave(home);
+        if (password.length < 8) return setWrong(t("Use at least 8 characters"));
+        setWrong("");
+        setState("busy");
+        if (!signedIn.current) {
+          const opened = await supabase.auth.verifyOtp({ token_hash: token ?? "", type: "recovery" });
+          if (opened.error) {
+            if (opened.error.status) return setState("no");
+            setState("ask");
+            return setWrong(t("We couldn’t reach the server. Check your connection and try again."));
+          }
+          signedIn.current = true;
+        }
+        const set = await supabase.auth.updateUser({ password });
+        if (set.error) {
+          setState("ask");
+          return setWrong(
+            !set.error.status
+              ? t("We couldn’t reach the server. Check your connection and try again.")
+              : set.error.code === "same_password"
+                ? t("Choose a password you haven’t used here before.")
+                : t("That password can’t be used. Try a longer one."),
+          );
+        }
+        leave(home);
+      }}
+    >
+      <h1>{t("Choose a new password")}</h1>
+      <p className="oi-auth-note">{t("You’ll be logged in as soon as it’s saved.")}</p>
+      <Field
+        label={t("New password")}
+        type="password"
+        autoComplete="new-password"
+        placeholder={t("At least 8 characters")}
+        value={password}
+        error={wrong}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      <button type="submit" className="oi-btn is-ink is-big" disabled={state === "busy" || token === null}>
+        {t("Save and log in")}
+      </button>
+    </form>
   );
 }
 

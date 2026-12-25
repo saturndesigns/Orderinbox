@@ -30,7 +30,7 @@ const addressOf = (from: string) =>
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** The token that says "this is the Order Inbox app on Vercel". Null anywhere else. */
-async function identity(given: string | null): Promise<string | null> {
+export async function identity(given: string | null): Promise<string | null> {
   if (given) return given;
   try {
     const token = await getVercelOidcToken();

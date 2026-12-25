@@ -95,3 +95,44 @@ export async function sendInvite(to: string, link: string, company: string, invi
     return false;
   }
 }
+
+/**
+ * Emails someone who forgot their password the link to choose a new one. True when Resend took the email.
+ * The link is the only secret in it, and it opens the account: it is sent to the account's own address only.
+ */
+export async function sendReset(to: string, link: string, lang: Lang) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  const el = lang === "el";
+  const subject = el ? "Διάλεξε νέο κωδικό για το Order Inbox" : "Choose a new password for Order Inbox";
+  const lines = el
+    ? [
+        `Κάποιος ζήτησε επαναφορά του κωδικού για αυτή τη διεύθυνση (${to}) στο Order Inbox.`,
+        "Αν ήσουν εσύ, διάλεξε νέο κωδικό:",
+        "Ο σύνδεσμος ισχύει μία φορά, για μία ώρα. Αν δεν ήσουν εσύ, αγνόησε αυτό το email: ο κωδικός σου μένει όπως είναι.",
+      ]
+    : [
+        `Someone asked to reset the password for this address (${to}) on Order Inbox.`,
+        "If that was you, choose a new one:",
+        "The link works once, for one hour. If it wasn’t you, ignore this email: your password stays as it is.",
+      ];
+  const button = el ? "Νέος κωδικός" : "Choose a new password";
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f241b;max-width:480px">
+<p style="margin:0 0 12px">${safe(lines[0])}</p>
+<p style="margin:0 0 16px">${safe(lines[1])}</p>
+<p style="margin:0 0 20px"><a href="${safe(link)}" style="display:inline-block;background:#3f5a2a;color:#ffffff;text-decoration:none;font-weight:600;padding:11px 18px;border-radius:10px">${safe(button)}</a></p>
+<p style="margin:0;color:#6b7164;font-size:13px">${safe(lines[2])}</p>
+</div>`;
+  try {
+    const sent = await new Resend(key).emails.send({
+      from: FROM,
+      to: [to],
+      subject,
+      html,
+      text: `${lines[0]}\n\n${lines[1]}\n${link}\n\n${lines[2]}`,
+    });
+    return !sent.error;
+  } catch {
+    return false;
+  }
+}

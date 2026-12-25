@@ -546,6 +546,16 @@ const el: Dict = {
   "At least 8 characters": "Τουλάχιστον 8 χαρακτήρες",
   Back: "Πίσω",
   "Back to log in": "Πίσω στη σύνδεση",
+  "Choose a new password": "Διάλεξε νέο κωδικό",
+  "You’ll be logged in as soon as it’s saved.": "Θα συνδεθείς μόλις αποθηκευτεί.",
+  "New password": "Νέος κωδικός",
+  "Save and log in": "Αποθήκευση και σύνδεση",
+  "This link doesn’t work any more. It may have been used already, or be more than an hour old.":
+    "Ο σύνδεσμος δεν ισχύει πια. Ίσως χρησιμοποιήθηκε ήδη ή έχει περάσει πάνω από μία ώρα.",
+  "Ask for a new link": "Ζήτησε νέο σύνδεσμο",
+  "Choose a password you haven’t used here before.": "Διάλεξε κωδικό που δεν έχεις χρησιμοποιήσει εδώ.",
+  "That password can’t be used. Try a longer one.":
+    "Αυτός ο κωδικός δεν γίνεται δεκτός. Δοκίμασε έναν μεγαλύτερο.",
   "Change customer": "Αλλαγή πελάτη",
   "Check the email address.": "Έλεγξε τη διεύθυνση email.",
   "Checks, corrects and sends orders to SoftOne.": "Ελέγχει, διορθώνει και στέλνει παραγγελίες στο SoftOne.",
