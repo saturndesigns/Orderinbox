@@ -66,6 +66,9 @@ async function ask(
 const word = (got: { why?: unknown } | null) =>
   typeof got?.why === "string" && /^[a-z-]{1,24}$/.test(got.why) ? { detail: got.why } : {};
 
+/** The mailbox as it was at the last full look that left nothing waiting, on this running copy of the app. */
+let settled: { mark: string; at: number } | null = null;
+
 async function sweep(hint: string | null, given: string | null): Promise<Swept> {
   const key = process.env.RESEND_API_KEY;
   const config = supabaseConfig();
@@ -94,6 +97,14 @@ async function sweep(hint: string | null, given: string | null): Promise<Swept> 
     for (const slug of slugs) here.push({ slug, id: e.id, from: addressOf(e.from), e });
   }
   if (here.length === 0) return { ok: true, made: 0 };
+
+  // Looked at on a timer every few seconds, the mailbox is nearly always exactly as it was. When the last full
+  // look left nothing waiting and the same emails are there, the database is not asked again, except once a
+  // minute, which is how an email from a sender allowed since then gets picked up.
+  const mark = here.map((h) => `${h.slug}/${h.id}`).join(" ");
+  if (!hint && settled && settled.mark === mark && Date.now() - settled.at < 60_000)
+    return { ok: true, made: 0 };
+  settled = null;
 
   const asked = await ask(config.url, config.key, token, {
     do: "claim",
@@ -124,6 +135,8 @@ async function sweep(hint: string | null, given: string | null): Promise<Swept> 
     if (!saved?.ok) return { ok: false, made, why: "database", ...word(saved) };
     made += Number(saved.saved ?? 0);
   }
+  // Nothing was put off for the next look: the mailbox as it stands is dealt with.
+  if (orders.length === asked.take.length) settled = { mark, at: Date.now() };
   return { ok: true, made };
 }
 
