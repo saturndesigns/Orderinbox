@@ -3,6 +3,7 @@
 import { Resend } from "resend";
 import { INTAKE_EMAIL } from "@/lib/app/data";
 import type { HeldEmail, InboundAnswer, InboundEmail } from "@/lib/inbound/email";
+import { modelOn } from "@/lib/inbound/model";
 import { readEmail } from "@/lib/inbound/read";
 import { addressOf, mine, sendersOf } from "@/lib/supabase/api";
 
@@ -60,9 +61,27 @@ export async function GET() {
         }))
     : [];
 
+  // The model reads an email once, before it becomes an order. One that is an order already is handed over as
+  // it is: nobody is going to read it again.
+  let unread: Set<string> | null = null;
+  if (!("off" in who) && modelOn() && mineNow.length > 0) {
+    const made = await who.supabase
+      .from("orders")
+      .select("email_id")
+      .eq("supplier_id", who.supplier)
+      .in(
+        "email_id",
+        mineNow.map((e) => e.id),
+      )
+      .not("data", "is", null);
+    if (!made.error) {
+      const done = new Set((made.data ?? []).map((row) => String(row.email_id)));
+      unread = new Set(mineNow.filter((e) => !done.has(e.id)).map((e) => e.id));
+    }
+  }
   const emails: InboundEmail[] = [];
   for (const e of mineNow) {
-    const read = await readEmail(resend, e);
+    const read = await readEmail(resend, e, { model: Boolean(unread?.has(e.id)) });
     if (read) emails.push(read.email);
   }
   const now = { on: true, emails, ...(allowed ? { held } : {}) };

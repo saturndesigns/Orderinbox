@@ -1,6 +1,6 @@
 /** What the screens work out from the orders: status, counts, dates and the order the list is in. */
 import type { Lang } from "@/lib/i18n";
-import type { InboundFile } from "@/lib/inbound/email";
+import type { InboundFile, ReadLine } from "@/lib/inbound/email";
 import {
   NOW,
   UNITS,
@@ -242,8 +242,13 @@ function readPart(part: string, lang: Lang, all: Product[]) {
     // "one lamb kofta 1kg": the size on the end is part of what they called it. Looked up without it as well.
     const sized = found.length === 0 ? AMOUNT_LAST.exec(flat(words)) : null;
     if (sized?.[5]) {
-      const without = searchProducts(words.slice(0, sized[1].length), lang, all) as Product[];
+      const short = words.slice(0, sized[1].length).trim();
+      const without = searchProducts(short, lang, all) as Product[];
       if (without.length > 0) found = without;
+      // "one lamb kofta 1kg" says the amount twice, the second time with its unit: one kilo of it.
+      const again = sized[3] ? parseQty(sized[3]) : NUMBER_WORDS[sized[4]];
+      if (!first[4] && again === qty)
+        return { qty, unit: unitOf(sized[5]), words: short, amount: true, found: without };
     }
     return { qty, unit: unitOf(first[4]), words, amount: true, found };
   }
@@ -278,27 +283,55 @@ export function readTyped(text: string, lang: Lang, all: Product[], idOf: (n: nu
       .map((part) => ({ part, read: readPart(part, lang, all) }))
       // An amount with nothing after it ("2kg") names no product: not a line.
       .filter(({ read }) => read.words !== "")
-      .map(({ part, read }, i): Line => {
-        const { qty, unit, found } = read;
-        const base = { id: idOf(i + 1), qty, said: { en: part, el: part } };
-        if (found.length === 0)
-          return {
-            ...base,
-            unit: unit ?? "pcs",
-            productId: null,
-            state: "missing",
-            options: [],
-            asked: read.words,
-          };
-        return {
-          ...base,
-          unit: unit ?? found[0].unit,
-          productId: found[0].id,
-          state: found.length === 1 ? "sure" : "review",
-          options: found.length === 1 ? [] : found.slice(0, 3).map((x) => ({ productId: x.id, times: 0 })),
-        };
-      })
+      .map(({ part, read }, i) => lineOf(idOf(i + 1), read.qty, read.unit, part, read.words, read.found))
   );
+}
+
+/** A line: sure with one product found, to check with several, not found (in the customer's words) with none. */
+function lineOf(
+  id: string,
+  qty: number,
+  unit: UnitId | null,
+  said: string,
+  words: string,
+  found: Product[],
+): Line {
+  const base = { id, qty, said: { en: said, el: said } };
+  if (found.length === 0)
+    return { ...base, unit: unit ?? "pcs", productId: null, state: "missing", options: [], asked: words };
+  return {
+    ...base,
+    unit: unit ?? found[0].unit,
+    productId: found[0].id,
+    state: found.length === 1 ? "sure" : "review",
+    options: found.length === 1 ? [] : found.slice(0, 3).map((x) => ({ productId: x.id, times: 0 })),
+  };
+}
+
+/**
+ * Lines from what the language model read in a message. The model says how much of what; which product that is
+ * in the supplier's list is still looked up here. Where it says the words came from is kept only if those words
+ * really are in the message, so they can be marked there.
+ */
+export function linesFromRead(
+  read: ReadLine[],
+  body: string,
+  lang: Lang,
+  all: Product[],
+  idOf: (n: number) => string,
+): Line[] {
+  const text = body.normalize("NFC");
+  return read.slice(0, 80).map((r, i) => {
+    const words = r.words.normalize("NFC").trim();
+    let found = searchProducts(words, lang, all) as Product[];
+    const sized = found.length === 0 ? AMOUNT_LAST.exec(flat(words)) : null;
+    if (sized?.[5]) {
+      const without = searchProducts(words.slice(0, sized[1].length), lang, all) as Product[];
+      if (without.length > 0) found = without;
+    }
+    const said = r.said.normalize("NFC");
+    return lineOf(idOf(i + 1), r.qty, r.unit, said && text.includes(said) ? said : words, words, found);
+  });
 }
 
 /** Words a customer puts in front of what they want: "also add", "please send", "βάλε και". Not part of the line. */
@@ -768,7 +801,14 @@ export function sheetOrder(rows: string[][], all: Product[], idOf: (n: number) =
  * lines by sheetOrder; any other file is named on the order with why it was not read.
  */
 export function orderFromEmail(
-  email: { id: string; from: string; subject: string; text: string; files: InboundFile[] },
+  email: {
+    id: string;
+    from: string;
+    subject: string;
+    text: string;
+    files: InboundFile[];
+    read?: { lines: ReadLine[] };
+  },
   customers: Customer[],
   products: Product[],
   now: string,
@@ -805,7 +845,12 @@ export function orderFromEmail(
   // A line is an amount of something. Words with no amount are the customer talking ("Good morning", "thank
   // you"), and so are the words in front of a line ("also add 6 milk") and a closing "please".
   const asked = askedFor(inside.rest, lang, products);
-  const lines = readTyped(asked, lang, products, (n) => `${id}-${n}`).map((l) => ({
+  // When a language model has read the message, its reading is used; otherwise the rules above.
+  const lines = (
+    email.read
+      ? linesFromRead(email.read.lines, body, lang, products, (n) => `${id}-${n}`)
+      : readTyped(asked, lang, products, (n) => `${id}-${n}`)
+  ).map((l) => ({
     ...l,
     said: { en: l.said.en.normalize("NFC"), el: l.said.el.normalize("NFC") },
   }));

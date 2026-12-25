@@ -3,6 +3,8 @@
 import "server-only";
 import type { Resend } from "resend";
 import type { InboundEmail, InboundFile } from "@/lib/inbound/email";
+import { emailBody } from "@/lib/app/logic";
+import { modelOn, readWithModel } from "@/lib/inbound/model";
 import { MAX_FILE, readSheet, sheetKind } from "@/lib/inbound/sheet";
 
 /** An email as Resend lists it, before it is opened. */
@@ -54,15 +56,21 @@ async function rowsOf(
 }
 
 /**
- * The email in full, or null when Resend would not give it. `again` says a file could not be fetched this time:
+ * The email in full, or null when Resend would not give it. With `model`, the message is also read by the
+ * language model, when one is set up: asked for only for an email that is not an order yet, so each is read once. `again` says a file could not be fetched this time:
  * the email is handed over as it stands, and asked for afresh next time.
  */
 export async function readEmail(
   resend: Resend,
   e: Listed,
+  { model = false }: { model?: boolean } = {},
 ): Promise<{ email: InboundEmail; again: boolean } | null> {
   const had = kept.get(e.id);
-  if (had) return { email: had, again: false };
+  if (had) {
+    // Kept from an earlier look that had no need of the model; this one has.
+    if (model && !had.read) await withModel(had);
+    return { email: had, again: false };
+  }
   const full = await resend.emails.receiving.get(e.id);
   if (full.error || !full.data) return null;
   const files: InboundFile[] = [];
@@ -87,9 +95,17 @@ export async function readEmail(
     at: e.created_at,
     files,
   };
+  if (model) await withModel(email);
   if (!again) {
     if (kept.size > 500) kept.clear();
     kept.set(e.id, email);
   }
   return { email, again };
+}
+
+/** Adds the model's reading of the message to an email. Left off when there is no model or it gave no answer. */
+async function withModel(email: InboundEmail) {
+  if (!modelOn()) return;
+  const lines = await readWithModel(emailBody(email.text).body);
+  if (lines) email.read = { lines };
 }

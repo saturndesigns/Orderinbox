@@ -12,7 +12,12 @@ export type InboundEmail = {
   /** When it arrived, as an ISO date and time. */
   at: string;
   files: InboundFile[];
+  /** The items the message asks for, as a language model read them. Absent when the app's own rules are to read it. */
+  read?: { lines: ReadLine[] };
 };
+
+/** One item as the model read it: how much, in which unit if one was given, the customer's words for the product, and where in the message it was said. */
+export type ReadLine = { qty: number; unit: "kg" | "cs" | "pcs" | null; words: string; said: string };
 
 /** A file that came with an email. A spreadsheet is read on the server and its rows come along; nothing else is. */
 export type InboundFile = {

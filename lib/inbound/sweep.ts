@@ -108,7 +108,7 @@ async function sweep(hint: string | null, given: string | null): Promise<Swept> 
   for (const t of asked.take) {
     const item = here.find((h) => h.id === t.email_id);
     if (!item) continue;
-    const read = await readEmail(resend, item.e);
+    const read = await readEmail(resend, item.e, { model: true });
     // A file that would not come this time: left for the next look, when it may.
     if (!read || read.again) continue;
     orders.push({
