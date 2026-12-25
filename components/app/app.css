@@ -4117,6 +4117,11 @@ html.oi-under-sky {
     height: 44px;
     flex: 1 1 auto;
   }
+  /* The company's four pages sit two by two, not three and a stray one. */
+  .oi-settings .oi-acts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .oi-hero .oi-hero-statue {
     right: -46px;
     bottom: 44px;

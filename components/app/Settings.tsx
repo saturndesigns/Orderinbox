@@ -174,6 +174,9 @@ export function Settings() {
             <ViewLink to="team" className="oi-btn is-small">
               {t("Team")}
             </ViewLink>
+            <ViewLink to="chat" className="oi-btn is-small">
+              Viber · WhatsApp
+            </ViewLink>
             <ViewLink to="email" className="oi-btn is-small">
               Email
             </ViewLink>
