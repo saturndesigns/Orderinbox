@@ -244,14 +244,14 @@ export function Settings() {
 
         {real ? (
           <form method="post" action="/auth/signout">
-            <button type="submit" className="oi-btn">
+            <button type="submit" className="oi-btn is-phone-wide">
               <Icon name="out" size={14} />
               {t("Log out")}
             </button>
           </form>
         ) : (
           <div>
-            <a className="oi-btn" href={`${home}/login`}>
+            <a className="oi-btn is-phone-wide" href={`${home}/login`}>
               <Icon name="out" size={14} />
               {t("Log out")}
             </a>

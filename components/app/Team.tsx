@@ -362,7 +362,7 @@ function InviteForm() {
         ))}
       </div>
       <div>
-        <button type="submit" className="oi-btn is-ink" disabled={busy}>
+        <button type="submit" className="oi-btn is-ink is-phone-wide" disabled={busy}>
           {made ? t("Invite another person") : t("Send invite")}
         </button>
       </div>
