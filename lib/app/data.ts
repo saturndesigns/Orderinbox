@@ -298,12 +298,14 @@ export type Order = {
   /** A file that came with the order: its rows are read into lines. The message can ask for more lines of its own. */
   attachment?: {
     name: L;
-    kind: "sheet" | "pdf" | "image";
+    kind: "sheet" | "pdf" | "image" | "audio";
     /**
-     * Set on a real email's file that gave no lines, with why: not a kind that is read (a PDF, a photo, an old
-     * .xls), too big, damaged, or no order lines in it.
+     * Set on a real file that gave no lines, with why: not a kind that is read (an old .xls, a document), too
+     * big, could not be read, or no order lines in it.
      */
     unread?: "kind" | "size" | "broken" | "empty";
+    /** What a voice note says, written down. */
+    heard?: string;
     /** Where the file itself can be opened from, for a file that came with a real email. */
     href?: string;
   };

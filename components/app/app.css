@@ -1813,6 +1813,30 @@ a.oi-kpi:active {
 .oi-said .oi-file .oi-btn {
   flex: none;
 }
+.oi-said .oi-file > span:first-child {
+  position: relative;
+  overflow: hidden;
+}
+.oi-said .oi-file > span:first-child img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* What a voice note says, written down, under its file. */
+.oi-heard {
+  margin: 8px 0 0;
+  padding: 0 2px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.oi-heard .oi-sub {
+  display: block;
+  margin-bottom: 2px;
+}
 .oi mark {
   background: var(--review-bg);
   color: var(--ink);

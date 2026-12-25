@@ -176,13 +176,28 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
           )}
           <div className="oi-file">
             <span aria-hidden="true">
-              <Icon name={o.attachment.kind === "image" ? "image" : "sheet"} size={16} />
+              <Icon
+                name={
+                  o.attachment.kind === "image" ? "image" : o.attachment.kind === "audio" ? "mic" : "sheet"
+                }
+                size={16}
+              />
+              {/* A photo that came with a real email is shown small, over its icon; one that will not load leaves the icon. */}
+              {o.attachment.kind === "image" && o.attachment.href?.startsWith(FILE_LINK) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={o.attachment.href}
+                  alt=""
+                  loading="lazy"
+                  onError={(e) => (e.currentTarget.hidden = true)}
+                />
+              )}
             </span>
             <span>
               <b className="oi-clip">{o.attachment.name[lang]}</b>
               <span className="oi-sub oi-num">
                 {o.attachment.unread === "kind"
-                  ? t("Not read: only Excel (.xlsx) and CSV files are read so far")
+                  ? t("Not read: this kind of file isn’t read")
                   : o.attachment.unread === "size"
                     ? t("Not read: this file is too big")
                     : o.attachment.unread === "broken"
@@ -196,12 +211,18 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
               <a className="oi-btn is-small" href={o.attachment.href} target="_blank" rel="noreferrer">
                 {t("Open")}
               </a>
-            ) : (
+            ) : o.source === "typed" ? null : (
               <button type="button" className="oi-btn is-small" onClick={() => setAsked(true)}>
                 {t("Open")}
               </button>
             )}
           </div>
+          {o.attachment.heard && (
+            <p className="oi-heard">
+              <span className="oi-sub">{t("What was said")}</span>
+              {o.attachment.heard}
+            </p>
+          )}
           {/* A sample order has no real file behind it. */}
           <span className="oi-sub" aria-live="polite">
             {asked && t("This is sample data, so there is no file to open.")}

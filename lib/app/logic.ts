@@ -369,7 +369,7 @@ function tidy(line: string): string {
   return part.slice(LEAD_IN.exec(flat(part))?.[0].length ?? 0).trim();
 }
 /** The lines in a message's words: each part that gives an amount of something, without the talk around it. */
-function askedFor(text: string, lang: Lang, all: Product[]): string {
+export function askedFor(text: string, lang: Lang, all: Product[]): string {
   return (
     text
       .split(/[\n,;]+|[.!]\s+(?=\p{Lu})|\s+(?:and|και)\s+/u)
@@ -857,10 +857,20 @@ export function orderFromEmail(
   const inside = readHeading(body, customers, now);
   // A spreadsheet that came with it is read into lines; what stands above its headings can say who and when too.
   const file =
-    email.files.find((f) => f.rows) ?? email.files.find((f) => !/^image\/(gif|svg)/.test(f.type)) ?? null;
+    email.files.find((f) => f.rows) ??
+    email.files.find((f) => f.kind) ??
+    email.files.find((f) => !/^image\/(gif|svg)/.test(f.type)) ??
+    null;
+  // What voice notes that came with it say, written down.
+  const heard = email.files
+    .map((f) => f.heard ?? "")
+    .filter(Boolean)
+    .join("\n");
   const sheet = file?.rows ? sheetOrder(file.rows, products, (n) => `${id}-f${n}`) : null;
   const top = sheet ? readHeading(sheet.heading, customers, now) : null;
-  const code = inside.customer ?? top?.customer ?? around.customer;
+  // A voice note often opens with who is calling and when they want it.
+  const spoken = heard ? readHeading(heard, customers, now) : null;
+  const code = inside.customer ?? spoken?.customer ?? top?.customer ?? around.customer;
   const who = writer || sender || email.from;
   const customer = customers.find((c) => c.code === code) ?? {
     // Nobody the supplier knows by that name: the order is kept under the sender's, for a person to put right.
@@ -868,27 +878,57 @@ export function orderFromEmail(
     name: { en: who, el: who },
   };
   const day =
-    inside.day ?? top?.day ?? around.day ?? readHeading("tomorrow", customers, now).day ?? now.slice(0, 10);
-  const time = inside.time ?? top?.time ?? around.time ?? "07:00";
+    inside.day ??
+    spoken?.day ??
+    top?.day ??
+    around.day ??
+    readHeading("tomorrow", customers, now).day ??
+    now.slice(0, 10);
+  const time = inside.time ?? spoken?.time ?? top?.time ?? around.time ?? "07:00";
   // A line is an amount of something. Words with no amount are the customer talking ("Good morning", "thank
   // you"), and so are the words in front of a line ("also add 6 milk") and a closing "please".
   const asked = askedFor(inside.rest, lang, products);
-  // When a language model has read the message, its reading is used; otherwise the rules above.
-  const lines = (
-    email.read
-      ? linesFromRead(email.read.lines, body, lang, products, (n) => `${id}-${n}`)
-      : readTyped(asked, lang, products, (n) => `${id}-${n}`)
-  ).map((l) => ({
+  // When a language model has read the message, its reading is used; otherwise the rules above. The model also
+  // reads any photo, PDF or voice note, and says which each line came from; the rules can read a voice note's words.
+  const tidy = (l: Line) => ({
     ...l,
     said: { en: l.said.en.normalize("NFC"), el: l.said.el.normalize("NFC") },
-  }));
+  });
+  const read = email.read?.lines.slice(0, 80);
+  const all = read
+    ? linesFromRead(read, heard ? `${body}\n${heard}` : body, lang, products, (n) => `${id}-${n}`).map(tidy)
+    : readTyped(asked, lang, products, (n) => `${id}-${n}`).map(tidy);
+  // Lines the message itself asks for, and lines read out of a file that came with it.
+  const lines = read ? all.filter((_, i) => !read[i].file) : all;
+  const inFile = read
+    ? all.filter((_, i) => read[i].file)
+    : spoken
+      ? readTyped(
+          askedFor(spoken.rest, /[\u0370-\u03ff]/.test(heard) ? "el" : "en", products),
+          /[\u0370-\u03ff]/.test(heard) ? "el" : "en",
+          products,
+          (n) => `${id}-v${n}`,
+        ).map(tidy)
+      : [];
   const kind = !file
     ? null
     : /sheet|excel|csv/.test(file.type) || /\.(xlsx?|csv)$/i.test(file.name)
       ? "sheet"
-      : /pdf/.test(file.type) || /\.pdf$/i.test(file.name)
-        ? "pdf"
-        : "image";
+      : (file.kind ?? (/pdf/.test(file.type) || /\.pdf$/i.test(file.name) ? "pdf" : "image"));
+  // Why a photo, PDF or voice note gave nothing: it could not be read, or it was read and held no order lines.
+  const unreadMedia =
+    file?.problem ??
+    (file?.kind === "audio"
+      ? file.heard === undefined
+        ? ("broken" as const)
+        : inFile.length === 0
+          ? ("empty" as const)
+          : undefined
+      : file?.seen
+        ? inFile.length === 0
+          ? ("empty" as const)
+          : undefined
+        : ("broken" as const));
   return {
     id,
     customer,
@@ -899,7 +939,7 @@ export function orderFromEmail(
     bye: { en: "", el: "" },
     // With a file, the lines read here are the ones the message asked for in its own words.
     lines: file
-      ? [...lines.map((l) => ({ ...l, from: "message" as const })), ...(sheet?.lines ?? [])]
+      ? [...lines.map((l) => ({ ...l, from: "message" as const })), ...(sheet?.lines ?? []), ...inFile]
       : lines,
     sent: false,
     edited: false,
@@ -917,7 +957,12 @@ export function orderFromEmail(
               ? sheet.lines.length === 0
                 ? { unread: "empty" as const }
                 : {}
-              : { unread: file.problem ?? ("kind" as const) }),
+              : file.kind
+                ? unreadMedia
+                  ? { unread: unreadMedia }
+                  : {}
+                : { unread: file.problem ?? ("kind" as const) }),
+            ...(file.heard ? { heard: file.heard.normalize("NFC").slice(0, 1500) } : {}),
           },
         }
       : {}),

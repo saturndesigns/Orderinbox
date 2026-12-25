@@ -8,6 +8,7 @@
 import "server-only";
 import { PRODUCTS } from "@/lib/app/data";
 import type { ReadLine } from "@/lib/inbound/email";
+import { plainName, type Seen } from "@/lib/inbound/media";
 
 const TOOL = "record_order";
 const SYSTEM = `You read orders that customers send to a food wholesaler in Greece. They write in Greek or English, often in a hurry. You are given one message. List every item the customer is asking for, in the order it is written, by calling ${TOOL}.
@@ -20,6 +21,9 @@ For each item give:
 
 - matches: the codes of the products on the wholesaler's product list that the customer could mean, most likely first, three at most. You are given the list, one product per line as "code | name | name in Greek | unit it is sold by". Give one code when it is clear which product they mean. Give several when their words fit more than one product: "cheese" fits every cheese on the list, and "feta" fits every size of feta when they did not say a size. Give none when nothing on the list is what they asked for. Never offer a product that is a different thing because its name looks similar.
 - sure: true only when exactly one product on the list is clearly the one they mean.
+- source: 0 for an item the message itself asks for. When attachments come with the message, the number of the attachment the item was read from.
+
+Attachments, when there are any, are numbered and are part of the order: a photo of a written or printed list, a PDF order form, or a voice note already written down as text. Read the items from them as carefully as from the message. For an item read from a photo or PDF, "said" is the item as it is written there. Handwriting can be hard to read: give your best reading in "product", and when you cannot tell what a line says, leave it out; never invent an item. Do not list the same item twice when the message and an attachment both ask for it.
 
 Use your own judgement about what the customer means, as an experienced order clerk would. Amounts can come before or after the product, as digits or as words, and a customer may say the same amount twice.
 
@@ -41,8 +45,9 @@ const SCHEMA = {
           said: { type: "string" },
           matches: { type: "array", items: { type: "string" } },
           sure: { type: "boolean" },
+          source: { type: "integer" },
         },
-        required: ["quantity", "unit", "product", "said", "matches", "sure"],
+        required: ["quantity", "unit", "product", "said", "matches", "sure", "source"],
       },
     },
   },
@@ -96,7 +101,11 @@ const catalogue = () =>
     .join("\n")}\n</products>`;
 
 /** Asks the model once and hands back what it put in the tool call, unchecked. Null when it gave no answer. */
-async function ask(system: string, schema: object, content: string): Promise<Record<string, unknown> | null> {
+async function ask(
+  system: string,
+  schema: object,
+  content: string | object[],
+): Promise<Record<string, unknown> | null> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key || !within()) return null;
   const post = (kept: boolean) =>
@@ -116,7 +125,8 @@ async function ask(system: string, schema: object, content: string): Promise<Rec
         tools: [{ name: TOOL, description: "Records the items the customer ordered.", input_schema: schema }],
         tool_choice: { type: "tool", name: TOOL },
       }),
-      signal: AbortSignal.timeout(12_000),
+      // Looking at pictures takes longer than reading a few words.
+      signal: AbortSignal.timeout(typeof content === "string" ? 12_000 : 40_000),
     });
   try {
     let res = await post(true);
@@ -147,7 +157,7 @@ async function ask(system: string, schema: object, content: string): Promise<Rec
 }
 
 /** The model's items, each field checked before it is used. Null when it handed back no list. */
-function linesOf(lines: unknown): ReadLine[] | null {
+function linesOf(lines: unknown, files: string[] = []): ReadLine[] | null {
   if (!Array.isArray(lines)) return null;
   const known = new Set(PRODUCTS.map((p) => p.id));
   const out: ReadLine[] = [];
@@ -158,7 +168,7 @@ function linesOf(lines: unknown): ReadLine[] | null {
       typeof quantity === "number" && Number.isFinite(quantity) ? Math.round(quantity * 1000) / 1000 : 0;
     const words = typeof product === "string" ? product.trim().slice(0, 120) : "";
     if (qty <= 0 || qty > 99_999 || !words) continue;
-    const { matches, sure } = l as Record<string, unknown>;
+    const { matches, sure, source } = l as Record<string, unknown>;
     // Only codes that are on the list, each once. Left off altogether when the model did not choose.
     const picks = Array.isArray(matches)
       ? [...new Set(matches.filter((m): m is string => typeof m === "string" && known.has(m)))].slice(0, 3)
@@ -169,18 +179,56 @@ function linesOf(lines: unknown): ReadLine[] | null {
       words,
       said: typeof said === "string" ? said.trim().slice(0, 300) : "",
       ...(picks ? { picks, sure: sure === true && picks.length === 1 } : {}),
+      // Only an attachment that was really handed over can be named as where an item came from.
+      ...(typeof source === "number" && files[source - 1] ? { file: files[source - 1] } : {}),
     });
   }
   return out;
 }
 
-/** The items a message asks for, as the model reads it. Null when there is no model or it gave no usable answer. */
-export async function readWithModel(message: string): Promise<ReadLine[] | null> {
+/** What came with a message, for the model: a picture or PDF to look at, or a voice note already in words. */
+export type Attached = { id: string; name: string } & ({ seen: Seen } | { heard: string });
+
+/** The message and what came with it, as the model is handed them: each attachment numbered from one. */
+function parts(text: string, attached: Attached[]): string | object[] {
+  const message = `<message>\n${text}\n</message>`;
+  if (attached.length === 0) return message;
+  const blocks: object[] = [{ type: "text", text: message }];
+  attached.forEach((a, i) => {
+    const head = `<attachment number="${i + 1}" name="${plainName(a.name)}"`;
+    if ("heard" in a) {
+      blocks.push({
+        type: "text",
+        text: `${head} kind="voice note, written down">\n${a.heard.slice(0, 4000)}\n</attachment>`,
+      });
+      return;
+    }
+    blocks.push({ type: "text", text: `${head} kind="${a.seen.kind === "pdf" ? "PDF" : "photo"}">` });
+    blocks.push(
+      a.seen.kind === "pdf"
+        ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: a.seen.data } }
+        : { type: "image", source: { type: "base64", media_type: a.seen.mediaType, data: a.seen.data } },
+    );
+    blocks.push({ type: "text", text: "</attachment>" });
+  });
+  return blocks;
+}
+
+/**
+ * The items a message asks for, as the model reads it, with those in any photo, PDF or voice note that came
+ * with it. Null when there is no model or it gave no usable answer.
+ */
+export async function readWithModel(message: string, attached: Attached[] = []): Promise<ReadLine[] | null> {
   if (!modelOn()) return null;
   const text = message.trim().slice(0, 6000);
-  if (!/\p{L}/u.test(text)) return [];
-  const got = await ask(SYSTEM, SCHEMA, `<message>\n${text}\n</message>`);
-  return got ? linesOf(got.lines) : null;
+  if (attached.length === 0 && !/\p{L}/u.test(text)) return [];
+  const got = await ask(SYSTEM, SCHEMA, parts(text, attached));
+  return got
+    ? linesOf(
+        got.lines,
+        attached.map((a) => a.id),
+      )
+    : null;
 }
 
 /**

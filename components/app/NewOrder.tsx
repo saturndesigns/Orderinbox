@@ -14,7 +14,16 @@ import {
   type Order,
   type UnitId,
 } from "@/lib/app/data";
-import { linesFromRead, parseQty, qtyText, readHeading, readTyped, when } from "@/lib/app/logic";
+import {
+  askedFor,
+  linesFromRead,
+  parseQty,
+  qtyText,
+  readHeading,
+  readTyped,
+  sheetOrder,
+  when,
+} from "@/lib/app/logic";
 import type { ReadLine } from "@/lib/inbound/email";
 import type { Lang, T } from "@/lib/i18n";
 import { useApp } from "@/components/app/app";
@@ -69,6 +78,28 @@ export default function NewOrder({
       )}
     </dialog>
   );
+}
+
+/**
+ * A photo as it is sent to be read: no bigger than it needs to be for handwriting, and upright. A phone's
+ * photo is several megabytes, more than one request may carry. Anything that is not a picture goes as it is.
+ */
+async function smaller(file: File): Promise<Blob> {
+  if (!file.type.startsWith("image/")) return file;
+  try {
+    const picture = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const by = Math.min(1, 1600 / Math.max(picture.width, picture.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(picture.width * by));
+    canvas.height = Math.max(1, Math.round(picture.height * by));
+    canvas.getContext("2d")?.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    picture.close();
+    const made = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+    return made ?? file;
+  } catch {
+    // A picture the browser cannot open goes as it is; the server may still manage it.
+    return file;
+  }
 }
 
 type Speaking = "idle" | "listening" | "working";
@@ -342,6 +373,9 @@ function Form({
   // Two ways in: pick each product, or write the order as the customer said it and let the reader lay it out.
   const [how, setHow] = useState<"pick" | "write" | "file">("write");
   const [file, setFile] = useState<string>("");
+  // The file itself, for a signed-in company: it is sent to be read. Why it gave no order, when it did not.
+  const picked = useRef<File | null>(null);
+  const [fileWrong, setFileWrong] = useState("");
   const [words, setWords] = useState("");
   const [speaking, setSpeaking] = useState<Speaking>("idle");
   const [reading, setReading] = useState(false);
@@ -463,8 +497,78 @@ function Form({
       sent: false,
       edited: false,
     });
+    if (how === "file" && real && picked.current) {
+      // A signed-in company's file is really read: a spreadsheet's rows, the items in a photo or PDF, or the
+      // words of a voice note. Nothing is added unless lines came out of it.
+      const chosen = picked.current;
+      const idOf = (n: number) => `${nextId}-${n}`;
+      const why = (problem: unknown) =>
+        problem === "size"
+          ? t("Not read: this file is too big")
+          : problem === "kind"
+            ? t("Not read: this kind of file isn’t read")
+            : problem === "empty"
+              ? t("No order lines found in this file")
+              : t("This file couldn’t be read");
+      setReading(true);
+      setFileWrong("");
+      void (async () => {
+        try {
+          const body = await smaller(chosen);
+          if (body.size > 4_200_000) return setFileWrong(why("size"));
+          const res = await fetch("/api/read/file", {
+            method: "POST",
+            headers: {
+              "Content-Type": body.type || "application/octet-stream",
+              "X-File-Name": encodeURIComponent(chosen.name),
+            },
+            body,
+          });
+          const got = res.status === 413 ? { problem: "size" } : await res.json().catch(() => null);
+          if (!got || got.problem) return setFileWrong(why(got?.problem));
+          const heard = typeof got.heard === "string" ? got.heard : "";
+          const spoken: Lang = /[\u0370-\u03ff]/.test(heard) ? "el" : "en";
+          const lines: Line[] = Array.isArray(got.rows)
+            ? sheetOrder(got.rows, PRODUCTS, idOf).lines
+            : Array.isArray(got.lines)
+              ? linesFromRead(got.lines as ReadLine[], heard, heard ? spoken : lang, PRODUCTS, idOf)
+              : heard
+                ? readTyped(
+                    askedFor(readHeading(heard, all, NOW).rest, spoken, PRODUCTS),
+                    spoken,
+                    PRODUCTS,
+                    idOf,
+                  )
+                : [];
+          // A voice note that was heard but gave no lines is not thrown away: its words go into the box to be
+          // put right and read from there.
+          if (lines.length === 0 && heard.trim()) {
+            setWords(heard.trim());
+            setTried(false);
+            return setHow("write");
+          }
+          if (lines.length === 0) return setFileWrong(why("empty"));
+          const kind =
+            got.kind === "sheet" || got.kind === "pdf" || got.kind === "audio" ? got.kind : "image";
+          await onAdd({
+            ...order(lines),
+            ...(got.kind !== "sheet" && Array.isArray(got.lines) ? { readBy: "model" as const } : {}),
+            attachment: {
+              name: { en: chosen.name, el: chosen.name },
+              kind,
+              ...(heard ? { heard: heard.slice(0, 1500) } : {}),
+            },
+          });
+        } catch {
+          setFileWrong(why("broken"));
+        } finally {
+          setReading(false);
+        }
+      })();
+      return;
+    }
     if (how === "file") {
-      // Nothing reads the file yet: every upload becomes the same sample lines, as the reader would return them.
+      // The open sample has nothing behind it to read a file: every upload becomes the same sample lines.
       const kind = /\.(xlsx?|csv)$/i.test(file) ? "sheet" : /\.pdf$/i.test(file) ? "pdf" : "image";
       setReading(true);
       setTimeout(
@@ -679,13 +783,19 @@ function Form({
               <input
                 type="file"
                 className="oi-sr"
-                accept=".xlsx,.xls,.csv,.pdf,image/*"
-                onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")}
+                accept=".xlsx,.xls,.csv,.pdf,image/*,audio/*,.ogg,.opus,.m4a"
+                onChange={(e) => {
+                  picked.current = e.target.files?.[0] ?? null;
+                  setFile(picked.current?.name ?? "");
+                  setFileWrong("");
+                }}
               />
               <Icon name={file ? "check" : "up"} size={16} />
               <span>
                 <b className="oi-clip">{file || t("Choose a file")}</b>
-                <span className="oi-sub">{t("Excel, CSV, PDF or a photo of a written order")}</span>
+                <span className="oi-sub">
+                  {t("Excel, CSV, PDF, a photo of a written order, or a voice note")}
+                </span>
               </span>
             </label>
             <span className="oi-sub">
@@ -696,6 +806,11 @@ function Form({
             {tried && file === "" && (
               <span className="oi-wrong" role="alert">
                 {t("Choose a file first")}
+              </span>
+            )}
+            {fileWrong && (
+              <span className="oi-wrong" role="alert">
+                {fileWrong}
               </span>
             )}
           </div>

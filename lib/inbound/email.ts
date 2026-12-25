@@ -27,17 +27,30 @@ export type ReadLine = {
   picks?: string[];
   /** Set when the model is certain the first pick is the product meant. */
   sure?: boolean;
+  /** The file the item was read from: a photo, a PDF, or a voice note. Absent for an item the message asks for. */
+  file?: string;
 };
 
-/** A file that came with an email. A spreadsheet is read on the server and its rows come along; nothing else is. */
+/**
+ * A file that came with an email. A spreadsheet is read on the server and its rows come along. A photo or a PDF
+ * is looked at by the language model, and a voice note is turned into words; the file itself never leaves the server.
+ */
 export type InboundFile = {
   id: string;
   name: string;
   type: string;
+  /** How big it is, in bytes. */
+  size?: number;
   /** The rows of the first sheet, each a list of cells as text. */
   rows?: string[][];
-  /** Why there are no rows. */
+  /** Why it was not read. */
   problem?: SheetProblem;
+  /** What a file that is not a spreadsheet is. */
+  kind?: "image" | "pdf" | "audio";
+  /** Set once the model has looked at a photo or PDF. */
+  seen?: boolean;
+  /** What a voice note says, written down. */
+  heard?: string;
 };
 
 /** An email from an address the supplier has not allowed: named, but not opened or read, until a person decides. */

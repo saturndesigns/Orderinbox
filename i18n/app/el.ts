@@ -128,8 +128,8 @@ const el: Dict = {
   "No lines could be read from this email.": "Δεν διαβάστηκαν γραμμές από αυτό το email.",
   "Show less": "Λιγότερα",
   Open: "Άνοιγμα",
-  "Not read: only Excel (.xlsx) and CSV files are read so far":
-    "Δεν διαβάστηκε: προς το παρόν διαβάζονται μόνο αρχεία Excel (.xlsx) και CSV",
+  "Not read: this kind of file isn’t read": "Δεν διαβάστηκε: αυτό το είδος αρχείου δεν διαβάζεται",
+  "What was said": "Τι ειπώθηκε",
   "Not read: this file is too big": "Δεν διαβάστηκε: το αρχείο είναι πολύ μεγάλο",
   "This file couldn’t be read": "Το αρχείο δεν μπόρεσε να διαβαστεί",
   "In the file: “{words}”": "Στο αρχείο: «{words}»",
@@ -250,7 +250,8 @@ const el: Dict = {
     "Το κείμενο δεν λέει πότε τη θέλει. Όρισε την παράδοση παρακάτω.",
   "The customer’s file": "Το αρχείο του πελάτη",
   "Choose a file": "Διάλεξε αρχείο",
-  "Excel, CSV, PDF or a photo of a written order": "Excel, CSV, PDF ή φωτογραφία χειρόγραφης παραγγελίας",
+  "Excel, CSV, PDF, a photo of a written order, or a voice note":
+    "Excel, CSV, PDF, φωτογραφία χειρόγραφης παραγγελίας ή ηχητικό μήνυμα",
   "Choose a file first": "Διάλεξε πρώτα ένα αρχείο",
   "Pick products": "Διάλεξε προϊόντα",
   "Order Inbox reads it into lines and marks any it is unsure of. You check them before sending.":
