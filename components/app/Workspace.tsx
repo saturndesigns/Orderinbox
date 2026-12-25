@@ -942,13 +942,6 @@ export default function Workspace({
                   title={t("Order queue")}
                   note={t("Orders that still need someone, soonest delivery first.")}
                 >
-                  {/* For an order taken at the desk or on a call: typed in, it joins the queue like the rest. */}
-                  {loaded && (
-                    <button type="button" className="oi-btn" onClick={() => setNewOpen(true)}>
-                      <Icon name="plus" />
-                      {t("Add order")}
-                    </button>
-                  )}
                   <SendReady />
                 </PageHead>
                 <OrderList
@@ -1068,10 +1061,16 @@ export default function Workspace({
             say(fill(t("Customer changed to {name}"), { name: to.name[lang] }));
           }}
         />
-        {/* On the dashboard, "Add order" floats in the corner, in reach of a thumb however far the page has
-            scrolled: the page opens here, and a customer on the phone will not wait for a change of screen. */}
-        {view === "overview" && loaded && (
-          <button type="button" className="oi-fab" onClick={() => setNewOpen(true)}>
+        {/* On the dashboard and the queue, "Add order" floats in the corner, in reach of a thumb however far the
+            page has scrolled: a customer on the phone will not wait for a change of screen. It says what it is
+            while the page is at the top, and draws in to its plus once the page has moved. */}
+        {(view === "overview" || view === "queue") && loaded && (
+          <button
+            type="button"
+            className={scrolled ? "oi-fab is-small" : "oi-fab"}
+            aria-label={t("Add order")}
+            onClick={() => setNewOpen(true)}
+          >
             <Icon name="plus" size={20} stroke={2.2} />
             <span>{t("Add order")}</span>
           </button>

@@ -3129,8 +3129,9 @@ a.oi-kpi:active {
   box-shadow: 0 12px 32px #18181b33;
   animation: oi-toast 280ms var(--ease-out);
 }
-/* "Add order", floating over the dashboard: a labelled pill in the corner on a computer, a round button above
-   the tab bar on a phone. It sits outside the page, so the page's own layout never moves it. */
+/* "Add order", floating over the dashboard and the queue. With the page at the top it is a pill that says what
+   it is; once the page has scrolled the words draw in and it is a round plus. It sits outside the page, so the
+   page's own layout never moves it. */
 .oi .oi-fab {
   position: fixed;
   right: 24px;
@@ -3138,9 +3139,8 @@ a.oi-kpi:active {
   z-index: 5;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   height: 48px;
-  padding: 0 18px 0 14px;
+  padding: 0 14px;
   border: 0;
   border-radius: 24px;
   background: var(--brand);
@@ -3155,6 +3155,27 @@ a.oi-kpi:active {
     background-color 120ms,
     scale 120ms;
 }
+.oi .oi-fab svg {
+  flex: none;
+}
+.oi .oi-fab span {
+  max-width: 260px;
+  margin-left: 8px;
+  padding-right: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width 220ms var(--ease-out),
+    margin-left 220ms var(--ease-out),
+    padding-right 220ms var(--ease-out),
+    opacity 140ms;
+}
+.oi .oi-fab.is-small span {
+  max-width: 0;
+  margin-left: 0;
+  padding-right: 0;
+  opacity: 0;
+}
 .oi .oi-fab:active {
   scale: 0.97;
 }
@@ -3166,6 +3187,13 @@ a.oi-kpi:active {
   .oi .oi-fab:hover {
     background: var(--brand-deep);
   }
+}
+/* A message rises clear of the button, and the last of the page can be scrolled out from under it. */
+.oi:has(.oi-fab) .oi-toast {
+  bottom: 84px;
+}
+.oi:has(.oi-fab) .oi-page {
+  padding-bottom: 88px;
 }
 @keyframes oi-toast {
   from {
@@ -4164,20 +4192,9 @@ html.oi-under-sky {
   .oi .oi-fab {
     right: 16px;
     bottom: calc(76px + env(safe-area-inset-bottom));
-    width: 56px;
     height: 56px;
-    padding: 0;
-    justify-content: center;
-    border-radius: 50%;
-  }
-  /* Its name is still read out; only the plus is drawn. */
-  .oi .oi-fab span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    padding: 0 18px;
+    border-radius: 28px;
   }
   /* A message rises clear of the button, and the last of the page can be scrolled out from under it. */
   .oi:has(.oi-fab) .oi-toast {
