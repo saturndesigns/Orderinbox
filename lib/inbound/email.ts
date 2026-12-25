@@ -17,7 +17,17 @@ export type InboundEmail = {
 };
 
 /** One item as the model read it: how much, in which unit if one was given, the customer's words for the product, and where in the message it was said. */
-export type ReadLine = { qty: number; unit: "kg" | "cs" | "pcs" | null; words: string; said: string };
+export type ReadLine = {
+  qty: number;
+  unit: "kg" | "cs" | "pcs" | null;
+  words: string;
+  said: string;
+  /** The model's choice from the product list, most likely first; empty when it found nothing that fits.
+   *  Absent when it was not asked to choose, and the words are then matched by the app's own search. */
+  picks?: string[];
+  /** Set when the model is certain the first pick is the product meant. */
+  sure?: boolean;
+};
 
 /** A file that came with an email. A spreadsheet is read on the server and its rows come along; nothing else is. */
 export type InboundFile = {

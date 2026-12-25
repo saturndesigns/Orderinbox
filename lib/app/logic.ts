@@ -328,14 +328,27 @@ export function linesFromRead(
   const text = body.normalize("NFC");
   return read.slice(0, 80).map((r, i) => {
     const words = r.words.normalize("NFC").trim();
+    const said = r.said.normalize("NFC");
+    const heard = said && text.includes(said) ? said : words;
+    // The model chose from the product list: one it is sure of is taken, anything less is offered for a person
+    // to choose. Where it found nothing, the app's own search may still offer something, never more than offer.
+    if (r.picks) {
+      const picked = r.picks
+        .map((id) => all.find((x) => x.id === id))
+        .filter((x): x is Product => Boolean(x));
+      const offer = picked.length > 0 ? picked : (searchProducts(words, lang, all) as Product[]);
+      const line = lineOf(idOf(i + 1), r.qty, r.unit, heard, words, offer);
+      return offer.length === 1 && !(picked.length === 1 && r.sure)
+        ? { ...line, state: "review" as const, options: [{ productId: offer[0].id, times: 0 }] }
+        : line;
+    }
     let found = searchProducts(words, lang, all) as Product[];
     const sized = found.length === 0 ? AMOUNT_LAST.exec(flat(words)) : null;
     if (sized?.[5]) {
       const without = searchProducts(words.slice(0, sized[1].length), lang, all) as Product[];
       if (without.length > 0) found = without;
     }
-    const said = r.said.normalize("NFC");
-    return lineOf(idOf(i + 1), r.qty, r.unit, said && text.includes(said) ? said : words, words, found);
+    return lineOf(idOf(i + 1), r.qty, r.unit, heard, words, found);
   });
 }
 

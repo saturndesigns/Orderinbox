@@ -6,6 +6,7 @@
 // is checked field by field before any of it is used, so nothing written in an email can do more than show up
 // as a line for a person to approve.
 import "server-only";
+import { PRODUCTS } from "@/lib/app/data";
 import type { ReadLine } from "@/lib/inbound/email";
 
 const TOOL = "record_order";
@@ -16,6 +17,9 @@ For each item give:
 - unit: "kg" for a weight in kilos (turn grams into kilos), "cs" for cases, boxes, κιβώτια or κούτες, "pcs" for single pieces, bottles, packs or τεμάχια, "none" when they gave no unit.
 - product: the customer's own words for the product, in their language, without the quantity or the unit. Keep a pack size when it is part of what the product is called ("olive oil 5 L").
 - said: the exact stretch of the message this item came from, copied character for character.
+
+- matches: the codes of the products on the wholesaler's product list that the customer could mean, most likely first, three at most. You are given the list, one product per line as "code | name | name in Greek | unit it is sold by". Give one code when it is clear which product they mean. Give several when their words fit more than one product: "cheese" fits every cheese on the list, and "feta" fits every size of feta when they did not say a size. Give none when nothing on the list is what they asked for. Never offer a product that is a different thing because its name looks similar.
+- sure: true only when exactly one product on the list is clearly the one they mean.
 
 Use your own judgement about what the customer means, as an experienced order clerk would. Amounts can come before or after the product, as digits or as words, and a customer may say the same amount twice.
 
@@ -35,8 +39,10 @@ const SCHEMA = {
           unit: { type: "string", enum: ["kg", "cs", "pcs", "none"] },
           product: { type: "string" },
           said: { type: "string" },
+          matches: { type: "array", items: { type: "string" } },
+          sure: { type: "boolean" },
         },
-        required: ["quantity", "unit", "product", "said"],
+        required: ["quantity", "unit", "product", "said", "matches", "sure"],
       },
     },
   },
@@ -83,24 +89,39 @@ const within = () => {
   return true;
 };
 
+/** The product list as the model is shown it. The same for every message, so the model's side can keep it ready. */
+const catalogue = () =>
+  `<products>\n${PRODUCTS.slice(0, 2000)
+    .map((p) => `${p.id} | ${p.name.en} | ${p.name.el} | ${p.unit}`)
+    .join("\n")}\n</products>`;
+
 /** Asks the model once and hands back what it put in the tool call, unchecked. Null when it gave no answer. */
 async function ask(system: string, schema: object, content: string): Promise<Record<string, unknown> | null> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key || !within()) return null;
-  try {
-    const res = await fetch(`${process.env.ANTHROPIC_BASE_URL ?? "https://api.anthropic.com"}/v1/messages`, {
+  const post = (kept: boolean) =>
+    fetch(`${process.env.ANTHROPIC_BASE_URL ?? "https://api.anthropic.com"}/v1/messages`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
         model: process.env.ORDER_MODEL ?? "claude-haiku-5-5",
         max_tokens: 3000,
-        system,
+        // The instructions and the product list do not change from one message to the next. Marked to be kept, a
+        // long list is read at a fraction of the price after the first message.
+        system: [
+          { type: "text", text: system },
+          { type: "text", text: catalogue(), ...(kept ? { cache_control: { type: "ephemeral" } } : {}) },
+        ],
         messages: [{ role: "user", content }],
         tools: [{ name: TOOL, description: "Records the items the customer ordered.", input_schema: schema }],
         tool_choice: { type: "tool", name: TOOL },
       }),
       signal: AbortSignal.timeout(12_000),
     });
+  try {
+    let res = await post(true);
+    // Should the request be refused as badly formed, it is asked once more the plain way.
+    if (res.status === 400) res = await post(false);
     // Said in the server's own log, with nothing from the message: a wrong key or model name shows up here.
     if (!res.ok) {
       console.warn(`order model: answered ${res.status}`);
@@ -128,6 +149,7 @@ async function ask(system: string, schema: object, content: string): Promise<Rec
 /** The model's items, each field checked before it is used. Null when it handed back no list. */
 function linesOf(lines: unknown): ReadLine[] | null {
   if (!Array.isArray(lines)) return null;
+  const known = new Set(PRODUCTS.map((p) => p.id));
   const out: ReadLine[] = [];
   for (const l of lines.slice(0, 80)) {
     if (!l || typeof l !== "object") continue;
@@ -136,11 +158,17 @@ function linesOf(lines: unknown): ReadLine[] | null {
       typeof quantity === "number" && Number.isFinite(quantity) ? Math.round(quantity * 1000) / 1000 : 0;
     const words = typeof product === "string" ? product.trim().slice(0, 120) : "";
     if (qty <= 0 || qty > 99_999 || !words) continue;
+    const { matches, sure } = l as Record<string, unknown>;
+    // Only codes that are on the list, each once. Left off altogether when the model did not choose.
+    const picks = Array.isArray(matches)
+      ? [...new Set(matches.filter((m): m is string => typeof m === "string" && known.has(m)))].slice(0, 3)
+      : undefined;
     out.push({
       qty,
       unit: unit === "kg" || unit === "cs" || unit === "pcs" ? unit : null,
       words,
       said: typeof said === "string" ? said.trim().slice(0, 300) : "",
+      ...(picks ? { picks, sure: sure === true && picks.length === 1 } : {}),
     });
   }
   return out;
