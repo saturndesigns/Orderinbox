@@ -469,7 +469,9 @@ export default function Workspace({
         soon = setTimeout(() => void look(), 500);
       })
       .subscribe();
-    const every = setInterval(look, 30_000);
+    // Every eight seconds while the screen is being looked at; a screen in the background waits until it is
+    // looked at again, and then looks at once.
+    const every = setInterval(() => document.visibilityState === "visible" && void look(), 8_000);
     const back = () => document.visibilityState === "visible" && look();
     document.addEventListener("visibilitychange", back);
     return () => {

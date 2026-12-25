@@ -37,7 +37,7 @@ export async function GET() {
   // The answer is shared for a few seconds between people looking at once, as long as the lists are the same.
   const cacheKey = `${address}|${allowed ? [...allowed].sort().join(",") : "*"}|${[...ignored].sort().join(",")}`;
   const recent = last.get(cacheKey);
-  if (recent && Date.now() - recent.at < 10_000) return answer(recent.answer);
+  if (recent && Date.now() - recent.at < 4_000) return answer(recent.answer);
 
   const resend = new Resend(key);
   const list = await resend.emails.receiving.list({ limit: 50 });
