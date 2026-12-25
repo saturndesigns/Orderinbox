@@ -877,6 +877,7 @@ export function orderFromEmail(
     edited: false,
     emailId: email.id,
     raw: body.normalize("NFC"),
+    ...(email.read ? { readBy: "model" as const } : {}),
     ...(file && kind
       ? {
           attachment: {

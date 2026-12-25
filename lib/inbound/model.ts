@@ -77,7 +77,11 @@ export async function readWithModel(message: string): Promise<ReadLine[] | null>
       }),
       signal: AbortSignal.timeout(12_000),
     });
-    if (!res.ok) return null;
+    // Said in the server's own log, with nothing from the email: a wrong key or model name shows up here.
+    if (!res.ok) {
+      console.warn(`order model: answered ${res.status}`);
+      return null;
+    }
     const got: unknown = await res.json();
     const blocks = (got as { content?: unknown })?.content;
     if (!Array.isArray(blocks)) return null;
@@ -108,6 +112,7 @@ export async function readWithModel(message: string): Promise<ReadLine[] | null>
     }
     return out;
   } catch {
+    console.warn("order model: no answer in time");
     return null;
   }
 }

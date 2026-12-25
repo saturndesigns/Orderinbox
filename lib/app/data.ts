@@ -285,6 +285,8 @@ export type Order = {
   received: string;
   /** Local date and time of delivery, "2026-12-23T07:00". */
   delivery: string;
+  /** Set when a language model read the message's words. Absent when the app's own rules did. */
+  readBy?: "model";
   /** A file that came with the order: its rows are read into lines. The message can ask for more lines of its own. */
   attachment?: {
     name: L;
