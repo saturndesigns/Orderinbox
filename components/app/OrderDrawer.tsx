@@ -3,7 +3,15 @@
 // One order, opened from the list: what the customer wrote beside what was read from it, then approve.
 import { useEffect, useRef, useState } from "react";
 import type { Lang, T } from "@/lib/i18n";
-import { UNITS, product, type Customer, type DiscardReason, type Line, type Order } from "@/lib/app/data";
+import {
+  UNITS,
+  product,
+  type Customer,
+  type DiscardReason,
+  type Line,
+  type Order,
+  type UnitId,
+} from "@/lib/app/data";
 import { opens } from "@/lib/app/keep";
 import {
   duration,
@@ -12,6 +20,7 @@ import {
   lineName,
   messageLines,
   messageParts,
+  needsAmount,
   openLines,
   qtyText,
   statusOf,
@@ -64,6 +73,7 @@ export default function OrderDrawer({
   onClose,
   onLine,
   onPick,
+  onAmount,
   onDrop,
   onSend,
   onDiscard,
@@ -80,6 +90,8 @@ export default function OrderDrawer({
   onLine: (line: Line) => void;
   /** Answers a line that needed a person with one of the products offered beside it. */
   onPick: (line: Line, productId: string) => void;
+  /** Says how many of a line whose product is sold in another unit than the customer used: in this unit. */
+  onAmount: (line: Line, unit: UnitId) => void;
   /** Takes a line off the order. */
   onDrop: (line: Line) => void;
   onSend: () => void;
@@ -104,6 +116,7 @@ export default function OrderDrawer({
           onClose={onClose}
           onLine={onLine}
           onPick={onPick}
+          onAmount={onAmount}
           onDrop={onDrop}
           onSend={onSend}
           onDiscard={onDiscard}
@@ -178,7 +191,13 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
             <span aria-hidden="true">
               <Icon
                 name={
-                  o.attachment.kind === "image" ? "image" : o.attachment.kind === "audio" ? "mic" : "sheet"
+                  o.attachment.kind === "image"
+                    ? "image"
+                    : o.attachment.kind === "audio"
+                      ? "mic"
+                      : o.attachment.kind === "pdf"
+                        ? "page"
+                        : "sheet"
                 }
                 size={16}
               />
@@ -283,6 +302,7 @@ function Body({
   onClose,
   onLine,
   onPick,
+  onAmount,
   onDrop,
   onSend,
   onDiscard,
@@ -298,6 +318,8 @@ function Body({
   onLine: (line: Line) => void;
   /** Answers a line that needed a person with one of the products offered beside it. */
   onPick: (line: Line, productId: string) => void;
+  /** Says how many of a line whose product is sold in another unit than the customer used: in this unit. */
+  onAmount: (line: Line, unit: UnitId) => void;
   /** Takes a line off the order. */
   onDrop: (line: Line) => void;
   onSend: () => void;
@@ -433,7 +455,41 @@ function Body({
                 {line.state === "missing" && <span className="oi-flag is-missing">{t("Not found")}</span>}
               </button>
               {/* A line that needs a person is answered here, in one press, so the whole order is approved once at the end. */}
-              {!locked && line.state !== "sure" && (
+              {/* The product is known; what is not is how many: the customer counted in another unit than it is sold in. */}
+              {!locked && line.state === "review" && line.options.length <= 1 && needsAmount(line) && (
+                <div className="oi-ask is-review">
+                  <span className="oi-ask-q">
+                    {fill(t("How many {unit}?"), { unit: UNITS[product(line.productId)!.unit].short[lang] })}
+                    <small>{fill(t("Read as: “{words}”"), { words: line.wrote ?? line.said[lang] })}</small>
+                  </span>
+                  <span className="oi-ask-a">
+                    <button
+                      type="button"
+                      className="oi-btn is-small"
+                      onClick={() => onAmount(line, product(line.productId)!.unit)}
+                    >
+                      <span className="oi-num">
+                        {qtyText(line.qty, lang)} {UNITS[product(line.productId)!.unit].short[lang]}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="oi-btn is-small"
+                      onClick={() => onAmount(line, line.unit)}
+                    >
+                      <span className="oi-num">
+                        {fill(t("Keep {amount}"), {
+                          amount: `${qtyText(line.qty, lang)} ${UNITS[line.unit].short[lang]}`,
+                        })}
+                      </span>
+                    </button>
+                    <button type="button" className="oi-btn is-small" onClick={() => onLine(line)}>
+                      {t("Change…")}
+                    </button>
+                  </span>
+                </div>
+              )}
+              {!locked && line.state !== "sure" && !(line.options.length <= 1 && needsAmount(line)) && (
                 <div className={`oi-ask is-${line.state}`}>
                   <span className="oi-ask-q">
                     {line.state === "review" ? t("Which product?") : t("Not in your products.")}

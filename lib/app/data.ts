@@ -274,6 +274,13 @@ export type Line = {
   asked?: string;
   /** What the customer added about this line in their file: "ripe, for salad". Shown under the product. */
   note?: string;
+  /**
+   * The customer named the unit themselves ("10 crates of eggs"). Where the product is sold in another unit, a
+   * person says how many: the app never turns crates into trays on its own. Gone once a person has settled the line.
+   */
+  unitSaid?: true;
+  /** The line as it was read, amount and all, when that is more than the product's name: "2 crates cucumbers (about 20 kg)". */
+  wrote?: string;
 };
 
 /** Why an order was discarded. "none" is discarding without saying why. */

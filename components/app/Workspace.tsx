@@ -25,7 +25,16 @@ import {
   type Order,
   type Role,
 } from "@/lib/app/data";
-import { EMAIL, fill, needsYou, orderFromEmail, statusOf, when, wordsOnly } from "@/lib/app/logic";
+import {
+  EMAIL,
+  fill,
+  needsAmount,
+  needsYou,
+  orderFromEmail,
+  statusOf,
+  when,
+  wordsOnly,
+} from "@/lib/app/logic";
 import type { HeldEmail, InboundAnswer } from "@/lib/inbound/email";
 import { canon, renumber, type Claimed, type KeptOrder } from "@/lib/app/keep";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
@@ -558,7 +567,15 @@ export default function Workspace({
               edited: true,
               lines: o.lines.map((l): Line =>
                 l.id === settled.id
-                  ? { ...l, productId: c.productId, qty: c.qty, unit: c.unit, state: "sure" }
+                  ? // What the customer's unit was no longer matters: a person has said how many of what.
+                    {
+                      ...l,
+                      productId: c.productId,
+                      qty: c.qty,
+                      unit: c.unit,
+                      state: "sure",
+                      unitSaid: undefined,
+                    }
                   : l,
               ),
             },
@@ -1020,9 +1037,43 @@ export default function Workspace({
           sending={open !== null && sending.includes(open.id)}
           onClose={() => setOpenId(null)}
           onLine={(l) => setLineId(l.id)}
-          onPick={(l, productId) =>
+          onPick={(l, productId) => {
+            if (!open) return;
+            // The product is settled; where the customer counted in another unit than it is sold in, the line
+            // stays with the person for one more answer: how many.
+            if (needsAmount({ ...l, productId }))
+              setOrders((now) =>
+                now.map((o) =>
+                  o.id !== open.id
+                    ? o
+                    : {
+                        ...o,
+                        edited: true,
+                        lines: o.lines.map((x): Line =>
+                          x.id === l.id ? { ...x, productId, options: [] } : x,
+                        ),
+                      },
+                ),
+              );
+            else
+              settle(open, l, {
+                productId,
+                qty: l.qty,
+                unit: l.unit,
+                forCustomer: false,
+                forEveryone: false,
+              });
+          }}
+          onAmount={(l, unit) =>
             open &&
-            settle(open, l, { productId, qty: l.qty, unit: l.unit, forCustomer: false, forEveryone: false })
+            l.productId &&
+            settle(open, l, {
+              productId: l.productId,
+              qty: l.qty,
+              unit,
+              forCustomer: false,
+              forEveryone: false,
+            })
           }
           onDrop={(l) =>
             open &&

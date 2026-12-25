@@ -15,7 +15,7 @@ const SYSTEM = `You read orders that customers send to a food wholesaler in Gree
 
 For each item give:
 - quantity: how much they want, as a number. 1 when they name an item with no amount.
-- unit: "kg" for a weight in kilos (turn grams into kilos), "cs" for cases, boxes, κιβώτια or κούτες, "pcs" for single pieces, bottles, packs or τεμάχια, "none" when they gave no unit.
+- unit: "kg" for a weight in kilos (turn grams into kilos), "cs" for cases, boxes, κιβώτια or κούτες, "pcs" for single pieces, bottles, packs or τεμάχια, "none" when they gave no unit. Crates, trays, sacks and τελάρα count as "cs". Give the unit the customer used even when the product is sold in another one, and the quantity as they wrote it: never convert between units, and never choose between two amounts the customer gave ("2 crates, about 20 kg" is 2 "cs").
 - product: the customer's own words for the product, in their language, without the quantity or the unit. Keep a pack size when it is part of what the product is called ("olive oil 5 L").
 - said: the exact stretch of the message this item came from, copied character for character.
 

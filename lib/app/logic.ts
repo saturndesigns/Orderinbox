@@ -301,17 +301,28 @@ function lineOf(
   words: string,
   found: Product[],
 ): Line {
-  const base = { id, qty, said: { en: said, el: said } };
+  const base = { id, qty, said: { en: said, el: said }, ...(unit ? { unitSaid: true as const } : {}) };
   if (found.length === 0)
     return { ...base, unit: unit ?? "pcs", productId: null, state: "missing", options: [], asked: words };
-  return {
+  return inItsUnit({
     ...base,
     unit: unit ?? found[0].unit,
     productId: found[0].id,
     state: found.length === 1 ? "sure" : "review",
     options: found.length === 1 ? [] : found.slice(0, 3).map((x) => ({ productId: x.id, times: 0 })),
-  };
+  });
 }
+
+/**
+ * Whether a person still has to say how many: the customer named a unit, and the product is sold in another.
+ * Ten crates of eggs is not ten trays, and two crates of cucumbers is not two kilos.
+ */
+export const needsAmount = (line: Line) =>
+  line.unitSaid === true && line.productId !== null && product(line.productId)?.unit !== line.unit;
+
+/** A line that would have been sure is held for a person when its unit is not the one its product is sold in. */
+const inItsUnit = (line: Line): Line =>
+  line.state === "sure" && needsAmount(line) ? { ...line, state: "review", options: [] } : line;
 
 /**
  * Lines from what the language model read in a message. The model says how much of what; which product that is
@@ -349,7 +360,9 @@ export function linesFromRead(
           ? [picked[0], ...near.filter((x) => x !== picked[0])]
           : null;
       const offer = guessed ?? (picked.length > 0 ? picked : (searchProducts(words, lang, all) as Product[]));
-      const line = lineOf(idOf(i + 1), r.qty, r.unit, heard, words, offer);
+      // The line as the model read it, kept for a person who has to say how many.
+      const wrote = said && said !== words ? { wrote: said.slice(0, 140) } : {};
+      const line = { ...lineOf(idOf(i + 1), r.qty, r.unit, heard, words, offer), ...wrote };
       return offer.length === 1 && !(picked.length === 1 && r.sure)
         ? { ...line, state: "review" as const, options: [{ productId: offer[0].id, times: 0 }] }
         : line;
@@ -806,6 +819,7 @@ export function sheetOrder(rows: string[][], all: Product[], idOf: (n: number) =
       qty: amount.qty,
       said: { en: said, el: said },
       ...(note ? { note } : {}),
+      ...(unit ? { unitSaid: true as const } : {}),
     };
 
     // A code is the surest thing a sheet can say. Then the name as written, in either language it was given in.
@@ -822,13 +836,13 @@ export function sheetOrder(rows: string[][], all: Product[], idOf: (n: number) =
     lines.push(
       found.length === 0
         ? { ...base, unit: unit ?? "pcs", productId: null, state: "missing", options: [] }
-        : {
+        : inItsUnit({
             ...base,
             unit: unit ?? found[0].unit,
             productId: found[0].id,
             state: found.length === 1 ? "sure" : "review",
             options: found.length === 1 ? [] : found.slice(0, 3).map((x) => ({ productId: x.id, times: 0 })),
-          },
+          }),
     );
   }
   return { lines, heading: above.join("\n") };
