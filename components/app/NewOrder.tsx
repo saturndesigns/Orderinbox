@@ -930,7 +930,7 @@ function Form({
         {how === "file" && (
           <div>
             <span className="oi-label">{t("The customer’s file")}</span>
-            <label className={tried && file === "" ? "oi-drop is-wrong" : "oi-drop"}>
+            <label className={tried && file === "" ? "oi-dropzone is-wrong" : "oi-dropzone"}>
               <input
                 type="file"
                 className="oi-sr"

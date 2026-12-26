@@ -14,7 +14,13 @@ export function sampleAt(sample: Sample, now: string): Pick<Sample, "orders" | "
   const by = minutes(now.slice(11)) - minutes(NOW.slice(11));
   const last = minutes(now.slice(11));
   const day = (date: string) => new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
-  const time = (hhmm: string) => clock(Math.min(last, Math.max(0, minutes(hhmm) + by)));
+  // Early in the day the sample's morning does not fit before now. Moved as it is, everything would land on
+  // 00:00, so it is squeezed into the time since midnight instead, keeping its order.
+  const span = minutes(NOW.slice(11));
+  const time = (hhmm: string) =>
+    by < 0
+      ? clock(Math.min(last, Math.round((minutes(hhmm) * last) / span)))
+      : clock(Math.min(last, minutes(hhmm) + by));
   return {
     orders: sample.orders.map((o): Order => {
       const received = time(o.received);

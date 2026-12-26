@@ -2273,7 +2273,7 @@ a.oi-kpi:active {
   flex: none;
   margin-top: 2px;
 }
-.oi-drop {
+.oi-dropzone {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2284,18 +2284,18 @@ a.oi-kpi:active {
   background: var(--wash);
   cursor: pointer;
 }
-.oi-drop:focus-within {
+.oi-dropzone:focus-within {
   box-shadow: var(--focus);
 }
-.oi-drop.is-wrong {
+.oi-dropzone.is-wrong {
   border-color: #a52a22;
 }
-.oi-drop > span {
+.oi-dropzone > span {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
-.oi-drop b {
+.oi-dropzone b {
   font-weight: 500;
 }
 .oi-field.is-area {
