@@ -1391,6 +1391,10 @@ a.oi-kpi:active {
   max-height: min(70vh, 560px);
   overflow-y: auto;
 }
+.oi-feed-ic.is-late {
+  background: var(--missing-bg, #fbe0de);
+  color: var(--missing-fg, #a3261f);
+}
 /* A small heading inside the bell: what needs a person, then the latest. */
 .oi-pop .oi-pop-label {
   display: flex;

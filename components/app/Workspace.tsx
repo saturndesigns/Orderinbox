@@ -964,6 +964,23 @@ export default function Workspace({
   const needsNow = live
     .filter((o) => (isLate(o) && !bellOff.includes("overdue")) || needsYou(o))
     .sort((a, b) => Number(isLate(b)) - Number(isLate(a)) || a.delivery.localeCompare(b.delivery));
+  const overdueNow = needsNow.filter(isLate);
+  const reviewNow = needsNow.filter((o) => !isLate(o));
+  /** One order that needs a person: who, why, and when it is due. */
+  const needsRow = (o: Order) => {
+    const w = when(o.delivery, lang);
+    const status = statusOf(o);
+    const late = isLate(o);
+    return {
+      id: `needs/${o.id}`,
+      name: o.customer.name[lang],
+      note: `${late ? t("Overdue") : status === "missing" ? t("Not found") : t("Needs review")} · ${w.day} ${w.month} · ${w.time}`,
+      tone: late || status === "missing" ? "is-missing" : "is-review",
+      meta: cameAt(o, lang),
+      lead: <SourceTile source={o.source} large />,
+      run: () => setOpenId(o.id),
+    };
+  };
   // The rest of the feed, without the overdue rows already said above.
   const latest = feed.filter((item) => item.kind !== "overdue");
   const feedRow = (item: FeedItem) => {
@@ -1068,27 +1085,35 @@ export default function Workspace({
         ...(needsNow.length > 0
           ? [{ name: t("Needs you"), id: "label/needs", label: true, count: needsNow.length, run: () => {} }]
           : []),
-        ...needsNow.slice(0, 4).map((o) => {
-          const w = when(o.delivery, lang);
-          const s2 = statusOf(o);
-          const late = o.delivery < deskNow();
-          return {
-            id: `needs/${o.id}`,
-            name: o.customer.name[lang],
-            note: `${late ? t("Overdue") : s2 === "missing" ? t("Not found") : t("Needs review")} · ${w.day} ${w.month} · ${w.time}`,
-            tone: late || s2 === "missing" ? "is-missing" : "is-review",
-            meta: cameAt(o, lang),
-            lead: <SourceTile source={o.source} large />,
-            run: () => setOpenId(o.id),
-          };
-        }),
-        ...(needsNow.length > 4
+        // Overdue orders and orders to review each get their own room, so many of one never hide the other:
+        // up to three of each by name, and one row to the queue for the rest of that kind.
+        ...(overdueNow.length > 3
           ? [
               {
-                id: "needs/all",
-                name: fill(t("See all {n} in the queue"), { n: needsNow.length }),
+                id: "needs/overdue",
+                name: fill(t("{n} orders overdue"), { n: overdueNow.length }),
+                note: fill(t("Oldest was due {when}"), {
+                  when: `${when(overdueNow[0].delivery, lang).day} ${when(overdueNow[0].delivery, lang).month} · ${when(overdueNow[0].delivery, lang).time}`,
+                }),
+                tone: "is-missing",
+                lead: (
+                  <i className="oi-feed-ic is-late" aria-hidden="true">
+                    <Icon name="alert" size={16} />
+                  </i>
+                ),
                 foot: true,
-                run: () => go("queue", { sort: "attention" }),
+                run: () => go("queue", { day: "overdue" }),
+              },
+            ]
+          : overdueNow.map(needsRow)),
+        ...reviewNow.slice(0, 3).map(needsRow),
+        ...(reviewNow.length > 3
+          ? [
+              {
+                id: "needs/review",
+                name: fill(t("See all {n} to review"), { n: reviewNow.length }),
+                foot: true,
+                run: () => go("queue", { filter: "review" }),
               },
             ]
           : []),
