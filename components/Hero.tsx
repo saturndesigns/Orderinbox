@@ -2,6 +2,7 @@ import LiveFeed from "@/components/LiveFeed";
 import Lines from "@/components/Lines";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/Hero";
+import { DEMO_URL } from "@/lib/site";
 
 /** Full-bleed painted hero: headline, Hermes, and the live order feed in front of him (LiveFeed). The menu sits over it (SiteNav). */
 export default function Hero({ lang }: { lang: Lang }) {
@@ -69,7 +70,7 @@ export default function Hero({ lang }: { lang: Lang }) {
             )}
           </p>
           <div className="ctas" style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            <a id="cta-hero" className="btn w" href="#start">
+            <a id="cta-hero" className="btn w" href={DEMO_URL} target="_blank" rel="noopener">
               {t("Book a demo")}{" "}
               <svg
                 aria-hidden="true"

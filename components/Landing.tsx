@@ -12,6 +12,7 @@ import Questions from "@/components/Questions";
 import Closing from "@/components/Closing";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/Landing";
+import { DEMO_URL } from "@/lib/site";
 
 const STICKY_WATCH = ["cta-hero", "cta-erp", "cta-close"];
 
@@ -36,7 +37,7 @@ export default function Landing({ lang }: { lang: Lang }) {
         <Questions lang={lang} />
         <Closing lang={lang} />
       </main>
-      <StickyCta href="#start" watch={STICKY_WATCH} label={t("Book a demo")} />
+      <StickyCta href={DEMO_URL} watch={STICKY_WATCH} label={t("Book a demo")} />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/SiteNav";
 import LangSwitch from "@/components/LangSwitch";
 import { Mark } from "@/components/Mark";
+import { DEMO_URL } from "@/lib/site";
 
 // Before the first paint in the browser; a plain effect on the server, where there is nothing to paint.
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -67,7 +68,7 @@ export default function SiteNav({ lang }: { lang: Lang }) {
         <a className="btn login" href={lang === "el" ? "/el/app/login" : "/app/login"}>
           {t("Log in")}
         </a>
-        <a className="btn demo d-only" href="#start">
+        <a className="btn demo d-only" href={DEMO_URL} target="_blank" rel="noopener">
           {t("Book a demo")}
         </a>
       </div>

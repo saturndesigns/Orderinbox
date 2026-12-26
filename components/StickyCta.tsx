@@ -34,7 +34,13 @@ export default function StickyCta({
   return (
     // No colour on the fixed box itself: iPhone Safari tints its bottom bar with it.
     <div className="stickycta m-only" data-show={show ? "" : undefined}>
-      <a className="btn k" aria-hidden={!show} tabIndex={show ? 0 : -1} href={href}>
+      <a
+        className="btn k"
+        aria-hidden={!show}
+        tabIndex={show ? 0 : -1}
+        href={href}
+        {...(href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+      >
         {label}
       </a>
     </div>

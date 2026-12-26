@@ -1,6 +1,7 @@
 import BrandLogo from "@/components/BrandLogo";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/Erp";
+import { DEMO_URL } from "@/lib/site";
 
 /** ERP band on the harbour painting. The two tiles show the official logos once the files are in public/brand. */
 export default function Erp({ lang }: { lang: Lang }) {
@@ -74,7 +75,7 @@ export default function Erp({ lang }: { lang: Lang }) {
             )}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            <a id="cta-erp" className="btn w" href="#start">
+            <a id="cta-erp" className="btn w" href={DEMO_URL} target="_blank" rel="noopener">
               {t("Book a demo")}{" "}
               <svg
                 aria-hidden="true"

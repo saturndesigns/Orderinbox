@@ -3,6 +3,7 @@ import el from "@/i18n/el/Closing";
 import LangSwitch from "@/components/LangSwitch";
 import Lines from "@/components/Lines";
 import { Mark } from "@/components/Mark";
+import { DEMO_URL } from "@/lib/site";
 
 /** Closing call to action and footer. */
 export default function Closing({ lang }: { lang: Lang }) {
@@ -84,7 +85,7 @@ export default function Closing({ lang }: { lang: Lang }) {
               )}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-              <a id="cta-close" className="btn w" href="#">
+              <a id="cta-close" className="btn w" href={DEMO_URL} target="_blank" rel="noopener">
                 {t("Book a demo")}{" "}
                 <svg
                   aria-hidden="true"

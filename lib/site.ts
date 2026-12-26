@@ -32,3 +32,6 @@ export function pageMetadata(lang: Lang): Metadata {
 
 // Matches the top edge of the hero painting, so the browser bar and the pulled-down page blend into it.
 export const viewport: Viewport = { themeColor: "#25272e" };
+
+/** Where "Book a demo" goes: the Google Calendar booking page for a 30-minute demo. */
+export const DEMO_URL = "https://calendar.app.google/4n36KLkb7BtyMsCa7";
