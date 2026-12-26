@@ -1,9 +1,10 @@
 /** What the screens work out from the orders: status, counts, dates and the order the list is in. */
+import { now, todayIs } from "@/lib/app/clock";
 import type { Lang } from "@/lib/i18n";
 import type { InboundFile, ReadLine } from "@/lib/inbound/email";
 import {
-  NOW,
   UNITS,
+  averageWait,
   product,
   type Customer,
   type L,
@@ -45,8 +46,11 @@ export const byDelivery = (a: Order, b: Order) =>
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 /** Minutes the oldest order that needs a person has waited. */
 export function oldestWait(orders: Order[]) {
-  const now = minutes(NOW.slice(11));
-  const waits = orders.filter(needsYou).map((o) => now - minutes(o.received));
+  const [today, time] = now().split("T");
+  const waits = orders.filter(needsYou).map((o) => {
+    const days = o.day ? Math.round((Date.parse(today) - Date.parse(o.day)) / 86_400_000) : 0;
+    return Math.max(0, days * 1440 + minutes(time) - minutes(o.received));
+  });
   return waits.length ? Math.max(...waits) : 0;
 }
 
@@ -67,7 +71,7 @@ export function when(iso: string, lang: Lang) {
   return { weekday: DAYS[lang][weekday], day: d, month: MONTHS[lang][m - 1], time: iso.slice(11, 16) };
 }
 export const today = () => {
-  const [y, m, d] = NOW.slice(0, 10).split("-");
+  const [y, m, d] = todayIs().split("-");
   return `${d}/${m}/${y}`;
 };
 
@@ -607,7 +611,14 @@ export function searchProducts(query: string, lang: Lang, all: { id: string; nam
 export const unitShort = (line: Line, lang: Lang) => UNITS[line.unit].short[lang];
 
 /** A wait or a countdown in words: "40 min", "2 h 40 min"; in Greek "40′", "2 ώ. 40′". */
-export function duration(min: number, lang: Lang) {
+export function duration(min: number, lang: Lang): string {
+  // Past a day, the minutes no longer matter: "1 d 7 h".
+  if (min >= 1440) {
+    const d = Math.floor(min / 1440);
+    const rest = Math.floor((min % 1440) / 60);
+    if (lang === "el") return `${d} ημ.${rest ? ` ${rest} ώ.` : ""}`;
+    return `${d} d${rest ? ` ${rest} h` : ""}`;
+  }
   const h = Math.floor(min / 60);
   const m = min % 60;
   if (lang === "el") return h ? `${h} ώ.${m ? ` ${m}′` : ""}` : `${m}′`;
@@ -635,7 +646,15 @@ export function orderedToday(orders: Order[]) {
 }
 
 /** When an order happened, for sorting and showing: when it was sent, or when it arrived today. */
-export const momentOf = (o: Order) => o.sentAt ?? `${NOW.slice(0, 10)}T${o.received}`;
+export const momentOf = (o: Order) => o.sentAt ?? `${o.day ?? todayIs()}T${o.received}`;
+/** The day an order came in. The sample's earlier orders say only the day they were sent, which was the same one. */
+export const cameOn = (o: Order) => o.day ?? dayOf(o);
+/** When an order came in, for reading: its time, with the day in front when that was not today. */
+export const cameAt = (o: Order, lang: Lang) => {
+  if (!o.day || o.day === todayIs()) return o.received;
+  const w = when(`${o.day}T${o.received}`, lang);
+  return `${w.day} ${w.month} ${w.time}`;
+};
 
 /** The dates the overview can show. */
 export type Range = "today" | "yesterday" | "week" | "month";
@@ -647,7 +666,7 @@ const shift = (day: string, by: number) => {
 };
 /** The first and last day of a range, counted back from today. */
 export function rangeDays(range: Range) {
-  const to = NOW.slice(0, 10);
+  const to = todayIs();
   if (range === "yesterday") return { from: shift(to, -1), to: shift(to, -1) };
   if (range === "week") return { from: shift(to, -6), to };
   if (range === "month") return { from: `${to.slice(0, 8)}01`, to };
@@ -662,6 +681,24 @@ export function rangeDates(range: Range) {
 }
 /** The day an order counts for: today, or for an earlier day's order the day it was sent. */
 export const dayOf = (o: Order) => momentOf(o).slice(0, 10);
+
+/** Morning, afternoon or evening at the desk, for the greeting. */
+export const partOfDay = () => {
+  const hour = Number(now().slice(11, 13));
+  return hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+};
+
+/** The same day last week up to this time of day, which today's figures are set against. */
+export function lastWeekByNow(orders: Order[]) {
+  const day = shift(todayIs(), -7);
+  const time = now().slice(11);
+  const gone = orders.filter((o) => o.sentAt?.startsWith(day) && o.sentAt.slice(11) <= time);
+  return {
+    orders: orders.filter((o) => cameOn(o) === day && o.received <= time).length,
+    sent: gone.length,
+    wait: averageWait(gone),
+  };
+}
 
 /** One bar pair of the chart: a half hour of one day, or a whole day. */
 export type Slot = { label: string; span: string; received: number; sent: number };
@@ -679,15 +716,17 @@ export function bySlot(orders: Order[], range: Range): Slot[] {
     return days.map((d) => ({
       label: dm(d),
       span: dm(d),
-      received: orders.filter((o) => dayOf(o) === d).length,
+      received: orders.filter((o) => cameOn(o) === d).length,
       sent: orders.filter((o) => o.sentAt?.startsWith(d)).length,
     }));
   }
   const slot = (hhmm: string) => Math.floor(minutes(hhmm) / 30);
   const sent = orders.filter((o) => o.sentAt?.startsWith(to)).map((o) => slot(o.sentAt!.slice(11)));
-  const arrived = orders.map((o) => slot(o.received));
-  const first = Math.min(12, ...arrived);
-  const last = Math.max(to === NOW.slice(0, 10) ? slot(NOW.slice(11)) : first, ...arrived, ...sent);
+  const arrived = orders.filter((o) => cameOn(o) === to).map((o) => slot(o.received));
+  // Someone at the desk before six sees a chart that starts then, not an empty one.
+  const right = to === todayIs() ? slot(now().slice(11)) : 12;
+  const first = Math.min(12, right, ...arrived, ...sent);
+  const last = Math.max(right, first, ...arrived, ...sent);
   return Array.from({ length: last - first + 1 }, (_, i) => ({
     label: clock((first + i) * 30),
     span: `${clock((first + i) * 30)}–${clock((first + i + 1) * 30)}`,
@@ -1018,6 +1057,7 @@ export function orderFromEmail(
     customer,
     source: "email",
     received: now.slice(11),
+    day: now.slice(0, 10),
     delivery: `${day}T${time}`,
     greet: { en: "", el: "" },
     bye: { en: "", el: "" },

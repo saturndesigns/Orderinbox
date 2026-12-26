@@ -2,13 +2,13 @@
 
 // Sent: the record of every order that has reached SoftOne, newest first, across days.
 // The Order queue is what is still to do; an order moves from there to here the moment it is sent.
-import { NOW, type Order } from "@/lib/app/data";
+import { todayIs } from "@/lib/app/clock";
+import type { Order } from "@/lib/app/data";
 import { fill, when } from "@/lib/app/logic";
 import { Empty, ListSearch, PageHead, Pager, Steady, still, useApp, usePages } from "@/components/app/app";
 import { SourceTile, sourceOf } from "@/components/app/parts";
 
 type Span = "all" | "today" | "earlier";
-const TODAY = NOW.slice(0, 10);
 
 export default function Sent() {
   const { lang, t, orders, history, query, setQuery, open, param, setParam } = useApp();
@@ -21,7 +21,7 @@ export default function Sent() {
   const all = [...orders.filter((o) => o.sent), ...history].sort((a, b) =>
     (b.sentAt ?? "").localeCompare(a.sentAt ?? ""),
   );
-  const isToday = (o: Order) => o.sentAt?.slice(0, 10) === TODAY;
+  const isToday = (o: Order) => o.sentAt?.slice(0, 10) === todayIs();
   const tally: Record<Span, number> = {
     all: all.length,
     today: all.filter(isToday).length,

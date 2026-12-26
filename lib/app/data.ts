@@ -291,8 +291,10 @@ export type Order = {
   customer: Customer;
   source: Source;
   via?: Carrier;
-  /** HH:MM on the day shown. */
+  /** HH:MM on the day it came in. */
   received: string;
+  /** The day it came in, "2026-12-26". Always set on a real order; the sample's orders of today have none. */
+  day?: string;
   /** Local date and time of delivery, "2026-12-23T07:00". */
   delivery: string;
   /**
@@ -731,6 +733,7 @@ const clock = (min: number) =>
 const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 /** The desk opens at half past six. What came in before then is waiting, and is sent first, one after another. */
 const OPENS = 6 * 60 + 30;
+const CLOSES = 20 * 60;
 
 /** The lines a file uploaded in "Add order" is read into. Every upload gets these: nothing reads the real file yet. */
 export const UPLOAD_SAMPLE: Line[] = SHEET_LINES;
@@ -1013,7 +1016,16 @@ const earlier = (shape: Shape, customers: Customer[]): Order[] => {
 };
 
 /** How long an order waited: from its message arriving, or from the desk opening if it came before, to the ERP. */
-export const waited = (o: Order) => minutesOf(o.sentAt!.slice(11)) - Math.max(minutesOf(o.received), OPENS);
+export function waited(o: Order) {
+  const sentDay = o.sentAt!.slice(0, 10);
+  const days = o.day ? Math.round((Date.parse(sentDay) - Date.parse(o.day)) / 86_400_000) : 0;
+  const sent = minutesOf(o.sentAt!.slice(11)) + days * 1440;
+  const came = minutesOf(o.received);
+  // An order that comes in the evening waits for the next morning's opening, like one from the night.
+  const start = came >= CLOSES ? 1440 + OPENS : Math.max(came, OPENS);
+  // Sent while the desk was shut: someone was there after all, so it is the plain time in between.
+  return sent >= start ? sent - start : Math.max(0, sent - came);
+}
 /** The average wait of the orders given, in minutes. */
 export const averageWait = (sent: Order[]) =>
   sent.length ? Math.round(sent.reduce((n, o) => n + waited(o), 0) / sent.length) : 0;

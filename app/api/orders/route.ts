@@ -1,6 +1,8 @@
 // A supplier's real orders, kept in the database. The app reads them when it opens, takes a number for each new
 // one, and saves an order whenever a person changes it. The database checks who may do what (only people of the
 // company, and not those who can only look) and refuses a save made on top of an old copy of the order.
+import { deskTimeOf } from "@/lib/app/clock";
+import { NOW } from "@/lib/app/data";
 import { opens, type Claimed, type KeptOrder } from "@/lib/app/keep";
 import { answer, mine, sent } from "@/lib/supabase/api";
 
@@ -14,13 +16,34 @@ export async function GET() {
   if ("out" in who) return answer({ on: false, orders: [] }, 401);
   const { data, error } = await who.supabase
     .from("orders")
-    .select("number, data, version")
+    .select("number, data, version, created_at, updated_at")
     .eq("supplier_id", who.supplier)
     .not("data", "is", null)
     .order("updated_at", { ascending: false })
     .limit(500);
   if (error) return answer({ on: true, orders: [] }, 502);
-  return answer({ on: true, orders: (data ?? []) as KeptOrder[] });
+  return answer({
+    on: true,
+    orders: (data ?? []).map(({ created_at, updated_at, ...row }) => dated(row, created_at, updated_at)),
+  });
+}
+
+/**
+ * Orders made before real dates were kept all say the sample's morning. They are shown by when they were really
+ * taken into the database, and, once sent, last changed. Nothing is rewritten unless someone changes the order.
+ */
+function dated(row: KeptOrder, made: string, changed: string): KeptOrder {
+  if (row.data.day) return row;
+  const came = deskTimeOf(made);
+  return {
+    ...row,
+    data: {
+      ...row.data,
+      day: came.slice(0, 10),
+      received: came.slice(11),
+      ...(row.data.sentAt === NOW ? { sentAt: deskTimeOf(changed) } : {}),
+    },
+  };
 }
 
 /** Takes the next order number. Given an email, hands back the order already made from that email, if there is one. */

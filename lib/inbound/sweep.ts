@@ -7,9 +7,9 @@
 import "server-only";
 import { getVercelOidcToken } from "@vercel/oidc";
 import { Resend } from "resend";
-import { NOW, PRODUCTS, sample, type Order } from "@/lib/app/data";
+import { PRODUCTS, sample, type Order } from "@/lib/app/data";
 import { orderFromEmail } from "@/lib/app/logic";
-import { deskNow, readEmail, type Listed } from "@/lib/inbound/read";
+import { cameIn, deskFor, readEmail, type Listed } from "@/lib/inbound/read";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 /** What a sweep did. `why` names the reason it did nothing: never anything from an email. */
@@ -115,18 +115,17 @@ async function sweep(hint: string | null, given: string | null): Promise<Swept> 
 
   // Read the same way a screen reads them, so an order is the same whoever makes it.
   const customers = sample("medium").customers;
-  const desk = deskNow();
   const orders: { supplier: string; number: string; data: Order }[] = [];
   for (const t of asked.take) {
     const item = here.find((h) => h.id === t.email_id);
     if (!item) continue;
-    const read = await readEmail(resend, item.e, { model: true, desk });
+    const read = await readEmail(resend, item.e, { model: true, desk: deskFor(item.e) });
     // A file that would not come this time: left for the next look, when it may.
     if (!read || read.again) continue;
     orders.push({
       supplier: t.supplier_id,
       number: t.order_number,
-      data: orderFromEmail(read.email, customers, PRODUCTS, NOW, t.order_number),
+      data: orderFromEmail(read.email, customers, PRODUCTS, cameIn(read.email.at), t.order_number),
     });
   }
   let made = 0;

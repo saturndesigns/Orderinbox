@@ -4,7 +4,6 @@
 // other, already matched, because the person picked each product themselves.
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  NOW,
   PRODUCTS,
   UNITS,
   UPLOAD_SAMPLE,
@@ -14,6 +13,7 @@ import {
   type Order,
   type UnitId,
 } from "@/lib/app/data";
+import { now as deskNow, todayIs } from "@/lib/app/clock";
 import {
   askedFor,
   linesFromRead,
@@ -34,10 +34,10 @@ import Picker from "@/components/app/Picker";
 type Row = { key: number; productId: string; qty: string; unit: UnitId };
 const blank = (key: number): Row => ({ key, productId: "", qty: "1", unit: "pcs" });
 
-/** The next three delivery days after the day the sample describes. */
+/** The next three delivery days after today. */
 const days = () =>
   [1, 2, 3].map((n) => {
-    const d = new Date(`${NOW.slice(0, 10)}T12:00:00Z`);
+    const d = new Date(`${todayIs()}T12:00:00Z`);
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
   });
@@ -429,7 +429,7 @@ function Form({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text,
-            now: NOW,
+            now: deskNow(),
             customers: all.map((c) => ({ code: c.code, en: c.name.en, el: c.name.el })),
           }),
         });
@@ -452,7 +452,7 @@ function Form({
   };
   /** What the fields show when nobody has set them: the model's answer for these very words, else the rules'. */
   const headingOf = (text: string, model: Seen | null) => {
-    const rules = readHeading(text, all, NOW);
+    const rules = readHeading(text, all, deskNow());
     const m = model && model.text === text.trim() ? model : null;
     return {
       customer: m?.customer ?? rules.customer ?? "",
@@ -499,7 +499,8 @@ function Form({
       id: nextId,
       customer: all.find((c) => c.code === who)!,
       source: "typed",
-      received: NOW.slice(11),
+      received: deskNow().slice(11),
+      day: todayIs(),
       delivery: at,
       greet: { en: "", el: "" },
       bye: { en: "", el: "" },
@@ -535,7 +536,7 @@ function Form({
               "customers",
               JSON.stringify(all.map((c) => ({ code: c.code, en: c.name.en, el: c.name.el }))),
             );
-            form.append("now", NOW);
+            form.append("now", deskNow());
             const res = await fetch("/api/read/file", { method: "POST", body: form });
             const got = res.status === 413 ? { problem: "size" } : await res.json().catch(() => null);
             if (!got || got.problem) return setFileWrong(why(got?.problem));
@@ -548,7 +549,7 @@ function Form({
                 ? linesFromRead(got.lines as ReadLine[], heard, heard ? spoken : lang, PRODUCTS, idOf)
                 : heard
                   ? readTyped(
-                      askedFor(readHeading(heard, all, NOW).rest, spoken, PRODUCTS),
+                      askedFor(readHeading(heard, all, deskNow()).rest, spoken, PRODUCTS),
                       spoken,
                       PRODUCTS,
                       idOf,
@@ -568,9 +569,9 @@ function Form({
             // for a voice note with no model, what the app's own rules make of its heading or its words.
             const h = got.heading ?? null;
             const rules = sheet
-              ? readHeading(sheet.heading, all, NOW)
+              ? readHeading(sheet.heading, all, deskNow())
               : heard
-                ? readHeading(heard, all, NOW)
+                ? readHeading(heard, all, deskNow())
                 : null;
             const says = {
               customer: all.some((c) => c.code === h?.customer)
@@ -649,7 +650,7 @@ function Form({
     }
     if (how === "write") {
       // The pause stands in for the reader's work; the back end will answer here.
-      const read = readHeading(words, all, NOW);
+      const read = readHeading(words, all, deskNow());
       const idOf = (n: number) => `${nextId}-${n}`;
       const text = words.trim();
       // The language model reads the words, where there is one (a signed-in company with a key set). Anywhere

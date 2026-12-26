@@ -4447,3 +4447,27 @@ html.oi-under-sky {
   color: var(--ready-fg);
   font-size: 14px;
 }
+
+/* A signed-in company looking at the sample: said on every screen, with the way back beside it. */
+.oi .oi-demo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 10px 10px 10px 14px;
+  border-radius: 14px;
+  background: var(--review-bg);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.oi .oi-queue.is-reading {
+  /* On the dashboard it overlaps the painting, like the figures it stands in for. */
+  position: relative;
+  z-index: 1;
+  padding: 12px;
+}

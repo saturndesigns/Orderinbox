@@ -14,6 +14,7 @@ import {
 } from "@/lib/app/data";
 import { opens } from "@/lib/app/keep";
 import {
+  cameAt,
   duration,
   fill,
   fileLines,
@@ -351,10 +352,13 @@ function Body({
   };
 
   const steps = [
-    { name: t("Received", "step"), sub: `${sourceOf(o, t)} · ${o.received}`, state: "done" },
+    { name: t("Received", "step"), sub: `${sourceOf(o, t)} · ${cameAt(o, lang)}`, state: "done" },
     {
       name: t("Read"),
-      sub: fill(t(n === 1 ? "{n} line found · {time}" : "{n} lines found · {time}"), { n, time: o.received }),
+      sub: fill(t(n === 1 ? "{n} line found · {time}" : "{n} lines found · {time}"), {
+        n,
+        time: cameAt(o, lang),
+      }),
       state: "done",
     },
     {
@@ -386,7 +390,7 @@ function Body({
         <div>
           <h2 id="oi-drawer-title">{o.customer.name[lang]}</h2>
           <span className="oi-sub oi-num">
-            {o.id} · {sourceOf(o, t)} · {o.received}
+            {o.id} · {sourceOf(o, t)} · {cameAt(o, lang)}
           </span>
         </div>
         <button type="button" className="oi-iconbtn is-28" aria-label={t("Close")} onClick={onClose}>

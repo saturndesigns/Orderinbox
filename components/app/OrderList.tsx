@@ -7,6 +7,7 @@ import type { Order, Source } from "@/lib/app/data";
 import {
   SOURCE_ORDER,
   byDelivery,
+  cameAt,
   copyText,
   fill,
   matchedTenths,
@@ -49,6 +50,7 @@ export default function OrderList({
 }) {
   const { lang, t, orders, count, query, setQuery, open, openCustomer, sendOne, say, param, setParam } =
     useApp();
+  const { history } = useApp();
   const [held, setHeld] = useState<Filter>("all");
   const asked = param("filter") as Filter | null;
   const filter = inAddress ? (asked && tabs?.includes(asked) ? asked : "all") : held;
@@ -175,7 +177,7 @@ export default function OrderList({
       )}
 
       <Steady of={`${perPage}/${mine.length}`}>
-        {base.length === 0 && caughtUp && orders.length > 0 ? (
+        {base.length === 0 && caughtUp && orders.length + history.length > 0 ? (
           <Empty icon="check" title={t("All caught up")} note={t("Every order for today is in SoftOne.")}>
             <ViewLink to="sent" className="oi-btn">
               {t("See sent orders")}
@@ -241,7 +243,7 @@ export default function OrderList({
                                 {o.customer.name[lang]}
                               </button>
                               <span className="oi-sub oi-num">
-                                {sourceOf(o, t)} · {o.received}
+                                {sourceOf(o, t)} · {cameAt(o, lang)}
                               </span>
                             </span>
                           </div>

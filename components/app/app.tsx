@@ -76,7 +76,14 @@ export type App = {
   home: string;
   /** The supplier the sample describes: its size, and what today's figures are set against. */
   sample: Sample;
-  setSize: (size: Size) => void;
+  setSize: (size: Size | null) => void;
+  /** With accounts on: which sample is being looked at, or "own" for the company's real orders. Null without. */
+  demo: Size | "own" | null;
+  /** Whether the company's own orders have been read yet; `readOrders` asks for them again after a failure. */
+  ordersState: "loading" | "ready" | "failed";
+  readOrders: () => void;
+  /** The same day last week up to this time of day, which today's figures are set against. */
+  lastWeek: { orders: number; sent: number; wait: number };
   aliases: Alias[];
   count: { all: number; review: number; ready: number; sent: number };
   /** Ids of orders on their way to the ERP. */
@@ -335,5 +342,47 @@ export function ListSearch({ label }: { label: string }) {
         onChange={(e) => setQuery(e.target.value)}
       />
     </label>
+  );
+}
+
+/** Said on every screen while a signed-in company looks at the sample, with the way back beside it. */
+export function DemoNote() {
+  const { t, demo, setSize } = useApp();
+  if (!demo || demo === "own") return null;
+  return (
+    <div className="oi-demo" role="status">
+      <span>{t("You’re looking at sample orders, not your own.")}</span>
+      <button type="button" className="oi-btn is-small" onClick={() => setSize(null)}>
+        {t("Back to my orders")}
+      </button>
+    </div>
+  );
+}
+
+/** What the screens made of orders show while the company's orders are being read, or when that did not work. */
+export function OrdersNotRead() {
+  const { t, ordersState, readOrders } = useApp();
+  return (
+    <section className="oi-card oi-queue is-reading" aria-busy={ordersState === "loading"}>
+      {ordersState === "failed" ? (
+        <Empty title={t("Couldn’t load your orders")} note={t("Check your connection and try again.")}>
+          <button type="button" className="oi-btn" onClick={readOrders}>
+            {t("Try again")}
+          </button>
+        </Empty>
+      ) : (
+        <ul className="oi-people is-loading" aria-label={t("Loading your orders")}>
+          {[0, 1, 2].map((n) => (
+            <li key={n} className="oi-person" aria-hidden="true">
+              <i className="oi-initial is-32" />
+              <span className="oi-person-who">
+                <b />
+                <span />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

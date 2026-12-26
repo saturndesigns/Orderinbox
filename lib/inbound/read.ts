@@ -4,7 +4,9 @@ import "server-only";
 import type { Resend } from "resend";
 import type { InboundEmail, InboundFile } from "@/lib/inbound/email";
 import { NOW, sample } from "@/lib/app/data";
+import { deskTimeOf } from "@/lib/app/clock";
 import { emailBody } from "@/lib/app/logic";
+import { supabaseConfig } from "@/lib/supabase/config";
 import {
   isPdf,
   MAX_IMAGE,
@@ -33,10 +35,16 @@ const kept = new Map<string, InboundEmail>();
 /** The emails whose photos, PDFs and voice notes have been read here, so none is paid for twice. */
 const enriched = new Set<string>();
 
+/**
+ * The moment an email came in, on the desk's own clock: what it calls "tomorrow" is counted from there, however
+ * much later it is read. Without accounts it is the sample's morning.
+ */
+export const cameIn = (at: string) => (supabaseConfig() ? deskTimeOf(at) : NOW);
+
 /** The customers and the day an emailed order is read against: the same ones the order is then made with. */
-export const deskNow = (): Desk => ({
+export const deskFor = (e: Listed): Desk => ({
   customers: sample("medium").customers.map((c) => ({ code: c.code, en: c.name.en, el: c.name.el })),
-  today: NOW.slice(0, 10),
+  today: cameIn(e.created_at).slice(0, 10),
 });
 
 const toText = (html: string) =>

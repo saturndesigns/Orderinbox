@@ -25,9 +25,13 @@ import {
   type Order,
   type Role,
 } from "@/lib/app/data";
+import { deskTimeOf, now as deskNow, runOnRealTime, todayIs } from "@/lib/app/clock";
 import {
   EMAIL,
+  cameAt,
+  dayOf,
   fill,
+  lastWeekByNow,
   needsAmount,
   needsYou,
   orderFromEmail,
@@ -38,7 +42,17 @@ import {
 import type { HeldEmail, InboundAnswer } from "@/lib/inbound/email";
 import { canon, renumber, type Claimed, type KeptOrder } from "@/lib/app/keep";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
-import { AppContext, PageHead, SendReady, VIEWS, ViewLink, type App, type View } from "@/components/app/app";
+import {
+  AppContext,
+  DemoNote,
+  OrdersNotRead,
+  PageHead,
+  SendReady,
+  VIEWS,
+  ViewLink,
+  type App,
+  type View,
+} from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Customers, Products } from "@/components/app/Lists";
 import CustomerDrawer from "@/components/app/CustomerDrawer";
@@ -59,6 +73,14 @@ const SEND_MS = 900;
 const isSent = (o: Order) => o.sent;
 const isOpen = (o: Order) => !o.sent;
 
+/** Who is signed in for real, with their company and its order address. */
+type Me = { email: string; name: string; supplier: string | null; address: string | null };
+const DEMO = "oi-demo";
+
+/**
+ * A company signed in sees its own orders, on the real date. From "Your settings" it can look at the sample instead,
+ * to show someone a busy desk: a separate workspace that reads and keeps nothing, on the sample's own morning.
+ */
 export default function Workspace({
   lang,
   fresh = false,
@@ -66,8 +88,67 @@ export default function Workspace({
 }: {
   lang: Lang;
   fresh?: boolean;
-  /** Who is signed in for real, with their company and its order address. Null: accounts are off (the sample). */
-  me?: { email: string; name: string; supplier: string | null; address: string | null } | null;
+  /** Null: accounts are off, and the sample is all there is. */
+  me?: Me | null;
+}) {
+  const [demo, setDemoNow] = useState<Size | null>(null);
+  const [begun, setBegun] = useState(false);
+  const setDemo = (size: Size | null) => {
+    setDemoNow(size);
+    setBegun(true);
+    try {
+      if (size) window.sessionStorage.setItem(DEMO, size);
+      else window.sessionStorage.removeItem(DEMO);
+    } catch {
+      // Storage is closed to the page: the choice lasts until it is loaded again.
+    }
+  };
+  useEffect(() => {
+    if (!me) return;
+    // Kept for this tab only, so nobody opens the app tomorrow and takes the sample for their own orders. A link
+    // can ask for it: /app?size=large.
+    let kept: string | null = new URLSearchParams(window.location.search).get("size");
+    try {
+      kept ??= window.sessionStorage.getItem(DEMO);
+    } catch {
+      // Their own orders, then.
+    }
+    if (kept && (SIZES as string[]).includes(kept)) setDemo(kept as Size);
+    // Once, when the app opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Before anything under it is drawn, since every screen counts from this clock.
+  runOnRealTime(Boolean(me) && !demo);
+  return (
+    <Desk
+      key={demo ?? "own"}
+      lang={lang}
+      fresh={fresh && !begun}
+      me={demo ? null : me}
+      start={demo ?? "medium"}
+      demo={demo}
+      onDemo={me ? setDemo : null}
+    />
+  );
+}
+
+function Desk({
+  lang,
+  fresh,
+  me,
+  start,
+  demo,
+  onDemo,
+}: {
+  lang: Lang;
+  fresh: boolean;
+  /** Null: the sample, either because accounts are off or because it was asked for. */
+  me: Me | null;
+  /** The sample's size to begin with. */
+  start: Size;
+  /** Set while a signed-in company looks at the sample; `onDemo` changes that, and is null without accounts. */
+  demo: Size | null;
+  onDemo: ((size: Size | null) => void) | null;
 }) {
   const t = tr(lang, el);
   const search = useSearchParams();
@@ -78,9 +159,12 @@ export default function Workspace({
   const [loaded, setLoaded] = useState(!fresh);
   // How big a supplier the sample describes. A person showing the prototype picks it in "Your settings", and the
   // choice is kept on this device. A link can ask for one too: /app?size=large.
-  const [size, setSizeNow] = useState<Size>("medium");
+  const [size, setSizeNow] = useState<Size>(start);
   const sample = sampleFor(size);
-  const [orders, setOrders] = useState<Order[]>(fresh ? [] : sample.orders);
+  // A real company starts from nothing and is filled from the database; only the sample starts with orders.
+  const [orders, setOrders] = useState<Order[]>(fresh || me ? [] : sample.orders);
+  // Whether the company's orders have been read yet, so a desk is never shown empty when it is only not read.
+  const [ordersState, setOrdersState] = useState<"loading" | "ready" | "failed">(me ? "loading" : "ready");
   const [aliases, setAliases] = useState<Alias[]>([]);
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -98,6 +182,7 @@ export default function Workspace({
   // The dashboard's top bar is see-through over its painting; once the page has scrolled it turns solid.
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
+    if (onDemo) return;
     let kept: string | null = new URLSearchParams(window.location.search).get("size");
     try {
       kept ??= window.localStorage.getItem("oi-size");
@@ -340,8 +425,16 @@ export default function Workspace({
         initial: { en: me.name.slice(0, 1).toUpperCase(), el: me.name.slice(0, 1).toUpperCase() },
       }
     : USER;
+  // Waiting times and "today" move on while the screen is left open.
+  const [, tick] = useState(0);
   useEffect(() => {
-    if (!loaded) return;
+    if (!me) return;
+    const every = setInterval(() => tick((n) => n + 1), 60_000);
+    return () => clearInterval(every);
+  }, [me]);
+  useEffect(() => {
+    // The sample shown to a signed-in company has no mail of its own to look for.
+    if (!loaded || demo) return;
     let stopped = false;
     let first = true;
     let looking = false;
@@ -374,6 +467,7 @@ export default function Workspace({
           const res = await fetch("/api/orders", { cache: "no-store" });
           if (res.ok && !stopped) {
             const rows = ((await res.json()).orders ?? []) as KeptOrder[];
+            setOrdersState("ready");
             rows.forEach((row) => row.data.emailId && have.add(row.data.emailId));
             show(rows);
             // Orders the server made from emails that landed since the last look. Said once, and as one
@@ -381,9 +475,10 @@ export default function Workspace({
             const landed = rows.filter((row) => row.data.emailId && !told.current.has(row.data.emailId));
             landed.forEach((row) => told.current.add(row.data.emailId!));
             if (!first && landed.length > 0) sayNow.current(newOrders(landed.map((row) => row.data)));
-          }
+          } else if (!stopped) setOrdersState((now) => (now === "ready" ? now : "failed"));
         } catch {
-          // Asked again next time.
+          // Asked again next time. Orders already shown stay as they are.
+          if (!stopped) setOrdersState((now) => (now === "ready" ? now : "failed"));
         }
         void flushNow.current();
         // A link may have been clicked in the mail program since the last look.
@@ -420,7 +515,7 @@ export default function Workspace({
       news.forEach((e) => told.current.add(e.id));
       const customers = customersNow.current;
       const read = (e: (typeof emails)[number], id: string) =>
-        orderFromEmail(e, customers, PRODUCTS, NOW, id);
+        orderFromEmail(e, customers, PRODUCTS, keeps ? deskTimeOf(e.at) : NOW, id);
       if (!first && news.length > 0) sayNow.current(newOrders(news.map((e) => read(e, "ORD-0"))));
       first = false;
       if (!keeps) {
@@ -497,7 +592,10 @@ export default function Workspace({
 
   // What the screens list and count: every order but the discarded ones. `orders` itself keeps them all, so a
   // discarded order is still saved, and the email it came from is not read into a new order.
-  const live = orders.filter((o) => !o.discarded);
+  // A real order from an earlier day stays on the desk until it is sent; once sent, it is history the next day.
+  const standing = orders.filter((o) => !o.discarded);
+  const isPast = (o: Order) => keeps && o.sent && dayOf(o) < todayIs();
+  const live = standing.filter((o) => !isPast(o));
   const discarded = orders.filter((o) => o.discarded);
   const count = {
     all: live.length,
@@ -505,7 +603,7 @@ export default function Workspace({
     ready: live.filter((o) => statusOf(o) === "ready").length,
     sent: live.filter(isSent).length,
   };
-  const history = loaded ? sample.history : [];
+  const history = keeps ? standing.filter(isPast) : loaded ? sample.history : [];
   const sentSoFar = useRef(0);
   const open = [...orders, ...history].find((o) => o.id === openId) ?? null;
   const line = open?.lines.find((l) => l.id === lineId) ?? null;
@@ -538,7 +636,7 @@ export default function Workspace({
       setOrders((now) =>
         now.map((o) =>
           ids.includes(o.id)
-            ? { ...o, sent: true, sentAt: NOW, approvedBy: user.name, erpNo: numbers.get(o.id) }
+            ? { ...o, sent: true, sentAt: deskNow(), approvedBy: user.name, erpNo: numbers.get(o.id) }
             : o,
         ),
       );
@@ -593,7 +691,9 @@ export default function Workspace({
     setLineId(null);
   }
   /** Changes the supplier the sample describes. Today's orders start again from that sample. */
-  const setSize = (next: Size) => {
+  const setSize = (next: Size | null) => {
+    if (onDemo) return onDemo(next);
+    if (!next) return;
     setSizeNow(next);
     setOpenId(null);
     setLineId(null);
@@ -606,10 +706,18 @@ export default function Workspace({
     }
   };
   const loadSample = () => {
+    if (onDemo) {
+      window.history.replaceState(null, "", address(home, view, false));
+      return onDemo("medium");
+    }
     setLoaded(true);
     setOrders(sample.orders);
     window.history.replaceState(null, "", address(home, view, false));
   };
+
+  const tabs: View[] = ["overview", "queue", "sent", "customers"];
+  // These screens are made of orders: until the company's own have been read, they say so instead of showing none.
+  const onOrders = loaded && tabs.includes(view);
 
   const app: App = {
     lang,
@@ -621,6 +729,10 @@ export default function Workspace({
     customers: loaded ? sample.customers : [],
     sample,
     setSize,
+    demo: onDemo ? (demo ?? "own") : null,
+    ordersState: onOrders ? ordersState : "ready",
+    readOrders: () => lookNow.current(),
+    lastWeek: keeps ? lastWeekByNow([...live, ...history]) : sample.lastWeekByNow,
     user,
     company: me?.supplier ?? COMPANY,
     intake: me?.address ?? INTAKE_EMAIL,
@@ -698,7 +810,7 @@ export default function Workspace({
     openCustomer: setCustomerCode,
     dayText: (iso: string) => {
       const w = when(iso, lang);
-      return iso.slice(0, 10) === NOW.slice(0, 10)
+      return iso.slice(0, 10) === todayIs()
         ? `${t("Today")} · ${w.time}`
         : `${w.weekday} ${w.day} ${w.month}`;
     },
@@ -793,7 +905,7 @@ export default function Workspace({
             name: o.customer.name[lang],
             note: `${statusOf(o) === "missing" ? t("Not found") : t("Needs review")} · ${w.day} ${w.month} · ${w.time}`,
             tone: statusOf(o) === "missing" ? "is-missing" : "is-review",
-            meta: o.received,
+            meta: cameAt(o, lang),
             lead: <SourceTile source={o.source} large />,
             run: () => setOpenId(o.id),
           };
@@ -825,7 +937,7 @@ export default function Workspace({
       {user.initial[lang]}
     </ViewLink>
   );
-  const tabs: View[] = ["overview", "queue", "sent", "customers"];
+  const hold = onOrders && ordersState !== "ready";
 
   return (
     <AppContext.Provider value={app}>
@@ -852,7 +964,7 @@ export default function Workspace({
             <div className="oi-card oi-conn">
               <span className="oi-dot is-8" style={{ ["--c" as string]: "#a1a1aa" }} aria-hidden="true" />
               <span>
-                <b>{t("Sample data")}</b>
+                <b>{keeps ? "SoftOne" : t("Sample data")}</b>
                 <span className="oi-sub">{t("Not connected to SoftOne yet")}</span>
               </span>
             </div>
@@ -952,8 +1064,11 @@ export default function Workspace({
 
           {/* The key gives each screen a fresh start: its own filter and its first page. */}
           <main className="oi-page" key={view}>
+            {/* The dashboard has a painted header at its top, so it places these two itself. */}
+            {view !== "overview" && <DemoNote />}
+            {hold && view !== "overview" && <OrdersNotRead />}
             {view === "overview" && <Overview />}
-            {view === "queue" && (
+            {view === "queue" && !hold && (
               <>
                 <PageHead
                   title={t("Order queue")}
@@ -973,8 +1088,8 @@ export default function Workspace({
                 {discarded.length > 0 && <OrderList title={t("Discarded")} perPage={5} from={discarded} />}
               </>
             )}
-            {view === "sent" && <Sent />}
-            {view === "customers" && <Customers />}
+            {view === "sent" && !hold && <Sent />}
+            {view === "customers" && !hold && <Customers />}
             {view === "products" && <Products />}
             {view === "chat" && <Chat />}
             {view === "email" && <Email />}

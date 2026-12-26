@@ -9,6 +9,7 @@ import {
   RANGES,
   SOURCE_COLOR,
   bySlot,
+  cameOn,
   channelShares,
   dayOf,
   decimal,
@@ -16,13 +17,22 @@ import {
   fill,
   needsYou,
   oldestWait,
+  partOfDay,
   rangeDates,
   rangeDays,
   statusOf,
   when,
   type Range,
 } from "@/lib/app/logic";
-import { PageHead, SendReady, ViewLink, useApp, type View } from "@/components/app/app";
+import {
+  DemoNote,
+  OrdersNotRead,
+  PageHead,
+  SendReady,
+  ViewLink,
+  useApp,
+  type View,
+} from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import OrderList from "@/components/app/OrderList";
 import Picker from "@/components/app/Picker";
@@ -32,7 +42,7 @@ import { DayTile, StatusBadge, sourceName } from "@/components/app/parts";
 const HoursChart = dynamic(() => import("@/components/app/HoursChart"), { ssr: false });
 
 export default function Overview() {
-  const { lang, t, orders, history, loaded, open, param, setParam, sample, user } = useApp();
+  const { lang, t, orders, history, loaded, open, param, setParam, lastWeek, user, ordersState } = useApp();
   if (!loaded) return <FirstSteps />;
 
   // The dates on show are kept in the address (/app?range=week), like the lists' filters.
@@ -44,12 +54,19 @@ export default function Overview() {
   /** Today's count against last week's by this time, as a percentage. More is good. */
   const gone = orders.filter((o) => o.sent && o.sentAt);
   const wait = gone.length ? averageWait(gone) : null;
+  const compared = lastWeek.orders > 0 || lastWeek.sent > 0;
   const percent = (now: number, then: number) => {
+    // Nothing came in on that day last week: there is nothing to be a percentage of.
+    if (then === 0) return undefined;
     const by = Math.round(((now - then) / then) * 1000) / 10;
     return change(by, `${decimal(by, lang)}%`, "up");
   };
   const { from, to } = rangeDays(range);
-  const shown = isToday ? orders : [...orders, ...history].filter((o) => dayOf(o) >= from && dayOf(o) <= to);
+  const within = (day: string) => day >= from && day <= to;
+  // What came in on these dates, and what went out on them: an order can come in on one day and be sent the next.
+  const every = [...orders, ...history];
+  const shown = every.filter((o) => within(cameOn(o)));
+  const out = every.filter((o) => o.sent && within(dayOf(o)));
   const rangeName: Record<Range, string> = {
     today: t("Today"),
     yesterday: t("Yesterday"),
@@ -59,20 +76,39 @@ export default function Overview() {
   const byDay = from !== to;
   // Work waiting on a person is a "right now" figure: it does not move with the dates, like Up next and Send.
   const review = orders.filter(needsYou).length;
+  const buyers = new Set(shown.map((o) => o.customer.code)).size;
+  const greeting = {
+    morning: t("Good morning, {name}"),
+    afternoon: t("Good afternoon, {name}"),
+    evening: t("Good evening, {name}"),
+  }[partOfDay()];
 
   const next = [...orders]
     .filter((o) => !o.sent)
     .sort((a, b) => a.delivery.localeCompare(b.delivery))
     .slice(0, 3);
   const shares = channelShares(shown);
-  const hours = bySlot(shown, range);
+  const hours = bySlot([...new Set([...shown, ...out])], range);
   const busiest = hours.reduce((a, b) => (b.received > a.received ? b : a));
+
+  if (ordersState !== "ready")
+    return (
+      <>
+        <Hero>
+          <PageHead
+            title={fill(greeting, { name: user.name[lang] })}
+            note={t("Here are today’s orders, soonest delivery first.")}
+          />
+        </Hero>
+        <OrdersNotRead />
+      </>
+    );
 
   return (
     <>
       <Hero>
         <PageHead
-          title={fill(t("Good morning, {name}"), { name: user.name[lang] })}
+          title={fill(greeting, { name: user.name[lang] })}
           note={
             isToday
               ? t("Here are today’s orders, soonest delivery first.")
@@ -110,10 +146,10 @@ export default function Overview() {
           tone="g-blue"
           name={isToday ? t("Orders today") : t("Orders")}
           value={shown.length}
-          change={percent(shown.length, sample.lastWeekByNow.orders)}
+          change={percent(shown.length, lastWeek.orders)}
           note={
             isToday
-              ? fill(t("from {n} customers"), { n: new Set(shown.map((o) => o.customer.code)).size })
+              ? fill(t(buyers === 1 ? "from {n} customer" : "from {n} customers"), { n: buyers })
               : rangeName[range]
           }
         />
@@ -147,9 +183,9 @@ export default function Overview() {
           icon="up"
           tone="g-teal"
           name={t("Sent to SoftOne")}
-          value={shown.filter((o) => o.sent).length}
-          change={percent(shown.filter((o) => o.sent).length, sample.lastWeekByNow.sent)}
-          note={fill(t("{n} without edits"), { n: shown.filter((o) => o.sent && !o.edited).length })}
+          value={out.length}
+          change={percent(out.length, lastWeek.sent)}
+          note={fill(t("{n} without edits"), { n: out.filter((o) => !o.edited).length })}
           to="sent"
           params={isToday ? { span: "today" } : range === "yesterday" ? { span: "earlier" } : undefined}
         />
@@ -160,20 +196,18 @@ export default function Overview() {
           // The wait is from a message arriving, or from the desk opening if it came in the night, to the ERP.
           value={wait === null ? "–" : duration(wait, lang)}
           change={
-            wait === null
+            wait === null || lastWeek.sent === 0
               ? undefined
-              : change(
-                  wait - sample.lastWeekByNow.wait,
-                  duration(Math.abs(wait - sample.lastWeekByNow.wait), lang),
-                  "down",
-                )
+              : change(wait - lastWeek.wait, duration(Math.abs(wait - lastWeek.wait), lang), "down")
           }
           note={t("message to ERP")}
         />
       </div>
-      {isToday && (
+      {isToday && compared && (
         <p className="oi-sub oi-kpis-vs">{t("Changes are against the same day last week, by this time.")}</p>
       )}
+
+      <DemoNote />
 
       {range !== "yesterday" && next.length > 0 && (
         <section className="oi-tray oi-next" aria-labelledby="oi-next-title">
