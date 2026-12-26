@@ -4449,8 +4449,100 @@ html.oi-under-sky {
 }
 
 .oi .oi-queue.is-reading {
-  /* On the dashboard it overlaps the painting, like the figures it stands in for. */
   position: relative;
   z-index: 1;
   padding: 12px;
+}
+/* The outline of a screen whose orders are still being read: the same boxes, with bars where the words will be. */
+.oi-reading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.oi-reading > * {
+  pointer-events: none;
+}
+.oi-skel {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  border-radius: 5px;
+  background: var(--wash);
+  animation: oi-wait 1.2s ease-in-out infinite alternate;
+}
+.oi-skel-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.oi-reading .oi-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.oi-reading .oi-kpi-value {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+}
+.oi-reading .oi-kpi-foot {
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+}
+.oi-reading .oi-queue-head {
+  align-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .oi-skel,
+  .oi-people.is-loading * {
+    animation: none;
+  }
+}
+/* The search box at the top of a long list of choices. It stays put while the list scrolls under it. */
+.oi-pop-search {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px -4px 4px;
+  padding: 0 12px;
+  height: 40px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 12px 12px 0 0;
+}
+.oi-pop-search input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  appearance: none;
+}
+.oi .oi-pop-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.oi-pop-search:focus-within {
+  color: var(--ink);
+}
+.oi-pop-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+/* A phone zooms the page for a field with small text. */
+@media (pointer: coarse) {
+  .oi-pop-search input {
+    font-size: 16px;
+  }
 }

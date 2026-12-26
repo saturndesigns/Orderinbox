@@ -1015,7 +1015,25 @@ export default function Workspace({
           {/* The key gives each screen a fresh start: its own filter and its first page. */}
           <main className="oi-page" key={view}>
             {/* The dashboard has a painted header at its top, so it places these two itself. */}
-            {hold && view !== "overview" && <OrdersNotRead />}
+            {hold && view !== "overview" && (
+              <>
+                <PageHead
+                  title={title[view]}
+                  note={
+                    {
+                      queue: t("Orders that still need someone, soonest delivery first."),
+                      sent: t(
+                        "Every order sent to SoftOne, newest first. From here on, changes are made in SoftOne.",
+                      ),
+                      customers: t(
+                        "The customers Order Inbox can recognise, with every order each has placed.",
+                      ),
+                    }[view as "queue" | "sent" | "customers"]
+                  }
+                />
+                <OrdersNotRead />
+              </>
+            )}
             {view === "overview" && <Overview />}
             {view === "queue" && !hold && (
               <>

@@ -810,12 +810,19 @@ function Form({
           <span className="oi-label">{t("Customer")}</span>
           <Picker
             label={t("Customer")}
+            searchLabel={t("Search")}
+            noneLabel={t("Nothing matches")}
             value={customer}
             wide
             onChange={byHand.customer}
             choices={[
               { value: "", name: t("Choose a customer") },
-              ...customers.map((c) => ({ value: c.code, name: c.name[lang], meta: c.code })),
+              ...customers.map((c) => ({
+                value: c.code,
+                name: c.name[lang],
+                meta: c.code,
+                also: c.name[lang === "el" ? "en" : "el"],
+              })),
             ]}
           />
           {tried && customer === "" && (how === "pick" || (how === "file" && !real)) && (
@@ -904,12 +911,19 @@ function Form({
                 <li key={r.key}>
                   <Picker
                     label={fill2(t("Product, line {n}"), i + 1)}
+                    searchLabel={t("Search")}
+                    noneLabel={t("Nothing matches")}
                     value={r.productId}
                     wide
                     onChange={(id) => set(r.key, { productId: id, unit: product(id)?.unit ?? r.unit })}
                     choices={[
                       { value: "", name: t("Choose a product") },
-                      ...products.map((p) => ({ value: p.id, name: p.name[lang], meta: p.id })),
+                      ...products.map((p) => ({
+                        value: p.id,
+                        name: p.name[lang],
+                        meta: p.id,
+                        also: p.name[lang === "el" ? "en" : "el"],
+                      })),
                     ]}
                   />
                   <span className={tried && r.productId && badQty(r) ? "oi-field is-wrong" : "oi-field"}>

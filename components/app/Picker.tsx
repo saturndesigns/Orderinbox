@@ -33,6 +33,9 @@ export function usePop() {
     if (!open) return;
     const moved = (e: Event) => {
       if (e.target instanceof Node && menu.current?.contains(e.target)) return;
+      // Typing in the menu's search box brings up a phone's keyboard, which resizes and shifts the page.
+      const at = document.activeElement;
+      if (at instanceof HTMLInputElement && menu.current?.contains(at)) return;
       hide();
     };
     window.addEventListener("resize", moved);
@@ -184,7 +187,14 @@ export type Choice<V extends string> = {
   meta?: string;
   /** Something before the name, such as a channel's logo. */
   lead?: React.ReactNode;
+  /** More words the search finds it by, such as its name in the other language. */
+  also?: string;
 };
+
+/** Longer lists than this get a search box at the top. */
+const SEARCH_FROM = 9;
+/** Text as it is compared in a search: small letters, no accents. */
+const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
 export default function Picker<V extends string>({
   label,
@@ -196,6 +206,8 @@ export default function Picker<V extends string>({
   heading,
   face,
   faceClass,
+  searchLabel = "Search",
+  noneLabel = "Nothing matches",
 }: {
   /** What is being chosen. Read out with the current choice; not shown. */
   label: string;
@@ -212,17 +224,33 @@ export default function Picker<V extends string>({
   face?: React.ReactNode;
   /** The button's own class, when it is not drawn as a field. */
   faceClass?: string;
+  /** The words of the search box a long list gets, in the screen's language. */
+  searchLabel?: string;
+  noneLabel?: string;
 }) {
   const id = useId();
   const { button, menu, open, setOpen, show: place, hide } = usePop();
   const [active, setActive] = useState(0);
-  const chosen = Math.max(
+  // A long list is narrowed by typing: by name, by the figure at the row's end (a customer's code), or by `also`.
+  const searchable = choices.length >= SEARCH_FROM;
+  const [query, setQuery] = useState("");
+  const box = useRef<HTMLInputElement>(null);
+  const all = choices;
+  const q = plain(query.trim());
+  if (searchable && q)
+    choices = all.filter((c) => plain(`${c.name} ${c.meta ?? ""} ${c.also ?? ""}`).includes(q));
+  const chosenAll = Math.max(
     0,
-    choices.findIndex((c) => c.value === value),
+    all.findIndex((c) => c.value === value),
   );
+  const chosen = choices.findIndex((c) => c.value === value);
   const show = () => {
-    setActive(chosen);
+    setQuery("");
+    setActive(chosenAll);
     place();
+    // With a keyboard at hand the box is ready to type in. On a phone it waits for a tap, so the keyboard does
+    // not cover the list before it has been seen.
+    if (searchable && window.matchMedia("(pointer: fine)").matches) box.current?.focus();
   };
   const pick = (v: V) => {
     hide();
@@ -236,13 +264,20 @@ export default function Picker<V extends string>({
 
   const keys = (e: React.KeyboardEvent) => {
     const last = choices.length - 1;
+    const typing = e.target === box.current;
     if (e.key === "ArrowDown") setActive((i) => Math.min(last, i + 1));
     else if (e.key === "ArrowUp") setActive((i) => Math.max(0, i - 1));
+    else if (typing && e.key !== "Enter" && e.key !== "Tab") return;
     else if (e.key === "Home") setActive(0);
     else if (e.key === "End") setActive(last);
-    else if (e.key === "Enter" || e.key === " ") pick(choices[active].value);
-    else if (e.key === "Tab") {
+    else if (e.key === "Enter" || e.key === " ") {
+      if (choices[active]) pick(choices[active].value);
+    } else if (e.key === "Tab") {
       hide();
+      return;
+    } else if (e.key.length === 1 && searchable) {
+      // A letter typed with the list in hand goes to the search box.
+      box.current?.focus();
       return;
     } else if (e.key.length === 1) {
       // A letter jumps to the next choice that starts with it.
@@ -274,7 +309,7 @@ export default function Picker<V extends string>({
         <span className="oi-sr">{label}: </span>
         {face ?? (
           <>
-            <span className="oi-clip">{choices[chosen].name}</span>
+            <span className="oi-clip">{all[chosenAll].name}</span>
             <Icon name="down" size={13} stroke={2.2} />
           </>
         )}
@@ -291,6 +326,27 @@ export default function Picker<V extends string>({
         onKeyDown={keys}
       >
         {heading && <span className="oi-pop-head">{heading}</span>}
+        {searchable && (
+          <label className="oi-pop-search">
+            <Icon name="search" size={14} />
+            <input
+              ref={box}
+              type="search"
+              value={query}
+              placeholder={searchLabel}
+              aria-label={searchLabel}
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="done"
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActive(0);
+              }}
+            />
+          </label>
+        )}
+        {choices.length === 0 && <span className="oi-pop-empty">{noneLabel}</span>}
         {choices.map((c, i) => (
           <div
             key={c.value}

@@ -577,11 +577,18 @@ function Body({
                 <Picker
                   label={t("Change customer")}
                   heading={t("Change customer")}
+                  searchLabel={t("Search")}
+                  noneLabel={t("Nothing matches")}
                   value={o.customer.code}
                   onChange={onCustomer}
                   choices={[...customers]
                     .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang))
-                    .map((c) => ({ value: c.code, name: c.name[lang], meta: c.code }))}
+                    .map((c) => ({
+                      value: c.code,
+                      name: c.name[lang],
+                      meta: c.code,
+                      also: c.name[lang === "el" ? "en" : "el"],
+                    }))}
                 />
               )}
             </dd>

@@ -92,7 +92,7 @@ export default function Overview() {
             note={t("Here are today’s orders, soonest delivery first.")}
           />
         </Hero>
-        <OrdersNotRead />
+        <OrdersNotRead shape="overview" />
       </>
     );
 

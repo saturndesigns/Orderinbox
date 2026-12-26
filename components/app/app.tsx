@@ -345,30 +345,94 @@ export function ListSearch({ label }: { label: string }) {
   );
 }
 
-/** What the screens made of orders show while the company's orders are being read, or when that did not work. */
-export function OrdersNotRead() {
+const Bar = ({ w, h = 10, r }: { w: number | string; h?: number; r?: number }) => (
+  <i className="oi-skel" style={{ width: w, height: h, ...(r ? { borderRadius: r } : {}) }} />
+);
+
+/**
+ * What the screens made of orders show while the company's orders are being read: the outline of what is coming,
+ * so nothing jumps when it arrives. `shape` is the dashboard (figures, charts, list) or a list screen. When the
+ * read did not work, it says so and offers to try again.
+ */
+export function OrdersNotRead({ shape = "list" }: { shape?: "overview" | "list" }) {
   const { t, ordersState, readOrders } = useApp();
-  return (
-    <section className="oi-card oi-queue is-reading" aria-busy={ordersState === "loading"}>
-      {ordersState === "failed" ? (
+  if (ordersState === "failed")
+    return (
+      <section className="oi-card oi-queue is-reading">
         <Empty title={t("Couldn’t load your orders")} note={t("Check your connection and try again.")}>
           <button type="button" className="oi-btn" onClick={readOrders}>
             {t("Try again")}
           </button>
         </Empty>
-      ) : (
-        <ul className="oi-people is-loading" aria-label={t("Loading your orders")}>
-          {[0, 1, 2].map((n) => (
-            <li key={n} className="oi-person" aria-hidden="true">
-              <i className="oi-initial is-32" />
-              <span className="oi-person-who">
-                <b />
-                <span />
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      </section>
+    );
+  const list = (rows: number) => (
+    <section className="oi-card oi-queue">
+      <div className="oi-queue-head">
+        <div className="oi-skel-col">
+          <Bar w={130} h={14} />
+          <Bar w={90} />
+        </div>
+        <Bar w="min(260px, 45%)" h={34} r={10} />
+      </div>
+      <ul className="oi-people is-loading">
+        {Array.from({ length: rows }, (_, n) => (
+          <li key={n} className="oi-person">
+            <i className="oi-initial is-32" />
+            <span className="oi-person-who">
+              <b />
+              <span />
+            </span>
+            <Bar w={64} h={22} r={11} />
+          </li>
+        ))}
+      </ul>
     </section>
+  );
+  return (
+    <div className="oi-reading" role="status" aria-busy="true" aria-label={t("Loading your orders")}>
+      {shape === "overview" && (
+        <>
+          <div className="oi-kpis">
+            {[0, 1, 2, 3].map((n) => (
+              <div key={n} className="oi-tray oi-kpi">
+                <div className="oi-card">
+                  <span className="oi-kpi-name">
+                    <Bar w={28} h={28} r={9} />
+                    <Bar w={92} />
+                  </span>
+                  <span className="oi-kpi-value">
+                    <Bar w={64} h={26} />
+                  </span>
+                </div>
+                <div className="oi-kpi-foot">
+                  <Bar w={110} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="oi-charts">
+            <section className="oi-card oi-panel">
+              <div className="oi-skel-col">
+                <Bar w={140} h={14} />
+                <Bar w={220} />
+              </div>
+              <Bar w="100%" h={190} r={12} />
+            </section>
+            <section className="oi-card oi-panel">
+              <div className="oi-skel-col">
+                <Bar w={110} h={14} />
+                <Bar w={180} />
+              </div>
+              <Bar w={70} h={30} />
+              <Bar w="100%" h={16} />
+              <Bar w="70%" />
+              <Bar w="55%" />
+            </section>
+          </div>
+        </>
+      )}
+      {list(shape === "overview" ? 5 : 8)}
+    </div>
   );
 }
