@@ -331,6 +331,36 @@ export const needsAmount = (line: Line) =>
 const inItsUnit = (line: Line): Line =>
   line.state === "sure" && needsAmount(line) ? { ...line, state: "review", options: [] } : line;
 
+const ROW = /^\s*(\d{1,3})[.)]?\s+(?=\S)/;
+
+/**
+ * The rows of a numbered table or list, without the number in front: "5 Tomatoes 3 crates" is three crates in row
+ * five, and the 5 reads like an amount. Only where it can be nothing else: every line from the same file starts with
+ * a number, the numbers only go up, and each line still says its own amount once the number is gone. Anything short
+ * of that is left as it was written, since "5 lemons" is five lemons.
+ */
+function unnumbered(read: ReadLine[]): Set<ReadLine> {
+  const out = new Set<ReadLine>();
+  const files = new Map<string, ReadLine[]>();
+  for (const r of read) files.set(r.file ?? "", [...(files.get(r.file ?? "") ?? []), r]);
+  for (const rows of files.values()) {
+    if (rows.length < 3) continue;
+    let before = 0;
+    const numbered = rows.every((r) => {
+      const n = Number(ROW.exec(r.said)?.[1] ?? 0);
+      const up = n > before;
+      before = n;
+      const amounts = (r.said.replace(ROW, "").match(/\d+(?:[.,]\d+)?/g) ?? []).map((x) =>
+        Number(x.replace(",", ".")),
+      );
+      // An amount written in grams has been turned into kilos by now.
+      return up && amounts.some((a) => a === r.qty || a / 1000 === r.qty);
+    });
+    if (numbered) for (const r of rows) out.add(r);
+  }
+  return out;
+}
+
 /**
  * Lines from what the language model read in a message. The model says how much of what; which product that is
  * in the supplier's list is still looked up here. Where it says the words came from is kept only if those words
@@ -344,6 +374,7 @@ export function linesFromRead(
   idOf: (n: number) => string,
 ): Line[] {
   const text = body.normalize("NFC");
+  const rows = unnumbered(read);
   return read.slice(0, 80).map((r, i) => {
     const words = r.words.normalize("NFC").trim();
     const said = r.said.normalize("NFC");
@@ -373,7 +404,8 @@ export function linesFromRead(
             : null;
       const offer = guessed ?? (picked.length > 0 ? picked : (searchProducts(words, lang, all) as Product[]));
       // The line as the model read it, kept for a person who has to say how many.
-      const wrote = said && said !== words ? { wrote: said.slice(0, 140) } : {};
+      const asWritten = rows.has(r) ? said.replace(ROW, "") : said;
+      const wrote = asWritten && asWritten !== words ? { wrote: asWritten.slice(0, 140) } : {};
       const line = { ...lineOf(idOf(i + 1), r.qty, r.unit, heard, words, offer), ...wrote };
       return offer.length === 1 && !(picked.length === 1 && r.sure)
         ? { ...line, state: "review" as const, options: [{ productId: offer[0].id, times: 0 }] }
