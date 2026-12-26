@@ -41,15 +41,24 @@ function Readout({ row, names }: { row: Slot | undefined; names: Names }) {
   );
 }
 
-export default function HoursChart({ rows, names }: { rows: Slot[]; names: Names }) {
+export default function HoursChart({
+  rows,
+  names,
+  narrow = false,
+}: {
+  rows: Slot[];
+  names: Names;
+  /** A phone-wide chart: fuller bars, a slimmer scale, and a readout that stays where it was tapped. */
+  narrow?: boolean;
+}) {
   const ticks = scale(rows);
   return (
     <BarChart
       responsive
       data={rows}
       barGap={2}
-      barCategoryGap="24%"
-      margin={{ top: 6, right: 0, bottom: 0, left: 0 }}
+      barCategoryGap={narrow ? "18%" : "24%"}
+      margin={{ top: 6, right: 16, bottom: 0, left: 0 }}
       style={{ width: "100%", height: "100%" }}
     >
       <defs>
@@ -59,9 +68,16 @@ export default function HoursChart({ rows, names }: { rows: Slot[]; names: Names
         </linearGradient>
       </defs>
       <CartesianGrid vertical={false} />
-      <XAxis dataKey="label" tickLine={false} tickMargin={8} minTickGap={6} tick={INK} />
+      <XAxis
+        dataKey="label"
+        tickLine={false}
+        tickMargin={8}
+        minTickGap={narrow ? 2 : 6}
+        interval={narrow ? "preserveStartEnd" : undefined}
+        tick={INK}
+      />
       <YAxis
-        width={30}
+        width={narrow ? 22 : 30}
         tickLine={false}
         axisLine={false}
         allowDecimals={false}
@@ -72,6 +88,8 @@ export default function HoursChart({ rows, names }: { rows: Slot[]; names: Names
       <Tooltip
         cursor={HOVER}
         isAnimationActive={false}
+        allowEscapeViewBox={{ x: false, y: true }}
+        offset={narrow ? 8 : 10}
         content={({ active, payload }) => (
           <Readout row={active ? (payload?.[0]?.payload as Slot | undefined) : undefined} names={names} />
         )}
@@ -80,7 +98,7 @@ export default function HoursChart({ rows, names }: { rows: Slot[]; names: Names
         dataKey="received"
         name={names.received}
         fill="var(--track)"
-        radius={[6, 6, 0, 0]}
+        radius={narrow ? [4, 4, 0, 0] : [6, 6, 0, 0]}
         maxBarSize={16}
       />
       <Bar dataKey="sent" name={names.sent} fill="url(#oi-sent-fill)" radius={[6, 6, 0, 0]} maxBarSize={16} />

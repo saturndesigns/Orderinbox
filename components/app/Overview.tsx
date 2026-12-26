@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { LINK_CODE, averageWait } from "@/lib/app/data";
 import { now } from "@/lib/app/clock";
 import {
+  widerSlots,
   RANGES,
   SOURCE_COLOR,
   bySlot,
@@ -25,7 +26,15 @@ import {
   when,
   type Range,
 } from "@/lib/app/logic";
-import { OrdersNotRead, PageHead, SendReady, ViewLink, useApp, type View } from "@/components/app/app";
+import {
+  OrdersNotRead,
+  PageHead,
+  SendReady,
+  ViewLink,
+  useApp,
+  useWidth,
+  type View,
+} from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import OrderList from "@/components/app/OrderList";
 import Picker from "@/components/app/Picker";
@@ -85,6 +94,12 @@ export default function Overview() {
   const shares = channelShares(shown);
   const hours = bySlot([...new Set([...shown, ...out])], range);
   const busiest = hours.reduce((a, b) => (b.received > a.received ? b : a));
+  // The chart shows as many bars as its width has room for, about 17px for each pair. Where a day's half hours
+  // do not fit, they are joined into hours, or wider still: a phone, a narrow column, a split screen alike.
+  const [plotBox, plotWidth] = useWidth<HTMLDivElement>();
+  const narrow = plotWidth > 0 && plotWidth < 520;
+  const room = plotWidth > 0 ? Math.max(6, Math.floor((plotWidth - 30) / 17)) : hours.length;
+  const plot = byDay ? { rows: hours, minutes: 30 } : widerSlots(hours, room);
 
   if (ordersState !== "ready")
     return (
@@ -245,7 +260,13 @@ export default function Overview() {
             <div>
               <h2 id="oi-hours-title">{byDay ? t("Orders by day") : t("Orders by hour")}</h2>
               <span className="oi-sub">
-                {byDay ? t("Received against sent, each day.") : t("Received against sent, every half hour.")}
+                {byDay
+                  ? t("Received against sent, each day.")
+                  : plot.minutes === 30
+                    ? t("Received against sent, every half hour.")
+                    : plot.minutes === 60
+                      ? t("Received against sent, every hour.")
+                      : fill(t("Received against sent, every {n} hours."), { n: plot.minutes / 60 })}
               </span>
             </div>
           </div>
@@ -260,8 +281,12 @@ export default function Overview() {
             </span>
           </div>
           {/* The picture is for the pointer and the arrow keys; the table under it says the same to a screen reader. */}
-          <div className="oi-plot">
-            <HoursChart rows={hours} names={{ received: t("Received"), sent: t("Sent") }} />
+          <div className="oi-plot" ref={plotBox}>
+            <HoursChart
+              rows={plot.rows}
+              narrow={narrow}
+              names={{ received: t("Received"), sent: t("Sent") }}
+            />
           </div>
           {/* A table ignores a set width, so the box around it is what hides it from sight. */}
           <div className="oi-sr">

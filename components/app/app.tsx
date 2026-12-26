@@ -1,7 +1,15 @@
 "use client";
 
 // What every app screen shares: the orders, what a person can do with them, and a few small layout pieces.
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { Lang, T } from "@/lib/i18n";
 import type { Alias, Customer, Member, Order, Sample, Size, L, Role } from "@/lib/app/data";
 import type { HeldEmail } from "@/lib/inbound/email";
@@ -435,4 +443,22 @@ export function OrdersNotRead({ shape = "list" }: { shape?: "overview" | "list" 
       {list(shape === "overview" ? 5 : 8)}
     </div>
   );
+}
+
+/**
+ * How wide an element is on screen, in pixels, kept up to date as the screen or its column changes. 0 until it is
+ * measured. Give the returned `ref` to the element.
+ */
+export function useWidth<E extends HTMLElement>(): [(el: E | null) => void, number] {
+  // The element may arrive after the first paint (a list still loading), so it is held in state, not a ref.
+  const [el, setEl] = useState<E | null>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    if (!el) return;
+    setWidth(Math.round(el.getBoundingClientRect().width));
+    const seen = new ResizeObserver(([e]) => setWidth(Math.round(e.contentRect.width)));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [el]);
+  return [setEl, width];
 }

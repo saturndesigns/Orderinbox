@@ -1110,3 +1110,34 @@ export function orderMatches(o: Order, typed: string): boolean {
   }
   return texts.some((x) => plainText(x).includes(q));
 }
+
+/**
+ * Half hours joined into wider slots, so that a day fits a narrow chart in at most `most` bars: by the hour, or
+ * by two, three or four hours on a long day. Slots start on the clock (10:00, 12:00), not wherever the day began.
+ * Gives back the slots and how many minutes each one covers. Days are left as they are.
+ */
+export function widerSlots(rows: Slot[], most: number): { rows: Slot[]; minutes: number } {
+  const start = (r: Slot) => {
+    const m = /^(\d{2}):(\d{2})/.exec(r.span);
+    return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+  };
+  if (rows.length <= most || rows.some((r) => Number.isNaN(start(r)))) return { rows, minutes: 30 };
+  const minutes = [60, 120, 180, 240, 360].find((w) => Math.ceil((rows.length * 30) / w) + 1 <= most) ?? 360;
+  const wide = new Map<number, Slot>();
+  for (const r of rows) {
+    const at = Math.floor(start(r) / minutes) * minutes;
+    const had = wide.get(at);
+    if (had) {
+      had.received += r.received;
+      had.sent += r.sent;
+      had.span = `${had.span.slice(0, 5)}–${clock(start(r) + 30)}`;
+    } else {
+      wide.set(at, {
+        ...r,
+        label: clock(at).slice(0, 2),
+        span: `${clock(start(r))}–${clock(start(r) + 30)}`,
+      });
+    }
+  }
+  return { rows: [...wide.values()], minutes };
+}

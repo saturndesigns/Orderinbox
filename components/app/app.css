@@ -4182,7 +4182,8 @@ html.oi-under-sky {
     margin-top: -1px;
   }
   .oi-plot {
-    height: 160px;
+    height: 190px;
+    font-size: 11.5px;
   }
   .oi-queue-head {
     display: flex;

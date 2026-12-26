@@ -56,6 +56,8 @@ const el: Dict = {
   "Not found": "Δεν βρέθηκε",
   "Orders by hour": "Παραγγελίες ανά ώρα",
   "Received against sent, every half hour.": "Λήψεις και αποστολές, ανά μισή ώρα.",
+  "Received against sent, every hour.": "Λήψεις και αποστολές, ανά ώρα.",
+  "Received against sent, every {n} hours.": "Λήψεις και αποστολές, ανά {n} ώρες.",
   Received: "Λήψεις",
   "Received [step]": "Λήψη",
   "Busiest half hour: {time} ({n} received)": "Πιο φορτωμένο μισάωρο: {time} (ελήφθησαν {n})",
