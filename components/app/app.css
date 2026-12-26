@@ -2011,6 +2011,25 @@ a.oi-kpi:active {
   font-size: 13px;
   line-height: 1.4;
 }
+/* Not a warning: something filled in for the person to look over. */
+.oi-unread.is-note {
+  background: var(--wash);
+  color: var(--ink);
+}
+.oi-spin {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--line-firm);
+  border-top-color: var(--ink);
+  animation: oi-turn 0.8s linear infinite;
+}
+@keyframes oi-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .oi-unread svg {
   flex: none;
   margin-top: 2px;
@@ -4242,6 +4261,13 @@ html.oi-under-sky {
     top: auto;
     bottom: max(0px, calc(100% - var(--vv-top, 0px) - var(--vv-height, 100%)));
     border-radius: 20px 20px 0 0;
+  }
+  /* With the keyboard up, a phone leaves a strip between the sheet's buttons and the keys (its address pill and
+     the keyboard's own bar float there, see-through). The sheet's colour carries on down behind them, so the
+     page is not seen through that strip. */
+  .oi-drawer[open],
+  .oi-dialog[open] {
+    box-shadow: 0 320px 0 0 var(--wash);
   }
   .oi-drawer {
     height: calc(var(--vv-height, 100dvh) - 28px);

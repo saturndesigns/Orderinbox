@@ -267,6 +267,10 @@ const el: Dict = {
     "Το Order Inbox τη μετατρέπει σε γραμμές και επισημαίνει όσες δεν είναι σίγουρες. Τις ελέγχεις πριν από την αποστολή.",
   "Write the order first": "Γράψε πρώτα την παραγγελία",
   "Reading…": "Ανάγνωση…",
+  "Reading the file…": "Ανάγνωση αρχείου…",
+  "{n} line read. Check who it is for and when.": "Διαβάστηκε {n} γραμμή. Έλεγξε για ποιον είναι και πότε.",
+  "{n} lines read. Check who it is for and when.":
+    "Διαβάστηκαν {n} γραμμές. Έλεγξε για ποιον είναι και πότε.",
   "Read and add": "Ανάγνωση και προσθήκη",
   "The customer wrote": "Ο πελάτης έγραψε",
   "Best matches": "Καλύτερες αντιστοιχίες",
