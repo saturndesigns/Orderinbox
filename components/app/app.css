@@ -296,6 +296,11 @@ body {
 }
 
 /* Status badge and its dot */
+/* A delivery that has passed on an order not yet sent. */
+.oi .oi-when.is-late,
+.oi .oi-sub.is-late {
+  color: var(--missing-ink, #a3261f);
+}
 .oi-dot {
   width: 6px;
   height: 6px;

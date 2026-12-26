@@ -28,6 +28,7 @@ const el: Dict = {
   "Here are today’s orders, soonest delivery first.":
     "Οι σημερινές παραγγελίες, με πρώτη τη συντομότερη παράδοση.",
   Today: "Σήμερα",
+  Tomorrow: "Αύριο",
   "Send {n} ready": "Αποστολή {n} έτοιμων",
   "Orders today": "Παραγγελίες σήμερα",
   "from {n} customers": "από {n} πελάτες",
@@ -65,6 +66,7 @@ const el: Dict = {
   "Voice note": "Ηχητικό",
   Photo: "Φωτογραφία",
   "{sort} · showing {a} of {b}": "{sort} · {a} από {b}",
+  Overdue: "Εκπρόθεσμες",
   Sort: "Ταξινόμηση",
   "Sort by": "Ταξινόμηση κατά",
   "Delivery, soonest first": "Παράδοση, πρώτα οι πιο κοντινές",

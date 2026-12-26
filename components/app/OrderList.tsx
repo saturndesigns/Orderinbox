@@ -3,6 +3,7 @@
 // A list of orders, soonest delivery first: a table on wide screens, rows to tap on a phone.
 // The overview, the order queue, the sent list and the channel screens all show it, each with its own slice.
 import { useState } from "react";
+import { now, todayIs } from "@/lib/app/clock";
 import type { Order, Source } from "@/lib/app/data";
 import {
   SOURCE_ORDER,
@@ -68,13 +69,21 @@ export default function OrderList({
 
   const base = [...(from ?? orders)].sort(byDelivery).filter(only ?? (() => true));
   // The two extra filters. Each one's choices are counted with the other applied, so a count is what you get.
-  const days = [...new Set(base.map((o) => o.delivery.slice(0, 10)))].sort();
+  // Delivery days run in date order and are named by how soon they are. An order not yet sent whose delivery
+  // has passed is not a day's work like the rest: those are gathered under "Overdue", first.
+  const nowIs = now();
+  const late = (o: Order) => !o.sent && !o.discarded && o.delivery < nowIs;
+  const lateCount = more ? base.filter(late).length : 0;
+  const due = (o: Order) => !more || !late(o);
+  const days = [...new Set(base.filter(due).map((o) => o.delivery.slice(0, 10)))].sort();
+  const tomorrow = new Date(Date.parse(`${todayIs()}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
   const askedChannel = more ? (param("channel") as Source | null) : null;
   const channel = askedChannel && SOURCE_ORDER.includes(askedChannel) ? askedChannel : null;
   const askedDay = more ? param("day") : null;
-  const day = askedDay && days.includes(askedDay) ? askedDay : null;
+  const day =
+    askedDay && (days.includes(askedDay) || (askedDay === "overdue" && lateCount > 0)) ? askedDay : null;
   const inChannel = (o: Order) => !channel || o.source === channel;
-  const onDay = (o: Order) => !day || o.delivery.startsWith(day);
+  const onDay = (o: Order) => !day || (day === "overdue" ? late(o) : due(o) && o.delivery.startsWith(day));
   const clearMore = () => {
     setParam("channel", null);
     setParam("day", null);
@@ -91,8 +100,14 @@ export default function OrderList({
     clearMore();
   };
   const dayName = (iso: string) => {
+    if (iso === "overdue") return t("Overdue");
     const w = when(iso, lang);
-    return `${w.weekday} ${w.day} ${w.month}`;
+    const date = `${w.weekday} ${w.day} ${w.month}`;
+    return iso === todayIs()
+      ? `${t("Today")} · ${date}`
+      : iso === tomorrow
+        ? `${t("Tomorrow")} · ${date}`
+        : date;
   };
   const mine = base.filter(inChannel).filter(onDay);
   const counted = mine.filter(found);
@@ -221,6 +236,16 @@ export default function OrderList({
                 name: t("Any delivery day"),
                 meta: String(base.filter(inChannel).filter(inTab).filter(found).length),
               },
+              ...(lateCount > 0
+                ? [
+                    {
+                      value: "overdue",
+                      name: t("Overdue"),
+                      lead: <i className="oi-dot is-missing" aria-hidden="true" />,
+                      meta: String(base.filter(inChannel).filter(inTab).filter(found).filter(late).length),
+                    },
+                  ]
+                : []),
               ...days.map((d) => ({
                 value: d,
                 name: dayName(d),
@@ -229,7 +254,7 @@ export default function OrderList({
                     .filter(inChannel)
                     .filter(inTab)
                     .filter(found)
-                    .filter((o) => o.delivery.startsWith(d)).length,
+                    .filter((o) => due(o) && o.delivery.startsWith(d)).length,
                 ),
               })),
             ]}
@@ -315,7 +340,7 @@ export default function OrderList({
                           </div>
                         </td>
                         <td>
-                          <span className="oi-when oi-num">
+                          <span className={late(o) ? "oi-when oi-num is-late" : "oi-when oi-num"}>
                             <Icon name={bySent ? "up" : "calendar"} size={12} />
                             <span>
                               <span className="oi-weekday">{w.weekday} </span>
@@ -390,7 +415,7 @@ export default function OrderList({
                       </span>
                       <span>
                         <StatusBadge status={statusOf(o)} t={t} />
-                        <span className="oi-sub oi-num">
+                        <span className={late(o) ? "oi-sub oi-num is-late" : "oi-sub oi-num"}>
                           {bySent && <Icon name="up" size={11} />}
                           {w.day} {w.month} · {w.time}
                         </span>
