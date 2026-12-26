@@ -86,6 +86,9 @@ export type Action = {
   unread?: boolean;
   /** Tells rows apart where two could share a name and note. */
   id?: string;
+  /** Not a thing to do: a small heading over the rows that follow, with how many there are. */
+  label?: boolean;
+  count?: number;
   run: () => void;
 };
 
@@ -191,31 +194,38 @@ export function Menu({
             ))}
           </div>
         )}
-        {actions.map((a) => (
-          <button
-            key={a.id ?? a.name + (a.note ?? "")}
-            type="button"
-            role="menuitem"
-            className={[a.foot ? "is-foot" : "", a.unread ? "is-unread" : ""].join(" ").trim() || undefined}
-            onClick={() => {
-              hide();
-              a.run();
-            }}
-          >
-            {a.lead}
-            <span className="oi-pop-text">
-              <span className="oi-clip">{a.name}</span>
-              {a.note && (
-                <span className="oi-sub">
-                  {a.tone && <i className={`oi-dot ${a.tone}`} aria-hidden="true" />}
-                  {a.note}
-                </span>
-              )}
+        {actions.map((a) =>
+          a.label ? (
+            <span key={a.id ?? a.name} className="oi-pop-label" role="presentation">
+              {a.name}
+              {a.count !== undefined && <b className="oi-num">{a.count}</b>}
             </span>
-            {a.meta && <span className="oi-pop-meta oi-num">{a.meta}</span>}
-            {a.foot && <Icon name="right" size={13} stroke={2.2} />}
-          </button>
-        ))}
+          ) : (
+            <button
+              key={a.id ?? a.name + (a.note ?? "")}
+              type="button"
+              role="menuitem"
+              className={[a.foot ? "is-foot" : "", a.unread ? "is-unread" : ""].join(" ").trim() || undefined}
+              onClick={() => {
+                hide();
+                a.run();
+              }}
+            >
+              {a.lead}
+              <span className="oi-pop-text">
+                <span className="oi-clip">{a.name}</span>
+                {a.note && (
+                  <span className="oi-sub">
+                    {a.tone && <i className={`oi-dot ${a.tone}`} aria-hidden="true" />}
+                    {a.note}
+                  </span>
+                )}
+              </span>
+              {a.meta && <span className="oi-pop-meta oi-num">{a.meta}</span>}
+              {a.foot && <Icon name="right" size={13} stroke={2.2} />}
+            </button>
+          ),
+        )}
         {actions.length === 0 && empty && (
           <span className="oi-pop-empty">
             {panel && (

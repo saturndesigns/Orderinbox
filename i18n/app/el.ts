@@ -70,6 +70,10 @@ const el: Dict = {
   "{sort} · showing {a} of {b}": "{sort} · {a} από {b}",
   Overdue: "Εκπρόθεσμες",
   New: "Νέα",
+  "Needs you": "Σε χρειάζονται",
+  Latest: "Πρόσφατα",
+  "Nothing needs you, and nothing new in the last 30 days.":
+    "Τίποτα δεν σε χρειάζεται και τίποτα νέο τις τελευταίες 30 ημέρες.",
   "What the bell tells you about. Yours alone, on every device.":
     "Για τι σε ειδοποιεί το καμπανάκι. Μόνο για σένα, σε κάθε συσκευή.",
   "New orders": "Νέες παραγγελίες",

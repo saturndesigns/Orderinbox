@@ -145,7 +145,6 @@ export default function Workspace({
   const [newOpen, setNewOpen] = useState(false);
   // The bell: which of its two lists is showing, and when this person last looked (desk time, to the minute).
   // Until that is known nothing counts as new. A person who has never looked starts from when the app opened.
-  const [bellTab, setBellTab] = useState<"new" | "waiting">("new");
   const [seen, setSeen] = useState<string | null>(null);
   // The kinds of notification this person has turned off, in "Your settings". None, until they choose.
   const [bellOff, setBellOffNow] = useState<BellKind[]>([]);
@@ -959,6 +958,14 @@ export default function Workspace({
       isUnread(item, seen, readIds.current) ||
       (known.current !== null && !known.current.has(item.id) && !readIds.current.has(item.id)),
   );
+  // What needs a person now: an order not sent whose delivery has passed, or one to review. Overdue first, then
+  // soonest delivery. These head the bell whether or not they are new, so nothing urgent sits behind a tab.
+  const isLate = (o: Order) => !o.sent && !o.discarded && o.delivery < deskNow();
+  const needsNow = live
+    .filter((o) => (isLate(o) && !bellOff.includes("overdue")) || needsYou(o))
+    .sort((a, b) => Number(isLate(b)) - Number(isLate(a)) || a.delivery.localeCompare(b.delivery));
+  // The rest of the feed, without the overdue rows already said above.
+  const latest = feed.filter((item) => item.kind !== "overdue");
   const feedRow = (item: FeedItem) => {
     const base = { id: item.id, unread: unread.includes(item), meta: sinceText(item.at, deskNow(), lang, t) };
     const due = (o: Order) => {
@@ -1053,41 +1060,43 @@ export default function Workspace({
       className="oi-iconbtn oi-bell"
       panel
       heading={t("Notifications")}
-      tabs={[
-        { id: "new", name: t("New"), count: unread.length },
-        { id: "waiting", name: t("Waiting on you"), count: waiting.length },
-      ]}
-      tab={bellTab}
-      onTab={(id) => setBellTab(id as "new" | "waiting")}
       onShut={markSeen}
-      empty={bellTab === "new" ? t("Nothing new in the last 30 days.") : t("Nothing is waiting on you.")}
-      actions={
-        bellTab === "new"
-          ? feed.map(feedRow)
-          : [
-              // Each row says who, why it needs a person and when it is due, with the time it came in at the end.
-              ...waiting.slice(0, 6).map((o) => {
-                const w = when(o.delivery, lang);
-                return {
-                  name: o.customer.name[lang],
-                  note: `${statusOf(o) === "missing" ? t("Not found") : t("Needs review")} · ${w.day} ${w.month} · ${w.time}`,
-                  tone: statusOf(o) === "missing" ? "is-missing" : "is-review",
-                  meta: cameAt(o, lang),
-                  lead: <SourceTile source={o.source} large />,
-                  run: () => setOpenId(o.id),
-                };
-              }),
-              ...(waiting.length > 6
-                ? [
-                    {
-                      name: fill(t("See all {n} in the queue"), { n: waiting.length }),
-                      foot: true,
-                      run: () => go("queue", { filter: "review" }),
-                    },
-                  ]
-                : []),
+      empty={t("Nothing needs you, and nothing new in the last 30 days.")}
+      actions={[
+        // What needs a person is always first and in sight: overdue orders, then those to review, soonest
+        // delivery first. Each row says who, why and when it is due.
+        ...(needsNow.length > 0
+          ? [{ name: t("Needs you"), id: "label/needs", label: true, count: needsNow.length, run: () => {} }]
+          : []),
+        ...needsNow.slice(0, 4).map((o) => {
+          const w = when(o.delivery, lang);
+          const s2 = statusOf(o);
+          const late = o.delivery < deskNow();
+          return {
+            id: `needs/${o.id}`,
+            name: o.customer.name[lang],
+            note: `${late ? t("Overdue") : s2 === "missing" ? t("Not found") : t("Needs review")} · ${w.day} ${w.month} · ${w.time}`,
+            tone: late || s2 === "missing" ? "is-missing" : "is-review",
+            meta: cameAt(o, lang),
+            lead: <SourceTile source={o.source} large />,
+            run: () => setOpenId(o.id),
+          };
+        }),
+        ...(needsNow.length > 4
+          ? [
+              {
+                id: "needs/all",
+                name: fill(t("See all {n} in the queue"), { n: needsNow.length }),
+                foot: true,
+                run: () => go("queue", { sort: "attention" }),
+              },
             ]
-      }
+          : []),
+        ...(latest.length > 0 && needsNow.length > 0
+          ? [{ name: t("Latest"), id: "label/latest", label: true, run: () => {} }]
+          : []),
+        ...latest.map(feedRow),
+      ]}
     >
       <Icon name="bell" />
       {unread.length > 0 ? (
@@ -1095,7 +1104,7 @@ export default function Workspace({
           {unread.length > 9 ? "9+" : unread.length}
         </b>
       ) : (
-        waiting.length > 0 && <i aria-hidden="true" />
+        needsNow.length > 0 && <i aria-hidden="true" />
       )}
     </Menu>
   );

@@ -1391,6 +1391,27 @@ a.oi-kpi:active {
   max-height: min(70vh, 560px);
   overflow-y: auto;
 }
+/* A small heading inside the bell: what needs a person, then the latest. */
+.oi-pop .oi-pop-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px 4px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.oi-pop .oi-pop-label b {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--review-dot);
+  color: #fff;
+  font-size: 10.5px;
+  line-height: 16px;
+  text-align: center;
+}
 /* New to this person: a dot before the row, and its name a little heavier. */
 .oi .oi-pop.is-panel [role="menuitem"].is-unread {
   position: relative;
