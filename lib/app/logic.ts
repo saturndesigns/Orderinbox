@@ -1141,3 +1141,16 @@ export function widerSlots(rows: Slot[], most: number): { rows: Slot[]; minutes:
   }
   return { rows: [...wide.values()], minutes };
 }
+
+/**
+ * How long ago something happened, short enough for the end of a row: "now", "5 min", "3 h", then the day
+ * ("23 Dec"). Both times are desk time, "2026-12-26T10:30".
+ */
+export function sinceText(at: string, now: string, lang: Lang, t: (text: string) => string): string {
+  const min = Math.round((Date.parse(`${now}:00Z`) - Date.parse(`${at}:00Z`)) / 60_000);
+  if (min < 1) return t("now");
+  if (min < 60) return `${min} ${t("min")}`;
+  if (min < 24 * 60 && at.slice(0, 10) === now.slice(0, 10)) return `${Math.floor(min / 60)} ${t("h")}`;
+  const w = when(at, lang);
+  return `${w.day} ${w.month}`;
+}

@@ -1295,6 +1295,64 @@ a.oi-kpi:active {
   background: var(--review-dot);
   box-shadow: 0 0 0 2px var(--surface);
 }
+/* How many notifications are new to this person. */
+.oi-bell > b {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--review-dot);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+/* The bell's two lists. */
+.oi-pop .oi-pop-tabs {
+  margin: 0 10px 8px;
+}
+.oi-pop .oi-pop-tabs button {
+  flex: 1;
+  justify-content: center;
+}
+.oi-pop.is-panel {
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+}
+/* New to this person: a dot before the row, and its name a little heavier. */
+.oi .oi-pop.is-panel [role="menuitem"].is-unread {
+  position: relative;
+}
+.oi .oi-pop.is-panel [role="menuitem"].is-unread::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--review-dot);
+}
+.oi .oi-pop.is-panel [role="menuitem"].is-unread .oi-clip {
+  font-weight: 650;
+}
+/* A plain mark where a row is about something a colleague did, not a channel. */
+.oi-feed-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--tray);
+  color: var(--muted);
+}
 .oi-meanings {
   list-style: none;
   margin: 0;

@@ -82,6 +82,10 @@ export type Action = {
   meta?: string;
   /** The closing row of a panel: where to see the rest. */
   foot?: boolean;
+  /** Not seen yet by this person: marked with a dot. */
+  unread?: boolean;
+  /** Tells rows apart where two could share a name and note. */
+  id?: string;
   run: () => void;
 };
 
@@ -96,6 +100,10 @@ export function Menu({
   onClick,
   panel = false,
   count,
+  tabs,
+  tab,
+  onTab,
+  onShut,
 }: {
   /** The button's name, read out; its `children` are what it shows. */
   label: string;
@@ -110,6 +118,12 @@ export function Menu({
   panel?: boolean;
   /** How many there are, shown beside the panel's title. */
   count?: number;
+  /** Lists to switch between inside a panel, each with how many it holds. */
+  tabs?: { id: string; name: string; count?: number }[];
+  tab?: string;
+  onTab?: (id: string) => void;
+  /** Called when the menu closes, however it was closed. */
+  onShut?: () => void;
 }) {
   const { button, menu, open, setOpen, show, hide, justShut } = usePop();
   const move = (e: React.KeyboardEvent) => {
@@ -154,7 +168,10 @@ export function Menu({
         aria-label={label}
         tabIndex={-1}
         className={panel ? "oi-pop is-panel" : "oi-pop"}
-        onToggle={(e) => setOpen(e.newState === "open")}
+        onToggle={(e) => {
+          setOpen(e.newState === "open");
+          if (e.newState !== "open") onShut?.();
+        }}
         onKeyDown={move}
         onClick={(e) => e.stopPropagation()}
       >
@@ -164,12 +181,22 @@ export function Menu({
             {count !== undefined && <b className="oi-num">{count}</b>}
           </span>
         )}
+        {tabs && (
+          <div className="oi-tray oi-tabs oi-pop-tabs" role="group" aria-label={label}>
+            {tabs.map((x) => (
+              <button key={x.id} type="button" aria-pressed={x.id === tab} onClick={() => onTab?.(x.id)}>
+                {x.name}
+                {x.count !== undefined && x.count > 0 && <span className="oi-num">{x.count}</span>}
+              </button>
+            ))}
+          </div>
+        )}
         {actions.map((a) => (
           <button
-            key={a.name + (a.note ?? "")}
+            key={a.id ?? a.name + (a.note ?? "")}
             type="button"
             role="menuitem"
-            className={a.foot ? "is-foot" : undefined}
+            className={[a.foot ? "is-foot" : "", a.unread ? "is-unread" : ""].join(" ").trim() || undefined}
             onClick={() => {
               hide();
               a.run();

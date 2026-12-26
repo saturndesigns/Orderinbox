@@ -27,6 +27,7 @@ import {
 } from "@/lib/app/data";
 import { sampleAt } from "@/lib/app/demo";
 import { deskTimeOf, now as deskNow, runOnRealTime, todayIs } from "@/lib/app/clock";
+import { feedOf, isUnread, type FeedItem } from "@/lib/app/feed";
 import {
   EMAIL,
   cameAt,
@@ -36,6 +37,7 @@ import {
   needsAmount,
   needsYou,
   orderFromEmail,
+  sinceText,
   statusOf,
   when,
   wordsOnly,
@@ -65,7 +67,7 @@ import Overview from "@/components/app/Overview";
 import { Settings } from "@/components/app/Settings";
 import { Chat, Email, Help, SoftOne } from "@/components/app/Setup";
 import { Team } from "@/components/app/Team";
-import { Logo, SourceTile } from "@/components/app/parts";
+import { Logo, SourceTile, sourceName } from "@/components/app/parts";
 import { Menu } from "@/components/app/Picker";
 
 /** How long the pretend send takes, so the "Sending…" state can be seen. */
@@ -141,6 +143,48 @@ export default function Workspace({
   // Whether the real team has been read yet, so the Team screen never shows an empty list as if no one were there.
   const [teamState, setTeamState] = useState<"loading" | "ready" | "failed">(me ? "loading" : "ready");
   const [newOpen, setNewOpen] = useState(false);
+  // The bell: which of its two lists is showing, and when this person last looked (desk time, to the minute).
+  // Until that is known nothing counts as new. A person who has never looked starts from when the app opened.
+  const [bellTab, setBellTab] = useState<"new" | "waiting">("new");
+  const [seen, setSeen] = useState<string | null>(null);
+  const readIds = useRef(new Set<string>());
+  const feedNow = useRef<FeedItem[]>([]);
+  // What was in the feed when this person last looked, on this screen. Null until the first look is known.
+  const known = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    let stopped = false;
+    const start = (at: string | null) => !stopped && setSeen(at ? deskTimeOf(at) : deskNow());
+    if (!me) {
+      let kept: string | null = null;
+      try {
+        kept = window.localStorage.getItem("oi-bell-seen");
+      } catch {
+        // Storage is closed to the page: this visit starts from now.
+      }
+      start(kept);
+      return;
+    }
+    fetch("/api/bell", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { seen: null }))
+      .then((got: { seen: string | null }) => start(got.seen))
+      .catch(() => start(null));
+    return () => {
+      stopped = true;
+    };
+  }, [me]);
+  /** Closing the bell marks everything in it as seen: here at once, and against the person for next time. */
+  const markSeen = () => {
+    for (const item of feedNow.current) readIds.current.add(item.id);
+    known.current = new Set(feedNow.current.map((item) => item.id));
+    setSeen(deskNow());
+    if (me) void post("/api/bell", "POST", {});
+    else
+      try {
+        window.localStorage.setItem("oi-bell-seen", new Date().toISOString());
+      } catch {
+        // Not kept: it starts from now again next visit.
+      }
+  };
   // The dashboard's top bar is see-through over its painting; once the page has scrolled it turns solid.
   const [scrolled, setScrolled] = useState(false);
   // A demo company's sample, moved to today. Put on screen once the page is up, not before: the server that
@@ -873,42 +917,160 @@ export default function Workspace({
           }[search.get("span") ?? ""]
         : undefined;
   const chevron = <Icon name="right" size={12} stroke={2.4} />;
-  // The bell lists the orders waiting on a person, taken from the orders themselves, so it is never out of date.
+  // The bell has two lists. "New" is what happened, newest first: orders arriving, emails held, orders gone
+  // overdue, what colleagues sent or discarded. "Waiting on you" is the orders that need a person. Both are
+  // taken from the orders themselves, so neither is ever out of date. What is new to this person is kept
+  // against them, not the device.
   const waiting = live.filter(needsYou);
+  const feed = feedOf(orders, held, deskNow(), me ? [me.name] : [USER.name.en, USER.name.el]).slice(0, 40);
+  feedNow.current = feed;
+  // New to this person: later than their last look, or first seen on this screen since then. The second half
+  // matters because an order is timed by when its email came, which can be a minute before it lands here.
+  if (known.current === null && seen !== null && ordersState === "ready")
+    known.current = new Set(feed.map((item) => item.id));
+  const unread = feed.filter(
+    (item) =>
+      isUnread(item, seen, readIds.current) ||
+      (known.current !== null && !known.current.has(item.id) && !readIds.current.has(item.id)),
+  );
+  const feedRow = (item: FeedItem) => {
+    const base = { id: item.id, unread: unread.includes(item), meta: sinceText(item.at, deskNow(), lang, t) };
+    const due = (o: Order) => {
+      const w = when(o.delivery, lang);
+      return `${w.day} ${w.month} · ${w.time}`;
+    };
+    if (item.kind === "new") {
+      const s = statusOf(item.order);
+      return {
+        ...base,
+        name: item.order.customer.name[lang],
+        note: `${fill(t(item.order.lines.length === 1 ? "{n} line" : "{n} lines"), { n: item.order.lines.length })} · ${
+          item.order.discarded
+            ? t("Discarded", "status")
+            : s === "missing"
+              ? t("Not found")
+              : s === "review"
+                ? t("Needs review")
+                : s === "sent"
+                  ? t("Sent", "status")
+                  : t("Ready")
+        }`,
+        tone:
+          s === "missing"
+            ? "is-missing"
+            : s === "review"
+              ? "is-review"
+              : s === "sent"
+                ? "is-sent"
+                : "is-ready",
+        lead: <SourceTile source={item.order.source} large />,
+        run: () => setOpenId(item.order.id),
+      };
+    }
+    if (item.kind === "many")
+      return {
+        ...base,
+        name: fill(t("{n} new orders"), { n: item.orders.length }),
+        note: fill(t("By {channel}, together"), { channel: sourceName(item.orders[0].source, t) }),
+        lead: <SourceTile source={item.orders[0].source} large />,
+        run: () => go("queue", { channel: item.orders[0].source }),
+      };
+    if (item.kind === "overdue")
+      return {
+        ...base,
+        name: item.order.customer.name[lang],
+        note: `${t("Overdue")} · ${due(item.order)}`,
+        tone: "is-missing",
+        lead: <SourceTile source={item.order.source} large />,
+        run: () => setOpenId(item.order.id),
+      };
+    if (item.kind === "sent")
+      return {
+        ...base,
+        name: fill(t(item.orders.length === 1 ? "{who} sent {n} order" : "{who} sent {n} orders"), {
+          who: item.orders[0].approvedBy?.[lang] ?? item.by,
+          n: item.orders.length,
+        }),
+        note: t("To SoftOne"),
+        tone: "is-sent",
+        lead: (
+          <i className="oi-feed-ic" aria-hidden="true">
+            <Icon name="up" size={16} />
+          </i>
+        ),
+        run: () => (item.orders.length === 1 ? setOpenId(item.orders[0].id) : go("sent")),
+      };
+    if (item.kind === "discarded")
+      return {
+        ...base,
+        name: fill(t("{who} discarded an order"), { who: item.by }),
+        note: `${item.order.customer.name[lang]} · ${item.order.id}`,
+        lead: (
+          <i className="oi-feed-ic" aria-hidden="true">
+            <Icon name="close" size={16} />
+          </i>
+        ),
+        run: () => setOpenId(item.order.id),
+      };
+    return {
+      ...base,
+      name: t("Email held"),
+      note: fill(t("From {from}, not on your team"), { from: item.email.from }),
+      tone: "is-review",
+      lead: <SourceTile source="email" large />,
+      run: () => go("email"),
+    };
+  };
   const bell = (
     <Menu
       label={t("Notifications")}
       className="oi-iconbtn oi-bell"
       panel
-      heading={t("Waiting on you")}
-      count={waiting.length || undefined}
-      empty={t("Nothing is waiting on you.")}
-      actions={[
-        // Each row says who, why it needs a person and when it is due, with the time it came in at the end.
-        ...waiting.slice(0, 6).map((o) => {
-          const w = when(o.delivery, lang);
-          return {
-            name: o.customer.name[lang],
-            note: `${statusOf(o) === "missing" ? t("Not found") : t("Needs review")} · ${w.day} ${w.month} · ${w.time}`,
-            tone: statusOf(o) === "missing" ? "is-missing" : "is-review",
-            meta: cameAt(o, lang),
-            lead: <SourceTile source={o.source} large />,
-            run: () => setOpenId(o.id),
-          };
-        }),
-        ...(waiting.length > 6
-          ? [
-              {
-                name: fill(t("See all {n} in the queue"), { n: waiting.length }),
-                foot: true,
-                run: () => go("queue", { filter: "review" }),
-              },
-            ]
-          : []),
+      heading={t("Notifications")}
+      tabs={[
+        { id: "new", name: t("New"), count: unread.length },
+        { id: "waiting", name: t("Waiting on you"), count: waiting.length },
       ]}
+      tab={bellTab}
+      onTab={(id) => setBellTab(id as "new" | "waiting")}
+      onShut={markSeen}
+      empty={bellTab === "new" ? t("Nothing new in the last 30 days.") : t("Nothing is waiting on you.")}
+      actions={
+        bellTab === "new"
+          ? feed.map(feedRow)
+          : [
+              // Each row says who, why it needs a person and when it is due, with the time it came in at the end.
+              ...waiting.slice(0, 6).map((o) => {
+                const w = when(o.delivery, lang);
+                return {
+                  name: o.customer.name[lang],
+                  note: `${statusOf(o) === "missing" ? t("Not found") : t("Needs review")} · ${w.day} ${w.month} · ${w.time}`,
+                  tone: statusOf(o) === "missing" ? "is-missing" : "is-review",
+                  meta: cameAt(o, lang),
+                  lead: <SourceTile source={o.source} large />,
+                  run: () => setOpenId(o.id),
+                };
+              }),
+              ...(waiting.length > 6
+                ? [
+                    {
+                      name: fill(t("See all {n} in the queue"), { n: waiting.length }),
+                      foot: true,
+                      run: () => go("queue", { filter: "review" }),
+                    },
+                  ]
+                : []),
+            ]
+      }
     >
       <Icon name="bell" />
-      {waiting.length > 0 && <i aria-hidden="true" />}
+      {unread.length > 0 ? (
+        <b className="oi-bell-n oi-num" aria-hidden="true">
+          {unread.length > 9 ? "9+" : unread.length}
+        </b>
+      ) : (
+        waiting.length > 0 && <i aria-hidden="true" />
+      )}
     </Menu>
   );
   const searchable = loaded && view !== "softone" && view !== "help";
