@@ -256,6 +256,29 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
           </span>
         </>
       )}
+      {/* A sample voice note or photo has no file behind it; it sits where a real one does. */}
+      {!o.attachment && (o.source === "voice" || o.source === "photo") && (
+        <div className="oi-file">
+          <span aria-hidden="true">
+            <Icon name={o.source === "voice" ? "mic" : "image"} size={14} />
+          </span>
+          <span>
+            <b className="oi-clip">
+              {o.source === "voice"
+                ? `${t("voice-note")}-${o.received.replace(":", "")}.m4a`
+                : `${t("photo")}-${o.received.replace(":", "")}.jpg`}
+            </b>
+            <span className="oi-sub">
+              {o.source === "voice"
+                ? fill(t("{length} · from {via}"), {
+                    length: "0:24",
+                    via: o.via === "whatsapp" ? "WhatsApp" : "Viber",
+                  })
+                : fill(t("from {via}"), { via: o.via === "whatsapp" ? "WhatsApp" : "Viber" })}
+            </span>
+          </span>
+        </div>
+      )}
     </>
   );
 }
@@ -612,25 +635,6 @@ function Body({
           )}
         </dl>
 
-        {(o.source === "voice" || o.source === "photo") && (
-          <div className="oi-card oi-file">
-            <span aria-hidden="true">
-              <Icon name={o.source === "voice" ? "mic" : "image"} size={14} />
-            </span>
-            <span>
-              <b className="oi-clip">
-                {o.source === "voice"
-                  ? `${t("voice-note")}-${o.received.replace(":", "")}.m4a`
-                  : `${t("photo")}-${o.received.replace(":", "")}.jpg`}
-              </b>
-              <span className="oi-sub">
-                {o.source === "voice"
-                  ? fill(t("{length} · from {via}"), { length: "0:24", via })
-                  : fill(t("from {via}"), { via })}
-              </span>
-            </span>
-          </div>
-        )}
         {!locked && <Discard key={o.id} t={t} why={why} onDiscard={onDiscard} />}
       </div>
 
