@@ -319,6 +319,8 @@ export type Order = {
     heard?: string;
     /** Where the file itself can be opened from, for a file that came with a real email. */
     href?: string;
+    /** Set once the stored file was removed: 30 days after its order was discarded. */
+    removed?: boolean;
   };
   /** Set on an order read from a real email: which email, and its words exactly as they were written. */
   emailId?: string;

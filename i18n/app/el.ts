@@ -67,6 +67,8 @@ const el: Dict = {
   Photo: "Φωτογραφία",
   "{sort} · showing {a} of {b}": "{sort} · {a} από {b}",
   Overdue: "Εκπρόθεσμες",
+  "The file was removed 30 days after this order was discarded.":
+    "Το αρχείο αφαιρέθηκε 30 ημέρες μετά την απόρριψη της παραγγελίας.",
   Filter: "Φίλτρα",
   "Filter and sort": "Φίλτρα και ταξινόμηση",
   "Remove filter": "Αφαίρεση φίλτρου",

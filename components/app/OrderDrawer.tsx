@@ -245,7 +245,9 @@ function Said({ o, lang, t }: { o: Order; lang: Lang; t: T }) {
           )}
           {/* A sample order has no real file behind it. */}
           <span className="oi-sub" aria-live="polite">
-            {asked && t("This is sample data, so there is no file to open.")}
+            {o.attachment.removed
+              ? t("The file was removed 30 days after this order was discarded.")
+              : asked && t("This is sample data, so there is no file to open.")}
           </span>
         </>
       )}
