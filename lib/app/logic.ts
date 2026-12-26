@@ -1092,3 +1092,21 @@ export function orderFromEmail(
       : {}),
   };
 }
+
+/** Text as a search compares it: small letters, no accents. */
+export const plainText = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+/**
+ * Whether an order is found by what was typed. Every list of orders searches the same things: the customer (its
+ * name in either language, and its code), the order's number, its number in SoftOne, and what was ordered (the
+ * product's name, and the customer's own words for it).
+ */
+export function orderMatches(o: Order, typed: string): boolean {
+  const q = plainText(typed.trim());
+  if (!q) return true;
+  const texts = [o.customer.name.en, o.customer.name.el, o.customer.code, o.id, o.erpNo ?? ""];
+  for (const l of o.lines) {
+    const p = product(l.productId);
+    texts.push(l.said.en, l.said.el, l.asked ?? "", p?.name.en ?? "", p?.name.el ?? "");
+  }
+  return texts.some((x) => plainText(x).includes(q));
+}

@@ -110,7 +110,22 @@ export default function Workspace({
   // Whether the company's orders have been read yet, so a desk is never shown empty when it is only not read.
   const [ordersState, setOrdersState] = useState<"loading" | "ready" | "failed">(me ? "loading" : "ready");
   const [aliases, setAliases] = useState<Alias[]>([]);
-  const [query, setQuery] = useState("");
+  // What is typed in a list's search box. It is kept in the address (?q=feta) like the other filters, so a
+  // refresh or a shared link shows the same list.
+  const [query, setQueryNow] = useState(() => search.get("q") ?? "");
+  const setQuery = (text: string) => {
+    setQueryNow(text);
+    const p = new URLSearchParams(window.location.search);
+    if (text.trim()) p.set("q", text);
+    else p.delete("q");
+    const s = p.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${s ? `?${s}` : ""}`);
+  };
+  const askedQuery = search.get("q") ?? "";
+  useEffect(() => {
+    // Back and forward change the address without anything being typed.
+    setQueryNow((had) => (had.trim() === askedQuery.trim() ? had : askedQuery));
+  }, [askedQuery]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [lineId, setLineId] = useState<string | null>(null);
   const [customerCode, setCustomerCode] = useState<string | null>(null);
@@ -574,7 +589,7 @@ export default function Workspace({
   const href = (v: View, params?: Record<string, string>) => address(home, v, !loaded, params);
   const go = (v: View, params?: Record<string, string>) => {
     window.history.pushState(null, "", href(v, params));
-    setQuery("");
+    setQueryNow("");
     setMoreOpen(false);
     window.scrollTo({ top: 0 });
   };

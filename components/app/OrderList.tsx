@@ -13,6 +13,7 @@ import {
   fill,
   matchedTenths,
   needsYou,
+  orderMatches,
   statusOf,
   when,
 } from "@/lib/app/logic";
@@ -37,6 +38,7 @@ export default function OrderList({
   inAddress = false,
   more = false,
   from,
+  newest = false,
 }: {
   title: string;
   perPage: number;
@@ -53,6 +55,8 @@ export default function OrderList({
   more?: boolean;
   /** The orders to list, when they are not today's: the overview shows other dates too. */
   from?: Order[];
+  /** Put the newest first unless a person chooses otherwise: for a list that spans more than a day. */
+  newest?: boolean;
 }) {
   const { lang, t, orders, count, query, setQuery, open, openCustomer, sendOne, say, param, setParam } =
     useApp();
@@ -75,21 +79,36 @@ export default function OrderList({
     setParam("channel", null);
     setParam("day", null);
   };
+  // Every count on show is what you would get: each filter's choices are counted with all the others applied,
+  // the search included.
+  const found = (o: Order) => orderMatches(o, query);
+  const inTab = (o: Order) =>
+    filter === "all" || (filter === "review" ? needsYou(o) : statusOf(o) === filter);
+  const narrowed = Boolean(channel || day || query.trim() || filter !== "all");
+  const clearAll = () => {
+    setQuery("");
+    setFilter("all");
+    clearMore();
+  };
   const dayName = (iso: string) => {
     const w = when(iso, lang);
     return `${w.weekday} ${w.day} ${w.month}`;
   };
   const mine = base.filter(inChannel).filter(onDay);
+  const counted = mine.filter(found);
   const tally: Record<Filter, number> = {
-    all: mine.length,
-    review: mine.filter(needsYou).length,
-    ready: mine.filter((o) => statusOf(o) === "ready").length,
-    sent: mine.filter((o) => o.sent).length,
+    all: counted.length,
+    review: counted.filter(needsYou).length,
+    ready: counted.filter((o) => statusOf(o) === "ready").length,
+    sent: counted.filter((o) => o.sent).length,
   };
   // The order of the list. The queue lets a person choose; it is kept in the address like the filters.
   const askedSort = more ? (param("sort") as Sort | null) : null;
   const chosenSort = askedSort && SORTS.includes(askedSort) ? askedSort : null;
-  const sort: Sort | "sent" = chosenSort ?? (filter === "sent" ? "sent" : "delivery");
+  const sort: Sort | "sent" = chosenSort ?? (filter === "sent" ? "sent" : newest ? "newest" : "delivery");
+  // Sent orders in sent order show when they were sent, not when they are due.
+  const bySent = sort === "sent";
+  const stamp = (o: Order) => (bySent && o.sentAt ? o.sentAt : o.delivery);
   const ordered: Record<Sort | "sent", (a: Order, b: Order) => number> = {
     delivery: byDelivery,
     sent: (a, b) => (b.sentAt ?? "").localeCompare(a.sentAt ?? "") || byDelivery(a, b),
@@ -109,13 +128,7 @@ export default function OrderList({
     lines: t("Most lines first"),
   };
   const q = query.trim().toLocaleLowerCase(lang);
-  const listed = mine
-    .filter((o) => filter === "all" || (filter === "review" ? needsYou(o) : statusOf(o) === filter))
-    .filter(
-      (o) =>
-        !q || o.customer.name[lang].toLocaleLowerCase(lang).includes(q) || o.id.toLowerCase().includes(q),
-    )
-    .sort(ordered[sort]);
+  const listed = counted.filter(inTab).sort(ordered[sort]);
   const { rows, at, pages, setPage } = usePages(listed, perPage, `${filter}/${channel}/${day}/${sort}/${q}`);
   const linesText = (n: number) => fill(t(n === 1 ? "{n} line" : "{n} lines"), { n });
 
@@ -178,11 +191,21 @@ export default function OrderList({
             on={channel !== null}
             onChange={(v) => setParam("channel", v || null)}
             choices={[
-              { value: "", name: t("All channels"), meta: String(base.filter(onDay).length) },
+              {
+                value: "",
+                name: t("All channels"),
+                meta: String(base.filter(onDay).filter(inTab).filter(found).length),
+              },
               ...SOURCE_ORDER.filter((s) => base.some((o) => o.source === s)).map((s) => ({
                 value: s as string,
                 name: sourceName(s, t),
-                meta: String(base.filter(onDay).filter((o) => o.source === s).length),
+                meta: String(
+                  base
+                    .filter(onDay)
+                    .filter(inTab)
+                    .filter(found)
+                    .filter((o) => o.source === s).length,
+                ),
                 lead: <SourceTile source={s} />,
               })),
             ]}
@@ -193,11 +216,21 @@ export default function OrderList({
             on={day !== null}
             onChange={(v) => setParam("day", v || null)}
             choices={[
-              { value: "", name: t("Any delivery day"), meta: String(base.filter(inChannel).length) },
+              {
+                value: "",
+                name: t("Any delivery day"),
+                meta: String(base.filter(inChannel).filter(inTab).filter(found).length),
+              },
               ...days.map((d) => ({
                 value: d,
                 name: dayName(d),
-                meta: String(base.filter(inChannel).filter((o) => o.delivery.startsWith(d)).length),
+                meta: String(
+                  base
+                    .filter(inChannel)
+                    .filter(inTab)
+                    .filter(found)
+                    .filter((o) => o.delivery.startsWith(d)).length,
+                ),
               })),
             ]}
           />
@@ -209,8 +242,8 @@ export default function OrderList({
             heading={t("Sort by")}
             choices={SORTS.map((v) => ({ value: v as string, name: sortName[v] }))}
           />
-          {(channel || day) && (
-            <button type="button" className="oi-btn is-quiet is-small" onClick={clearMore}>
+          {narrowed && (
+            <button type="button" className="oi-btn is-quiet is-small" onClick={clearAll}>
               {t("Clear filters")}
             </button>
           )}
@@ -232,15 +265,7 @@ export default function OrderList({
           />
         ) : rows.length === 0 ? (
           <Empty title={t("No orders match")} note={t("Try another filter or clear the search.")}>
-            <button
-              type="button"
-              className="oi-btn"
-              onClick={() => {
-                setQuery("");
-                setFilter("all");
-                clearMore();
-              }}
-            >
+            <button type="button" className="oi-btn" onClick={clearAll}>
               {t("Clear")}
             </button>
           </Empty>
@@ -254,7 +279,7 @@ export default function OrderList({
                       {t("Customer")}
                     </th>
                     <th scope="col" className="oi-c2">
-                      {t("Delivery")}
+                      {bySent ? t("Sent", "column") : t("Delivery")}
                     </th>
                     <th scope="col" className="oi-c3">
                       <span className="oi-long">{t("Lines matched")}</span>
@@ -271,7 +296,7 @@ export default function OrderList({
                 {/* The key replays the rows' entrance when the page or the filter changes. */}
                 <tbody key={`${filter}/${channel}/${day}/${at}`}>
                   {rows.map((o, i) => {
-                    const w = when(o.delivery, lang);
+                    const w = when(stamp(o), lang);
                     const tenths = matchedTenths(o);
                     return (
                       <tr key={o.id} style={{ ["--i" as string]: i }} onClick={() => open(o.id)}>
@@ -291,7 +316,7 @@ export default function OrderList({
                         </td>
                         <td>
                           <span className="oi-when oi-num">
-                            <Icon name="calendar" size={12} />
+                            <Icon name={bySent ? "up" : "calendar"} size={12} />
                             <span>
                               <span className="oi-weekday">{w.weekday} </span>
                               {w.day} {w.month} · {w.time}
@@ -352,7 +377,7 @@ export default function OrderList({
             </div>
             <ul className="oi-rows">
               {rows.map((o) => {
-                const w = when(o.delivery, lang);
+                const w = when(stamp(o), lang);
                 return (
                   <li key={o.id}>
                     <button type="button" className="oi-row" onClick={() => open(o.id)}>
@@ -366,6 +391,7 @@ export default function OrderList({
                       <span>
                         <StatusBadge status={statusOf(o)} t={t} />
                         <span className="oi-sub oi-num">
+                          {bySent && <Icon name="up" size={11} />}
                           {w.day} {w.month} · {w.time}
                         </span>
                       </span>

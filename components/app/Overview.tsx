@@ -325,7 +325,12 @@ export default function Overview() {
 
       {/* The whole day, sent orders included. The Order queue screen is the part of it still to do. */}
       {isToday ? (
-        <OrderList title={t("Today’s orders")} perPage={5} tabs={["all", "review", "ready", "sent"]} />
+        <OrderList
+          title={t("Today’s orders")}
+          perPage={5}
+          tabs={["all", "review", "ready", "sent"]}
+          inAddress
+        />
       ) : (
         <OrderList
           title={
@@ -338,6 +343,8 @@ export default function Overview() {
           perPage={5}
           tabs={["all", "review", "ready", "sent"]}
           from={shown}
+          inAddress
+          newest={range !== "yesterday"}
         />
       )}
     </>

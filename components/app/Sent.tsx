@@ -4,7 +4,7 @@
 // The Order queue is what is still to do; an order moves from there to here the moment it is sent.
 import { todayIs } from "@/lib/app/clock";
 import type { Order } from "@/lib/app/data";
-import { fill, when } from "@/lib/app/logic";
+import { fill, orderMatches, when } from "@/lib/app/logic";
 import { Empty, ListSearch, PageHead, Pager, Steady, still, useApp, usePages } from "@/components/app/app";
 import { SourceTile, sourceOf } from "@/components/app/parts";
 
@@ -30,10 +30,7 @@ export default function Sent() {
   const q = query.trim().toLocaleLowerCase(lang);
   const listed = all
     .filter((o) => span === "all" || (span === "today") === isToday(o))
-    .filter(
-      (o) =>
-        !q || [o.customer.name[lang], o.id, o.erpNo ?? ""].some((s) => s.toLocaleLowerCase(lang).includes(q)),
-    );
+    .filter((o) => orderMatches(o, query));
   const { rows, at, pages, setPage } = usePages(listed, 10, `${span}/${q}`);
   /** "Today · 07:20", or "Mon 21 Dec · 14:05" for an earlier day. */
   const sentOn = (o: Order) => {
