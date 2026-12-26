@@ -1116,12 +1116,13 @@ export default function Workspace({
       ]}
     >
       <Icon name="bell" />
-      {unread.length > 0 ? (
+      {/* The number is what is waiting on someone, the same number the list opens with; a dot alone means only news. */}
+      {needsNow.length > 0 ? (
         <b className="oi-bell-n oi-num" aria-hidden="true">
-          {unread.length > 9 ? "9+" : unread.length}
+          {needsNow.length > 99 ? "99+" : needsNow.length}
         </b>
       ) : (
-        needsNow.length > 0 && <i aria-hidden="true" />
+        unread.length > 0 && <i aria-hidden="true" />
       )}
     </Menu>
   );
