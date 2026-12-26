@@ -293,6 +293,8 @@ export type Order = {
   via?: Carrier;
   /** HH:MM on the day it came in. */
   received: string;
+  /** How long a sample order waited, where its times have been moved and no longer say. */
+  waitMin?: number;
   /** The day it came in, "2026-12-26". Always set on a real order; the sample's orders of today have none. */
   day?: string;
   /** Local date and time of delivery, "2026-12-23T07:00". */
@@ -1017,6 +1019,7 @@ const earlier = (shape: Shape, customers: Customer[]): Order[] => {
 
 /** How long an order waited: from its message arriving, or from the desk opening if it came before, to the ERP. */
 export function waited(o: Order) {
+  if (o.waitMin !== undefined) return o.waitMin;
   const sentDay = o.sentAt!.slice(0, 10);
   const days = o.day ? Math.round((Date.parse(sentDay) - Date.parse(o.day)) / 86_400_000) : 0;
   const sent = minutesOf(o.sentAt!.slice(11)) + days * 1440;

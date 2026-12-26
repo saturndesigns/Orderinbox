@@ -46,6 +46,8 @@ export type Me = {
   name: string;
   supplier: string | null;
   address: string | null;
+  /** A demo company: its desk shows the sample's orders as well as its own. */
+  demo: boolean;
   /** The company's id in the database. For server code. */
   supplierId: string | null;
   /** The person's own id in the database. For server code. */
@@ -60,7 +62,11 @@ export async function getMe(): Promise<Me | null> {
     const { data } = await supabase.auth.getUser();
     if (!data.user?.email) return null;
     // Row security shows a person only the supplier they are a member of.
-    const { data: mine } = await supabase.from("suppliers").select("id, name, slug").limit(1).maybeSingle();
+    const { data: mine } = await supabase
+      .from("suppliers")
+      .select("id, name, slug, demo")
+      .limit(1)
+      .maybeSingle();
     // Their first name as they gave it when signing up; failing that, the start of their email address.
     const given =
       typeof data.user.user_metadata?.full_name === "string" ? data.user.user_metadata.full_name.trim() : "";
@@ -70,6 +76,7 @@ export async function getMe(): Promise<Me | null> {
       name: name.slice(0, 1).toUpperCase() + name.slice(1),
       supplier: mine?.name ?? null,
       address: mine ? `${mine.slug}@in.useorderinbox.com` : null,
+      demo: mine?.demo === true,
       supplierId: mine?.id ?? null,
       userId: data.user.id,
     };

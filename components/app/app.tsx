@@ -76,9 +76,9 @@ export type App = {
   home: string;
   /** The supplier the sample describes: its size, and what today's figures are set against. */
   sample: Sample;
-  setSize: (size: Size | null) => void;
-  /** With accounts on: which sample is being looked at, or "own" for the company's real orders. Null without. */
-  demo: Size | "own" | null;
+  setSize: (size: Size) => void;
+  /** Whether the sample is on show: without accounts, and for a demo company. Its size can then be chosen. */
+  sampled: boolean;
   /** Whether the company's own orders have been read yet; `readOrders` asks for them again after a failure. */
   ordersState: "loading" | "ready" | "failed";
   readOrders: () => void;
@@ -342,20 +342,6 @@ export function ListSearch({ label }: { label: string }) {
         onChange={(e) => setQuery(e.target.value)}
       />
     </label>
-  );
-}
-
-/** Said on every screen while a signed-in company looks at the sample, with the way back beside it. */
-export function DemoNote() {
-  const { t, demo, setSize } = useApp();
-  if (!demo || demo === "own") return null;
-  return (
-    <div className="oi-demo" role="status">
-      <span>{t("You’re looking at sample orders, not your own.")}</span>
-      <button type="button" className="oi-btn is-small" onClick={() => setSize(null)}>
-        {t("Back to my orders")}
-      </button>
-    </div>
   );
 }
 

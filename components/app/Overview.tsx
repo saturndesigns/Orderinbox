@@ -24,15 +24,7 @@ import {
   when,
   type Range,
 } from "@/lib/app/logic";
-import {
-  DemoNote,
-  OrdersNotRead,
-  PageHead,
-  SendReady,
-  ViewLink,
-  useApp,
-  type View,
-} from "@/components/app/app";
+import { OrdersNotRead, PageHead, SendReady, ViewLink, useApp, type View } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import OrderList from "@/components/app/OrderList";
 import Picker from "@/components/app/Picker";
@@ -206,8 +198,6 @@ export default function Overview() {
       {isToday && compared && (
         <p className="oi-sub oi-kpis-vs">{t("Changes are against the same day last week, by this time.")}</p>
       )}
-
-      <DemoNote />
 
       {range !== "yesterday" && next.length > 0 && (
         <section className="oi-tray oi-next" aria-labelledby="oi-next-title">

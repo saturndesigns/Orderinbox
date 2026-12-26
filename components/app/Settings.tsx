@@ -25,7 +25,7 @@ export function Settings() {
     linkAddress,
     unlinkAddress,
     sample,
-    demo,
+    sampled,
     setSize,
     langHref,
     home,
@@ -212,70 +212,41 @@ export function Settings() {
         </section>
 
         {/* For whoever is showing the prototype: the same screens with the figures of a smaller or larger supplier. */}
-        <section className="oi-card oi-panel" aria-labelledby="oi-set-size">
-          <div className="oi-panel-head">
-            <div>
-              <h2 id="oi-set-size">{demo ? t("Sample data") : t("Sample supplier")}</h2>
-              <span className="oi-sub">
-                {demo
-                  ? t(
-                      "Show a busy desk to someone without showing your orders. Nothing you do there is kept.",
-                    )
-                  : t("The figures on every screen change to match. Today’s orders start again.")}
-              </span>
+        {sampled && (
+          <section className="oi-card oi-panel" aria-labelledby="oi-set-size">
+            <div className="oi-panel-head">
+              <div>
+                <h2 id="oi-set-size">{t("Sample supplier")}</h2>
+                <span className="oi-sub">
+                  {t("The figures on every screen change to match. Today’s orders start again.")}
+                </span>
+              </div>
             </div>
-          </div>
-          <div className="oi-options" role="group" aria-labelledby="oi-set-size">
-            {demo && (
-              <button
-                type="button"
-                className="oi-option"
-                aria-pressed={demo === "own"}
-                aria-current={demo === "own" ? "true" : undefined}
-                onClick={() => setSize(null)}
-              >
-                <span>
-                  <b>{t("My orders")}</b>
-                  <span className="oi-radio" aria-hidden="true" />
-                </span>
-                <span className="oi-sub">{t("Your company’s real orders, on today’s date")}</span>
-              </button>
-            )}
-            {SIZES.map((s) => (
-              <button
-                key={s}
-                type="button"
-                className="oi-option"
-                aria-pressed={s === (demo ?? sample.size)}
-                aria-current={s === (demo ?? sample.size) ? "true" : undefined}
-                onClick={() => setSize(s)}
-              >
-                <span>
-                  <b>
-                    {demo
-                      ? s === "small"
-                        ? t("Sample: small")
-                        : s === "medium"
-                          ? t("Sample: medium")
-                          : t("Sample: large")
-                      : s === "small"
-                        ? t("Small")
-                        : s === "medium"
-                          ? t("Medium")
-                          : t("Large")}
-                  </b>
-                  <span className="oi-radio" aria-hidden="true" />
-                </span>
-                <span className="oi-sub oi-num">
-                  {t("About {a} orders a day · {b} customers · {c} products")
-                    .replace("{a}", String(SHAPES[s].perDay))
-                    .replace("{b}", String(SHAPES[s].customers))
-                    .replace("{c}", SHAPES[s].products.toLocaleString(lang === "el" ? "el-GR" : "en-GB"))}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
+            <div className="oi-options" role="group" aria-labelledby="oi-set-size">
+              {SIZES.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className="oi-option"
+                  aria-pressed={s === sample.size}
+                  aria-current={s === sample.size ? "true" : undefined}
+                  onClick={() => setSize(s)}
+                >
+                  <span>
+                    <b>{s === "small" ? t("Small") : s === "medium" ? t("Medium") : t("Large")}</b>
+                    <span className="oi-radio" aria-hidden="true" />
+                  </span>
+                  <span className="oi-sub oi-num">
+                    {t("About {a} orders a day · {b} customers · {c} products")
+                      .replace("{a}", String(SHAPES[s].perDay))
+                      .replace("{b}", String(SHAPES[s].customers))
+                      .replace("{c}", SHAPES[s].products.toLocaleString(lang === "el" ? "el-GR" : "en-GB"))}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {real ? (
           <form method="post" action="/auth/signout">

@@ -296,16 +296,6 @@ const el: Dict = {
     "Τα στοιχεία σε κάθε οθόνη αλλάζουν ανάλογα. Οι σημερινές παραγγελίες ξεκινούν από την αρχή.",
   "Your settings": "Οι ρυθμίσεις σου",
   "Sample data": "Δείγμα δεδομένων",
-  "Show a busy desk to someone without showing your orders. Nothing you do there is kept.":
-    "Δείξε σε κάποιον μια γεμάτη μέρα, χωρίς να φαίνονται οι παραγγελίες σου. Ό,τι κάνεις εκεί δεν αποθηκεύεται.",
-  "My orders": "Οι παραγγελίες μου",
-  "Your company’s real orders, on today’s date":
-    "Οι πραγματικές παραγγελίες της εταιρείας, με τη σημερινή ημερομηνία",
-  "Sample: small": "Δείγμα: μικρός",
-  "Sample: medium": "Δείγμα: μεσαίος",
-  "Sample: large": "Δείγμα: μεγάλος",
-  "You’re looking at sample orders, not your own.": "Βλέπεις δείγμα παραγγελιών, όχι τις δικές σου.",
-  "Back to my orders": "Πίσω στις παραγγελίες μου",
   "Loading your orders": "Φόρτωση παραγγελιών",
   "Couldn’t load your orders": "Οι παραγγελίες δεν φορτώθηκαν",
   "Not connected to SoftOne yet": "Χωρίς σύνδεση με το SoftOne ακόμη",

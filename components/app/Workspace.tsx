@@ -25,6 +25,7 @@ import {
   type Order,
   type Role,
 } from "@/lib/app/data";
+import { sampleAt } from "@/lib/app/demo";
 import { deskTimeOf, now as deskNow, runOnRealTime, todayIs } from "@/lib/app/clock";
 import {
   EMAIL,
@@ -44,7 +45,6 @@ import { canon, renumber, type Claimed, type KeptOrder } from "@/lib/app/keep";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import {
   AppContext,
-  DemoNote,
   OrdersNotRead,
   PageHead,
   SendReady,
@@ -74,13 +74,8 @@ const isSent = (o: Order) => o.sent;
 const isOpen = (o: Order) => !o.sent;
 
 /** Who is signed in for real, with their company and its order address. */
-type Me = { email: string; name: string; supplier: string | null; address: string | null };
-const DEMO = "oi-demo";
+type Me = { email: string; name: string; supplier: string | null; address: string | null; demo?: boolean };
 
-/**
- * A company signed in sees its own orders, on the real date. From "Your settings" it can look at the sample instead,
- * to show someone a busy desk: a separate workspace that reads and keeps nothing, on the sample's own morning.
- */
 export default function Workspace({
   lang,
   fresh = false,
@@ -88,68 +83,17 @@ export default function Workspace({
 }: {
   lang: Lang;
   fresh?: boolean;
-  /** Null: accounts are off, and the sample is all there is. */
+  /**
+   * Null: accounts are off, and the app is the open sample on the sample's own morning. A company signed in sees
+   * its own orders on the real date; a demo company sees the sample's orders as well, moved to today.
+   */
   me?: Me | null;
 }) {
-  const [demo, setDemoNow] = useState<Size | null>(null);
-  const [begun, setBegun] = useState(false);
-  const setDemo = (size: Size | null) => {
-    setDemoNow(size);
-    setBegun(true);
-    try {
-      if (size) window.sessionStorage.setItem(DEMO, size);
-      else window.sessionStorage.removeItem(DEMO);
-    } catch {
-      // Storage is closed to the page: the choice lasts until it is loaded again.
-    }
-  };
-  useEffect(() => {
-    if (!me) return;
-    // Kept for this tab only, so nobody opens the app tomorrow and takes the sample for their own orders. A link
-    // can ask for it: /app?size=large.
-    let kept: string | null = new URLSearchParams(window.location.search).get("size");
-    try {
-      kept ??= window.sessionStorage.getItem(DEMO);
-    } catch {
-      // Their own orders, then.
-    }
-    if (kept && (SIZES as string[]).includes(kept)) setDemo(kept as Size);
-    // Once, when the app opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  // Before anything under it is drawn, since every screen counts from this clock.
-  runOnRealTime(Boolean(me) && !demo);
-  return (
-    <Desk
-      key={demo ?? "own"}
-      lang={lang}
-      fresh={fresh && !begun}
-      me={demo ? null : me}
-      start={demo ?? "medium"}
-      demo={demo}
-      onDemo={me ? setDemo : null}
-    />
-  );
-}
-
-function Desk({
-  lang,
-  fresh,
-  me,
-  start,
-  demo,
-  onDemo,
-}: {
-  lang: Lang;
-  fresh: boolean;
-  /** Null: the sample, either because accounts are off or because it was asked for. */
-  me: Me | null;
-  /** The sample's size to begin with. */
-  start: Size;
-  /** Set while a signed-in company looks at the sample; `onDemo` changes that, and is null without accounts. */
-  demo: Size | null;
-  onDemo: ((size: Size | null) => void) | null;
-}) {
+  // Before anything is worked out, since every screen counts from this clock.
+  runOnRealTime(Boolean(me));
+  const demo = me?.demo === true;
+  /** The sample is on show: without accounts, and for a demo company. */
+  const sampled = !me || demo;
   const t = tr(lang, el);
   const search = useSearchParams();
   const asked = search.get("view") ?? "";
@@ -159,7 +103,7 @@ function Desk({
   const [loaded, setLoaded] = useState(!fresh);
   // How big a supplier the sample describes. A person showing the prototype picks it in "Your settings", and the
   // choice is kept on this device. A link can ask for one too: /app?size=large.
-  const [size, setSizeNow] = useState<Size>(start);
+  const [size, setSizeNow] = useState<Size>("medium");
   const sample = sampleFor(size);
   // A real company starts from nothing and is filled from the database; only the sample starts with orders.
   const [orders, setOrders] = useState<Order[]>(fresh || me ? [] : sample.orders);
@@ -181,18 +125,27 @@ function Desk({
   const [newOpen, setNewOpen] = useState(false);
   // The dashboard's top bar is see-through over its painting; once the page has scrolled it turns solid.
   const [scrolled, setScrolled] = useState(false);
+  // A demo company's sample, moved to today. Put on screen once the page is up, not before: the server that
+  // first draws the page and the browser can be a minute apart, and would draw different times.
+  const [moved, setMoved] = useState<Order[]>([]);
+  const lay = (next: Size, onScreen: boolean) => {
+    const s = sampleAt(sampleFor(next), deskNow());
+    setMoved(s.history);
+    // The company's own orders stay; only the sample's are changed for the new ones.
+    if (onScreen) setOrders((now) => [...s.orders, ...now.filter((o) => kept.current.has(o.id))]);
+  };
   useEffect(() => {
-    if (onDemo) return;
+    if (!sampled) return;
     let kept: string | null = new URLSearchParams(window.location.search).get("size");
     try {
       kept ??= window.localStorage.getItem("oi-size");
     } catch {
       // Storage is closed to the page: the size stays as it is.
     }
-    if (kept && kept !== "medium" && (SIZES as string[]).includes(kept)) {
-      setSizeNow(kept as Size);
-      if (!fresh) setOrders(sampleFor(kept as Size).orders);
-    }
+    const asked = kept && (SIZES as string[]).includes(kept) ? (kept as Size) : "medium";
+    if (asked !== "medium") setSizeNow(asked);
+    if (demo) lay(asked, !fresh);
+    else if (asked !== "medium" && !fresh) setOrders(sampleFor(asked).orders);
     // Once, when the app opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -434,7 +387,7 @@ function Desk({
   }, [me]);
   useEffect(() => {
     // The sample shown to a signed-in company has no mail of its own to look for.
-    if (!loaded || demo) return;
+    if (!loaded) return;
     let stopped = false;
     let first = true;
     let looking = false;
@@ -603,7 +556,7 @@ function Desk({
     ready: live.filter((o) => statusOf(o) === "ready").length,
     sent: live.filter(isSent).length,
   };
-  const history = keeps ? standing.filter(isPast) : loaded ? sample.history : [];
+  const history = !loaded ? [] : keeps ? [...standing.filter(isPast), ...moved] : sample.history;
   const sentSoFar = useRef(0);
   const open = [...orders, ...history].find((o) => o.id === openId) ?? null;
   const line = open?.lines.find((l) => l.id === lineId) ?? null;
@@ -691,14 +644,13 @@ function Desk({
     setLineId(null);
   }
   /** Changes the supplier the sample describes. Today's orders start again from that sample. */
-  const setSize = (next: Size | null) => {
-    if (onDemo) return onDemo(next);
-    if (!next) return;
+  const setSize = (next: Size) => {
     setSizeNow(next);
     setOpenId(null);
     setLineId(null);
     setCustomerCode(null);
-    if (loaded) setOrders(sampleFor(next).orders);
+    if (demo) lay(next, loaded);
+    else if (loaded) setOrders(sampleFor(next).orders);
     try {
       window.localStorage.setItem("oi-size", next);
     } catch {
@@ -706,12 +658,9 @@ function Desk({
     }
   };
   const loadSample = () => {
-    if (onDemo) {
-      window.history.replaceState(null, "", address(home, view, false));
-      return onDemo("medium");
-    }
     setLoaded(true);
-    setOrders(sample.orders);
+    if (demo) lay(size, true);
+    else if (!me) setOrders(sample.orders);
     window.history.replaceState(null, "", address(home, view, false));
   };
 
@@ -729,10 +678,11 @@ function Desk({
     customers: loaded ? sample.customers : [],
     sample,
     setSize,
-    demo: onDemo ? (demo ?? "own") : null,
+    sampled,
     ordersState: onOrders ? ordersState : "ready",
     readOrders: () => lookNow.current(),
-    lastWeek: keeps ? lastWeekByNow([...live, ...history]) : sample.lastWeekByNow,
+    // The sample's own last week is set against its morning, wherever in the day that morning now ends.
+    lastWeek: sampled ? sample.lastWeekByNow : lastWeekByNow([...live, ...history]),
     user,
     company: me?.supplier ?? COMPANY,
     intake: me?.address ?? INTAKE_EMAIL,
@@ -964,7 +914,7 @@ function Desk({
             <div className="oi-card oi-conn">
               <span className="oi-dot is-8" style={{ ["--c" as string]: "#a1a1aa" }} aria-hidden="true" />
               <span>
-                <b>{keeps ? "SoftOne" : t("Sample data")}</b>
+                <b>{sampled ? t("Sample data") : "SoftOne"}</b>
                 <span className="oi-sub">{t("Not connected to SoftOne yet")}</span>
               </span>
             </div>
@@ -1065,7 +1015,6 @@ function Desk({
           {/* The key gives each screen a fresh start: its own filter and its first page. */}
           <main className="oi-page" key={view}>
             {/* The dashboard has a painted header at its top, so it places these two itself. */}
-            {view !== "overview" && <DemoNote />}
             {hold && view !== "overview" && <OrdersNotRead />}
             {view === "overview" && <Overview />}
             {view === "queue" && !hold && (
