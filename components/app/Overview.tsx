@@ -5,6 +5,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { LINK_CODE, averageWait } from "@/lib/app/data";
+import { now } from "@/lib/app/clock";
 import {
   RANGES,
   SOURCE_COLOR,
@@ -75,8 +76,10 @@ export default function Overview() {
     evening: t("Good evening, {name}"),
   }[partOfDay()];
 
+  // What is still to go out: not sent, not discarded, and its delivery not already past.
+  const at = now();
   const next = [...orders]
-    .filter((o) => !o.sent)
+    .filter((o) => !o.sent && !o.discarded && o.delivery >= at)
     .sort((a, b) => a.delivery.localeCompare(b.delivery))
     .slice(0, 3);
   const shares = channelShares(shown);
