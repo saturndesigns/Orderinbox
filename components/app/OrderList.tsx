@@ -8,6 +8,7 @@ import {
   SOURCE_ORDER,
   byDelivery,
   cameAt,
+  cameOn,
   copyText,
   fill,
   matchedTenths,
@@ -21,6 +22,11 @@ import Picker, { Menu } from "@/components/app/Picker";
 import { SourceTile, StatusBadge, sourceName, sourceOf } from "@/components/app/parts";
 
 type Filter = "all" | "review" | "ready" | "sent";
+/** The orders a list can be put in. "delivery" is the usual one; sent orders are newest sent first unless one is chosen. */
+const SORTS = ["delivery", "attention", "waiting", "newest", "customer", "lines"] as const;
+type Sort = (typeof SORTS)[number];
+const came = (o: Order) => `${cameOn(o)}T${o.received}`;
+const RANK: Record<string, number> = { missing: 0, review: 1, ready: 2, sent: 3, discarded: 4 };
 
 export default function OrderList({
   title,
@@ -80,14 +86,37 @@ export default function OrderList({
     ready: mine.filter((o) => statusOf(o) === "ready").length,
     sent: mine.filter((o) => o.sent).length,
   };
+  // The order of the list. The queue lets a person choose; it is kept in the address like the filters.
+  const askedSort = more ? (param("sort") as Sort | null) : null;
+  const chosenSort = askedSort && SORTS.includes(askedSort) ? askedSort : null;
+  const sort: Sort | "sent" = chosenSort ?? (filter === "sent" ? "sent" : "delivery");
+  const ordered: Record<Sort | "sent", (a: Order, b: Order) => number> = {
+    delivery: byDelivery,
+    sent: (a, b) => (b.sentAt ?? "").localeCompare(a.sentAt ?? "") || byDelivery(a, b),
+    attention: (a, b) => RANK[statusOf(a)] - RANK[statusOf(b)] || byDelivery(a, b),
+    waiting: (a, b) => came(a).localeCompare(came(b)) || byDelivery(a, b),
+    newest: (a, b) => came(b).localeCompare(came(a)) || byDelivery(a, b),
+    customer: (a, b) => a.customer.name[lang].localeCompare(b.customer.name[lang], lang) || byDelivery(a, b),
+    lines: (a, b) => b.lines.length - a.lines.length || byDelivery(a, b),
+  };
+  const sortName: Record<Sort | "sent", string> = {
+    delivery: t("Delivery, soonest first"),
+    sent: t("Sent, newest first"),
+    attention: t("Needs attention first"),
+    waiting: t("Waiting longest first"),
+    newest: t("Newest first"),
+    customer: t("Customer A–Z"),
+    lines: t("Most lines first"),
+  };
   const q = query.trim().toLocaleLowerCase(lang);
   const listed = mine
     .filter((o) => filter === "all" || (filter === "review" ? needsYou(o) : statusOf(o) === filter))
     .filter(
       (o) =>
         !q || o.customer.name[lang].toLocaleLowerCase(lang).includes(q) || o.id.toLowerCase().includes(q),
-    );
-  const { rows, at, pages, setPage } = usePages(listed, perPage, `${filter}/${channel}/${day}/${q}`);
+    )
+    .sort(ordered[sort]);
+  const { rows, at, pages, setPage } = usePages(listed, perPage, `${filter}/${channel}/${day}/${sort}/${q}`);
   const linesText = (n: number) => fill(t(n === 1 ? "{n} line" : "{n} lines"), { n });
 
   return (
@@ -98,7 +127,11 @@ export default function OrderList({
           {base.length > 0 && (
             <>
               <span className="oi-sub is-wide oi-num">
-                {fill(t("By delivery time · showing {a} of {b}"), { a: rows.length, b: listed.length })}
+                {fill(t("{sort} · showing {a} of {b}"), {
+                  sort: sortName[sort],
+                  a: rows.length,
+                  b: listed.length,
+                })}
               </span>
               <span className="oi-sub oi-only-phone oi-num">
                 {fill(t("{a} of {b}"), { a: rows.length, b: listed.length })}
@@ -167,6 +200,14 @@ export default function OrderList({
                 meta: String(base.filter(inChannel).filter((o) => o.delivery.startsWith(d)).length),
               })),
             ]}
+          />
+          <Picker
+            label={t("Sort")}
+            value={chosenSort ?? "delivery"}
+            on={chosenSort !== null && chosenSort !== "delivery"}
+            onChange={(v) => setParam("sort", v === "delivery" ? null : v)}
+            heading={t("Sort by")}
+            choices={SORTS.map((v) => ({ value: v as string, name: sortName[v] }))}
           />
           {(channel || day) && (
             <button type="button" className="oi-btn is-quiet is-small" onClick={clearMore}>

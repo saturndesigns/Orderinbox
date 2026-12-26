@@ -58,10 +58,12 @@ export function usePop() {
       hide();
     };
     document.addEventListener("pointerdown", away, true);
+    document.addEventListener("touchstart", away, { capture: true, passive: true });
     window.addEventListener("resize", moved);
     window.addEventListener("scroll", moved, true);
     return () => {
       document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("touchstart", away, true);
       window.removeEventListener("resize", moved);
       window.removeEventListener("scroll", moved, true);
     };
@@ -138,8 +140,9 @@ export function Menu({
         aria-expanded={open}
         onClick={(e) => {
           onClick?.(e);
+          const shut = justShut();
           if (open) hide();
-          else if (!justShut()) show();
+          else if (!shut) show();
         }}
       >
         {children}
@@ -319,7 +322,11 @@ export default function Picker<V extends string>({
         className={faceClass ?? `oi-field oi-pick${on ? " is-on" : ""}${wide ? " is-wide" : ""}`}
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => (open ? hide() : justShut() ? undefined : show())}
+        onClick={() => {
+          const shut = justShut();
+          if (open) hide();
+          else if (!shut) show();
+        }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
