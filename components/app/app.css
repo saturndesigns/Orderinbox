@@ -1160,6 +1160,14 @@ a.oi-kpi:active {
 .oi-filtersheet .oi-sheet-foot .oi-btn.is-primary {
   flex: 1;
 }
+/* Leaving a sheet with something entered: the question takes the place of the sheet's buttons. */
+.oi-sheet-foot[hidden] {
+  display: none;
+}
+.oi-sheet-foot.is-asking b {
+  display: block;
+  font-size: 14px;
+}
 /* A day's name over its orders in the queue. */
 .oi-tb tr.oi-dayrow th {
   text-align: left;

@@ -36,7 +36,7 @@ import { SourceTile, StatusBadge, sourceOf } from "@/components/app/parts";
  * Opens and closes a <dialog> as a modal. The browser then keeps focus inside it, closes it on Escape
  * and makes the rest of the page inert. A click on the dimmed area behind it closes it too.
  */
-export function useModal(open: boolean, onClose: () => void) {
+export function useModal(open: boolean, onClose: () => void, guard?: () => boolean) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -52,8 +52,13 @@ export function useModal(open: boolean, onClose: () => void) {
     ref,
     tabIndex: -1,
     onClose,
+    // `guard` says there is something unsaved and asks the person about it. Escape and a click on the dimmed
+    // area then do not close the dialog: the answer to that question does.
+    onCancel: (e: React.SyntheticEvent<HTMLDialogElement>) => {
+      if (guard?.()) e.preventDefault();
+    },
     onClick: (e: React.MouseEvent<HTMLDialogElement>) => {
-      if (e.target === e.currentTarget) onClose();
+      if (e.target === e.currentTarget && !guard?.()) onClose();
     },
   };
 }

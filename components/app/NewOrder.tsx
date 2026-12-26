@@ -61,7 +61,10 @@ export default function NewOrder({
   onAdd: (order: Order) => void | Promise<void>;
   onClose: () => void;
 }) {
-  const modal = useModal(open, onClose);
+  // What the form holds is lost when the sheet closes, so leaving one with something in it is asked about
+  // first. The form says whether it holds anything, and shows the question.
+  const ask = useRef<() => boolean>(() => false);
+  const modal = useModal(open, onClose, () => open && ask.current());
   return (
     <dialog className="oi-dialog is-new" aria-labelledby="oi-new-title" {...modal}>
       {/* The key starts the form afresh each time it opens. */}
@@ -74,6 +77,7 @@ export default function NewOrder({
           nextId={nextId}
           onAdd={onAdd}
           onClose={onClose}
+          ask={ask}
         />
       )}
     </dialog>
@@ -366,6 +370,7 @@ function Form({
   nextId,
   onAdd,
   onClose,
+  ask,
 }: {
   lang: Lang;
   t: T;
@@ -373,6 +378,8 @@ function Form({
   nextId: string;
   onAdd: (order: Order) => void | Promise<void>;
   onClose: () => void;
+  /** Set to what the sheet calls before it closes by Escape or a tap outside: true means "asked, stay open". */
+  ask: React.RefObject<() => boolean>;
 }) {
   const [customer, setCustomer] = useState("");
   const [day, setDay] = useState(days()[0]);
@@ -387,6 +394,30 @@ function Form({
   const [fileWrong, setFileWrong] = useState("");
   const [words, setWords] = useState("");
   const [speaking, setSpeaking] = useState<Speaking>("idle");
+  // Leaving with something entered is asked about first: a long order is not lost to a stray tap.
+  const [leaving, setLeaving] = useState(false);
+  const held =
+    words.trim() !== "" || file !== "" || speaking !== "idle" || rows.some((r) => r.productId !== "");
+  const heldNow = useRef(held);
+  heldNow.current = held;
+  useEffect(() => {
+    ask.current = () => {
+      if (!heldNow.current) return false;
+      setLeaving(true);
+      return true;
+    };
+    return () => {
+      ask.current = () => false;
+    };
+  }, [ask]);
+  const leave = () => (held ? setLeaving(true) : onClose());
+  // Closing the tab or refreshing asks too, in the browser's own words.
+  useEffect(() => {
+    if (!held) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [held]);
   const [reading, setReading] = useState(false);
   // Written or spoken, the order says who it is for and when as well. The three fields under the box always show,
   // and follow the words as they change; one the person sets by hand stays as they set it.
@@ -754,7 +785,7 @@ function Form({
           <h2 id="oi-new-title">{t("Add an order")}</h2>
           <span className="oi-sub">{t("For an order taken at the desk or on a call.")}</span>
         </div>
-        <button type="button" className="oi-iconbtn is-28" aria-label={t("Close")} onClick={onClose}>
+        <button type="button" className="oi-iconbtn is-28" aria-label={t("Close")} onClick={leave}>
           <Icon name="close" />
         </button>
       </header>
@@ -1040,12 +1071,28 @@ function Form({
         )}
       </div>
 
-      <footer className="oi-sheet-foot">
+      {leaving && (
+        <footer className="oi-sheet-foot is-asking" role="alertdialog" aria-labelledby="oi-leave-q">
+          <span>
+            <b id="oi-leave-q">{t("Discard this order?")}</b>
+            <span className="oi-sub">{t("What you have entered will be lost.")}</span>
+          </span>
+          <span>
+            <button type="button" className="oi-btn" autoFocus onClick={() => setLeaving(false)}>
+              {t("Keep editing")}
+            </button>
+            <button type="button" className="oi-btn is-danger" onClick={onClose}>
+              {t("Discard")}
+            </button>
+          </span>
+        </footer>
+      )}
+      <footer className="oi-sheet-foot" hidden={leaving}>
         <span className="oi-sub oi-mono" style={{ fontSize: 11.5 }}>
           {nextId}
         </span>
         <span>
-          <button type="button" className="oi-btn is-quiet" onClick={onClose}>
+          <button type="button" className="oi-btn is-quiet" onClick={leave}>
             {t("Cancel")}
           </button>
           <button type="submit" className="oi-btn is-ink" disabled={reading}>
