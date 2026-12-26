@@ -10,6 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import type { BellKind } from "@/lib/app/feed";
 import type { Lang, T } from "@/lib/i18n";
 import type { Alias, Customer, Member, Order, Sample, Size, L, Role } from "@/lib/app/data";
 import type { HeldEmail } from "@/lib/inbound/email";
@@ -87,6 +88,9 @@ export type App = {
   setSize: (size: Size) => void;
   /** Whether the sample is on show: without accounts, and for a demo company. Its size can then be chosen. */
   sampled: boolean;
+  /** The kinds of notification this person has turned off, and how to change them. */
+  bellOff: BellKind[];
+  setBellOff: (off: BellKind[]) => void;
   /** Whether the company's own orders have been read yet; `readOrders` asks for them again after a failure. */
   ordersState: "loading" | "ready" | "failed";
   readOrders: () => void;

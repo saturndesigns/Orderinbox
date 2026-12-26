@@ -83,3 +83,18 @@ export function feedOf(orders: Order[], held: HeldEmail[], now: string, me: stri
 /** Whether an item is newer than the person's last look. `seen` is desk time to the minute, or null for never. */
 export const isUnread = (item: FeedItem, seen: string | null, read: Set<string>) =>
   seen !== null && !read.has(item.id) && item.at >= seen;
+
+/**
+ * The kinds of notification a person can turn off. "ready" is not a kind of its own: with it off, a new order
+ * is told only when it needs a person (review or not found).
+ */
+export const BELL_KINDS = ["new", "ready", "overdue", "sent", "discarded", "held"] as const;
+export type BellKind = (typeof BELL_KINDS)[number];
+
+/** Whether an item is one this person wants, given the kinds they turned off and what counts as needing them. */
+export function wanted(item: FeedItem, off: BellKind[], needs: (o: Order) => boolean): boolean {
+  if (item.kind === "new") return !off.includes("new") && (!off.includes("ready") || needs(item.order));
+  if (item.kind === "many")
+    return !off.includes("new") && (!off.includes("ready") || item.orders.some(needs));
+  return !off.includes(item.kind);
+}

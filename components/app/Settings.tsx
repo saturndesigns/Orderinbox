@@ -4,6 +4,7 @@
 // A page of its own, so there is room for things that take more than a switch: the addresses a person
 // forwards orders from, each confirmed by a link emailed to it.
 import { useState } from "react";
+import type { BellKind } from "@/lib/app/feed";
 import { LANGS } from "@/lib/i18n";
 import { SHAPES, SIZES } from "@/lib/app/data";
 import { copyText, fill } from "@/lib/app/logic";
@@ -27,6 +28,8 @@ export function Settings() {
     sample,
     sampled,
     setSize,
+    bellOff,
+    setBellOff,
     langHref,
     home,
   } = useApp();
@@ -185,6 +188,54 @@ export function Settings() {
               SoftOne
             </ViewLink>
           </div>
+        </section>
+
+        <section className="oi-card oi-panel" aria-labelledby="oi-set-bell">
+          <div className="oi-panel-head">
+            <div>
+              <h2 id="oi-set-bell">{t("Notifications")}</h2>
+              <span className="oi-sub">
+                {t("What the bell tells you about. Yours alone, on every device.")}
+              </span>
+            </div>
+          </div>
+          <ul className="oi-switches">
+            {(
+              [
+                ["new", t("New orders"), t("Each order as it arrives.")],
+                [
+                  "ready",
+                  t("Including ready orders"),
+                  t("Off: only orders that need review or have a line not found."),
+                ],
+                ["overdue", t("Overdue orders"), t("Not sent, and the delivery time has passed.")],
+                ["held", t("Emails held"), t("From a sender who is not on your team.")],
+                ["sent", t("Orders a colleague sent"), t("To SoftOne.")],
+                ["discarded", t("Orders a colleague discarded"), ""],
+              ] as [BellKind, string, string][]
+            ).map(([kind, name, note]) => {
+              const on = !bellOff.includes(kind);
+              // "Including ready orders" has nothing to act on while new orders are off altogether.
+              const idle = kind === "ready" && bellOff.includes("new");
+              return (
+                <li key={kind} className={kind === "ready" ? "is-under" : undefined}>
+                  <span>
+                    <b id={`oi-bell-${kind}`}>{name}</b>
+                    {note && <span className="oi-sub">{note}</span>}
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    className="oi-switch"
+                    aria-checked={on && !idle}
+                    aria-labelledby={`oi-bell-${kind}`}
+                    disabled={idle}
+                    onClick={() => setBellOff(on ? [...bellOff, kind] : bellOff.filter((k) => k !== kind))}
+                  />
+                </li>
+              );
+            })}
+          </ul>
         </section>
 
         <section className="oi-card oi-panel" aria-labelledby="oi-set-lang">

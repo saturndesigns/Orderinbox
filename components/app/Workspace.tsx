@@ -27,7 +27,7 @@ import {
 } from "@/lib/app/data";
 import { sampleAt } from "@/lib/app/demo";
 import { deskTimeOf, now as deskNow, runOnRealTime, todayIs } from "@/lib/app/clock";
-import { feedOf, isUnread, type FeedItem } from "@/lib/app/feed";
+import { BELL_KINDS, feedOf, isUnread, wanted, type BellKind, type FeedItem } from "@/lib/app/feed";
 import {
   EMAIL,
   cameAt,
@@ -147,6 +147,24 @@ export default function Workspace({
   // Until that is known nothing counts as new. A person who has never looked starts from when the app opened.
   const [bellTab, setBellTab] = useState<"new" | "waiting">("new");
   const [seen, setSeen] = useState<string | null>(null);
+  // The kinds of notification this person has turned off, in "Your settings". None, until they choose.
+  const [bellOff, setBellOffNow] = useState<BellKind[]>([]);
+  const setBellOff = (off: BellKind[]) => {
+    setBellOffNow(off);
+    // What a choice brings back into the list is not news: the list is taken as seen from here.
+    known.current = null;
+    if (me) void post("/api/bell", "POST", { off: off.join(",") });
+    else
+      try {
+        window.localStorage.setItem("oi-bell-off", off.join(","));
+      } catch {
+        // Not kept: the choice lasts for this visit.
+      }
+  };
+  const kinds = (list: unknown): BellKind[] =>
+    (Array.isArray(list) ? list : String(list ?? "").split(",")).filter((k): k is BellKind =>
+      (BELL_KINDS as readonly string[]).includes(k),
+    );
   const readIds = useRef(new Set<string>());
   const feedNow = useRef<FeedItem[]>([]);
   // What was in the feed when this person last looked, on this screen. Null until the first look is known.
@@ -158,6 +176,7 @@ export default function Workspace({
       let kept: string | null = null;
       try {
         kept = window.localStorage.getItem("oi-bell-seen");
+        setBellOffNow(kinds(window.localStorage.getItem("oi-bell-off")));
       } catch {
         // Storage is closed to the page: this visit starts from now.
       }
@@ -166,7 +185,10 @@ export default function Workspace({
     }
     fetch("/api/bell", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : { seen: null }))
-      .then((got: { seen: string | null }) => start(got.seen))
+      .then((got: { seen: string | null; off?: unknown }) => {
+        if (!stopped) setBellOffNow(kinds(got.off ?? []));
+        start(got.seen);
+      })
       .catch(() => start(null));
     return () => {
       stopped = true;
@@ -753,6 +775,8 @@ export default function Workspace({
     sample,
     setSize,
     sampled,
+    bellOff,
+    setBellOff,
     ordersState: onOrders ? ordersState : "ready",
     readOrders: () => lookNow.current(),
     // The sample's own last week is set against its morning, wherever in the day that morning now ends.
@@ -922,7 +946,9 @@ export default function Workspace({
   // taken from the orders themselves, so neither is ever out of date. What is new to this person is kept
   // against them, not the device.
   const waiting = live.filter(needsYou);
-  const feed = feedOf(orders, held, deskNow(), me ? [me.name] : [USER.name.en, USER.name.el]).slice(0, 40);
+  const feed = feedOf(orders, held, deskNow(), me ? [me.name] : [USER.name.en, USER.name.el])
+    .filter((item) => wanted(item, bellOff, needsYou))
+    .slice(0, 40);
   feedNow.current = feed;
   // New to this person: later than their last look, or first seen on this screen since then. The second half
   // matters because an order is timed by when its email came, which can be a minute before it lands here.
