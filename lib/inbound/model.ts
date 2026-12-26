@@ -69,12 +69,20 @@ This message was typed or dictated by the wholesaler's own staff while taking an
 // A file uploaded in "Add order" is the customer's own order form, photo or voice note. It often says who it is
 // from and when it is wanted, in a letterhead, a delivery line or a signature. The model is given the same
 // customer list and date, and names the customer and the delivery as well as the items.
+const WHO_AND_WHEN = `You are also given today's date and the wholesaler's customer list, one customer per line as "code | name | name in Greek". Fill in three more fields:
+- customer: the code of the one customer on the list that the order is from. The wholesaler is who the order is addressed to (the supplier) and is never the customer. The name may be shortened, misspelled, or written in the other language. Give a code only when you are confident which customer is meant; give "" when nobody on the list is named or more than one could be meant.
+- delivery_day: the day the order is wanted, as YYYY-MM-DD. A date written with no year is the next such date from today; "tomorrow" is the day after today; a weekday means the next such day after today. "" when it does not say. The day a form was written or printed is not the delivery day.
+- delivery_time: the time it is wanted, as 24-hour HH:MM. "" when it does not say.`;
+
 const FILE_SYSTEM = `${SYSTEM}
 
-The wholesaler's own staff uploaded this file to enter an order: a customer's order form, a photo of a written order, or a voice note. It may say who the order is from and when it is wanted: in a letterhead, a "from" or "delivery" line, a signature, or the first words of a voice note. You are also given today's date and the wholesaler's customer list, one customer per line as "code | name | name in Greek". Fill in three more fields:
-- customer: the code of the one customer on the list that the order is from. The wholesaler is who the order is addressed to (the supplier) and is never the customer. The name may be shortened, misspelled, or written in the other language. Give a code only when you are confident which customer is meant; give "" when the file names nobody on the list or more than one could be meant.
-- delivery_day: the day the order is wanted, as YYYY-MM-DD. A date written with no year is the next such date from today; "tomorrow" is the day after today; a weekday means the next such day after today. "" when the file does not say.
-- delivery_time: the time it is wanted, as 24-hour HH:MM. "" when the file does not say.`;
+The wholesaler's own staff uploaded this file to enter an order: a customer's order form, a photo of a written order, or a voice note. It may say who the order is from and when it is wanted: in a letterhead, a "from" or "delivery" line, a signature, or the first words of a voice note. ${WHO_AND_WHEN}`;
+
+// The same for an email that came with a photo, PDF or voice note. Staff often forward these, so a person who
+// passed it on is not the customer.
+const EMAIL_SYSTEM = `${SYSTEM}
+
+This message is an email, and the order came with it as an attachment: a customer's order form, a photo of a written order, or a voice note. The message or the attachment may say who the order is from and when it is wanted: in the words of the message, or in the attachment's letterhead, "from" or "delivery" line, or signature. The email may have been passed on by the wholesaler's own staff, who are never the customer. Where the message and the attachment disagree, go by the message. ${WHO_AND_WHEN}`;
 
 const DESK_SCHEMA = {
   type: "object",
@@ -265,6 +273,7 @@ export async function readDeskOrder(
   customers: DeskCustomer[],
   today: string,
   attached: Attached[] = [],
+  came: "upload" | "email" = "upload",
 ): Promise<DeskRead | null> {
   if (!modelOn()) return null;
   const text = message.trim().slice(0, 6000);
@@ -278,7 +287,7 @@ export async function readDeskOrder(
   const around = `<today>${today} (${weekday})</today>\n<customers>\n${list}\n</customers>`;
   const got =
     attached.length > 0
-      ? await ask(FILE_SYSTEM, DESK_SCHEMA, [
+      ? await ask(came === "email" ? EMAIL_SYSTEM : FILE_SYSTEM, DESK_SCHEMA, [
           { type: "text", text: around },
           ...(parts(text, attached) as object[]),
         ])

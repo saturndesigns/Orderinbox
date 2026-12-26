@@ -13,7 +13,11 @@ export type InboundEmail = {
   at: string;
   files: InboundFile[];
   /** The items the message asks for, as a language model read them. Absent when the app's own rules are to read it. */
-  read?: { lines: ReadLine[] };
+  read?: {
+    lines: ReadLine[];
+    /** Who the order is from and when it is wanted, where the model was asked: an email with a photo, PDF or voice note. */
+    heading?: { customer: string | null; day: string | null; time: string | null };
+  };
 };
 
 /** One item as the model read it: how much, in which unit if one was given, the customer's words for the product, and where in the message it was said. */

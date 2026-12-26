@@ -9,7 +9,7 @@ import { getVercelOidcToken } from "@vercel/oidc";
 import { Resend } from "resend";
 import { NOW, PRODUCTS, sample, type Order } from "@/lib/app/data";
 import { orderFromEmail } from "@/lib/app/logic";
-import { readEmail, type Listed } from "@/lib/inbound/read";
+import { deskNow, readEmail, type Listed } from "@/lib/inbound/read";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 /** What a sweep did. `why` names the reason it did nothing: never anything from an email. */
@@ -115,11 +115,12 @@ async function sweep(hint: string | null, given: string | null): Promise<Swept> 
 
   // Read the same way a screen reads them, so an order is the same whoever makes it.
   const customers = sample("medium").customers;
+  const desk = deskNow();
   const orders: { supplier: string; number: string; data: Order }[] = [];
   for (const t of asked.take) {
     const item = here.find((h) => h.id === t.email_id);
     if (!item) continue;
-    const read = await readEmail(resend, item.e, { model: true });
+    const read = await readEmail(resend, item.e, { model: true, desk });
     // A file that would not come this time: left for the next look, when it may.
     if (!read || read.again) continue;
     orders.push({

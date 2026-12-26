@@ -3,6 +3,7 @@
 import "server-only";
 import type { Resend } from "resend";
 import type { InboundEmail, InboundFile } from "@/lib/inbound/email";
+import { NOW, sample } from "@/lib/app/data";
 import { emailBody } from "@/lib/app/logic";
 import {
   isPdf,
@@ -15,7 +16,7 @@ import {
   shrink,
   soundType,
 } from "@/lib/inbound/media";
-import { modelOn, readWithModel, type Attached } from "@/lib/inbound/model";
+import { modelOn, readDeskOrder, readWithModel, type Attached, type DeskCustomer } from "@/lib/inbound/model";
 import { MAX_FILE, readSheet, sheetKind } from "@/lib/inbound/sheet";
 import { transcribe } from "@/lib/inbound/voice";
 
@@ -24,10 +25,19 @@ export type Listed = NonNullable<
   Awaited<ReturnType<Resend["emails"]["receiving"]["list"]>>["data"]
 >["data"][number];
 
+/** The company's customers and the day, for asking who an attachment is from and when it is wanted. */
+export type Desk = { customers: DeskCustomer[]; today: string };
+
 /** An email does not change once it has arrived, so each one is fetched in full only once. */
 const kept = new Map<string, InboundEmail>();
 /** The emails whose photos, PDFs and voice notes have been read here, so none is paid for twice. */
 const enriched = new Set<string>();
+
+/** The customers and the day an emailed order is read against: the same ones the order is then made with. */
+export const deskNow = (): Desk => ({
+  customers: sample("medium").customers.map((c) => ({ code: c.code, en: c.name.en, el: c.name.el })),
+  today: NOW.slice(0, 10),
+});
 
 const toText = (html: string) =>
   html
@@ -89,13 +99,13 @@ async function rowsOf(
 export async function readEmail(
   resend: Resend,
   e: Listed,
-  { model = false }: { model?: boolean } = {},
+  { model = false, desk }: { model?: boolean; desk?: Desk } = {},
 ): Promise<{ email: InboundEmail; again: boolean } | null> {
   const had = kept.get(e.id);
   if (had) {
     // Kept from an earlier look that had no need of the model; this one has.
     if (model && !enriched.has(e.id)) {
-      if (await enrich(resend, had)) return { email: had, again: true };
+      if (await enrich(resend, had, desk)) return { email: had, again: true };
       enriched.add(e.id);
     }
     return { email: had, again: false };
@@ -128,7 +138,7 @@ export async function readEmail(
     files,
   };
   if (model) {
-    if (await enrich(resend, email)) again = true;
+    if (await enrich(resend, email, desk)) again = true;
     else enriched.add(e.id);
   }
   if (!again) {
@@ -147,7 +157,7 @@ export async function readEmail(
  * A file that could not be read is marked, and the order is made from the rest. True when a file could not be
  * fetched this time and the whole email should be tried again.
  */
-async function enrich(resend: Resend, email: InboundEmail): Promise<boolean> {
+async function enrich(resend: Resend, email: InboundEmail, desk?: Desk): Promise<boolean> {
   const attached: Attached[] = [];
   let seen = 0;
   let heard = 0;
@@ -196,15 +206,23 @@ async function enrich(resend: Resend, email: InboundEmail): Promise<boolean> {
   }
   if (!modelOn()) return false;
   const body = emailBody(email.text).body;
+  // An order form or a photo often names the customer and the day itself, so with one in hand those are asked too.
+  const ask = async (files: Attached[]) => {
+    if (!desk || files.length === 0) {
+      const lines = await readWithModel(body, files);
+      return lines ? { lines } : null;
+    }
+    return readDeskOrder(body, desk.customers, desk.today, files, "email");
+  };
   let looked = attached;
-  let lines = await readWithModel(body, looked);
+  let got = await ask(looked);
   // Should the model give no answer with pictures in hand, the words are still worth reading on their own.
-  if (!lines && attached.some((a) => "seen" in a)) {
+  if (!got && attached.some((a) => "seen" in a)) {
     looked = attached.filter((a) => "heard" in a);
-    lines = await readWithModel(body, looked);
+    got = await ask(looked);
   }
-  if (!lines) return false;
-  email.read = { lines };
+  if (!got) return false;
+  email.read = got;
   for (const a of looked) {
     const file = email.files.find((f) => f.id === a.id);
     if (file && "seen" in a) file.seen = true;

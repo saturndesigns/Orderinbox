@@ -879,7 +879,10 @@ export function orderFromEmail(
     subject: string;
     text: string;
     files: InboundFile[];
-    read?: { lines: ReadLine[] };
+    read?: {
+      lines: ReadLine[];
+      heading?: { customer: string | null; day: string | null; time: string | null };
+    };
   },
   customers: Customer[],
   products: Product[],
@@ -914,7 +917,11 @@ export function orderFromEmail(
   const top = sheet ? readHeading(sheet.heading, customers, now) : null;
   // A voice note often opens with who is calling and when they want it.
   const spoken = heard ? readHeading(heard, customers, now) : null;
-  const code = inside.customer ?? spoken?.customer ?? top?.customer ?? around.customer;
+  // A photo or PDF says it in its letterhead or its delivery line, as the language model read it. The message's
+  // own words come first; the file comes before the sender's name, who may only have passed it on.
+  const form = email.read?.heading;
+  const formOf = customers.find((c) => c.code === form?.customer)?.code;
+  const code = inside.customer ?? formOf ?? spoken?.customer ?? top?.customer ?? around.customer;
   const who = writer || sender || email.from;
   const customer = customers.find((c) => c.code === code) ?? {
     // Nobody the supplier knows by that name: the order is kept under the sender's, for a person to put right.
@@ -923,12 +930,13 @@ export function orderFromEmail(
   };
   const day =
     inside.day ??
+    form?.day ??
     spoken?.day ??
     top?.day ??
     around.day ??
     readHeading("tomorrow", customers, now).day ??
     now.slice(0, 10);
-  const time = inside.time ?? spoken?.time ?? top?.time ?? around.time ?? "07:00";
+  const time = inside.time ?? form?.time ?? spoken?.time ?? top?.time ?? around.time ?? "07:00";
   // A line is an amount of something. Words with no amount are the customer talking ("Good morning", "thank
   // you"), and so are the words in front of a line ("also add 6 milk") and a closing "please".
   const asked = askedFor(inside.rest, lang, products);

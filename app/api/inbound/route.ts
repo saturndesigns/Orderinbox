@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { INTAKE_EMAIL } from "@/lib/app/data";
 import type { HeldEmail, InboundAnswer, InboundEmail } from "@/lib/inbound/email";
 import { modelOn } from "@/lib/inbound/model";
-import { readEmail } from "@/lib/inbound/read";
+import { deskNow, readEmail } from "@/lib/inbound/read";
 import { addressOf, mine, sendersOf } from "@/lib/supabase/api";
 
 export const dynamic = "force-dynamic";
@@ -80,8 +80,9 @@ export async function GET() {
     }
   }
   const emails: InboundEmail[] = [];
+  const desk = deskNow();
   for (const e of mineNow) {
-    const read = await readEmail(resend, e, { model: Boolean(unread?.has(e.id)) });
+    const read = await readEmail(resend, e, { model: Boolean(unread?.has(e.id)), desk });
     if (read) emails.push(read.email);
   }
   const now = { on: true, emails, ...(allowed ? { held } : {}) };
