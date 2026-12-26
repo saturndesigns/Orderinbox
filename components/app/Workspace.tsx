@@ -1086,26 +1086,18 @@ export default function Workspace({
           ? [{ name: t("Needs you"), id: "label/needs", label: true, count: needsNow.length, run: () => {} }]
           : []),
         // Overdue orders and orders to review each get their own room, so many of one never hide the other:
-        // up to three of each by name, and one row to the queue for the rest of that kind.
+        // up to three of each by name, then a button to the queue for the rest of that kind.
+        ...overdueNow.slice(0, 3).map(needsRow),
         ...(overdueNow.length > 3
           ? [
               {
                 id: "needs/overdue",
-                name: fill(t("{n} orders overdue"), { n: overdueNow.length }),
-                note: fill(t("Oldest was due {when}"), {
-                  when: `${when(overdueNow[0].delivery, lang).day} ${when(overdueNow[0].delivery, lang).month} · ${when(overdueNow[0].delivery, lang).time}`,
-                }),
-                tone: "is-missing",
-                lead: (
-                  <i className="oi-feed-ic is-late" aria-hidden="true">
-                    <Icon name="alert" size={16} />
-                  </i>
-                ),
+                name: fill(t("See all {n} overdue"), { n: overdueNow.length }),
                 foot: true,
                 run: () => go("queue", { day: "overdue" }),
               },
             ]
-          : overdueNow.map(needsRow)),
+          : []),
         ...reviewNow.slice(0, 3).map(needsRow),
         ...(reviewNow.length > 3
           ? [
