@@ -3,7 +3,7 @@
 // The app: its menus and bars, the screen chosen by the address, and the panels that open over it.
 // It runs on the sample data in lib/app/data.ts. Each change a person makes (confirming a product, approving,
 // sending) is one of the functions below, which is where calls to the back end will go.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/app/el";
@@ -80,9 +80,12 @@ export default function Workspace({
   lang,
   fresh = false,
   me = null,
+  first = null,
 }: {
   lang: Lang;
   fresh?: boolean;
+  /** The company's saved orders, sent with the page so they are on screen without being asked for. */
+  first?: KeptOrder[] | null;
   /**
    * Null: accounts are off, and the app is the open sample on the sample's own morning. A company signed in sees
    * its own orders on the real date; a demo company sees the sample's orders as well, moved to today.
@@ -267,6 +270,18 @@ export default function Workspace({
       ];
     });
   };
+  const showNow = useRef(show);
+  showNow.current = show;
+  // The orders that came with the page go on the screen before it is first painted, so a signed-in desk opens
+  // with its orders and not with an outline of them. They are put on here and not while the server draws the
+  // page: the server and the browser can be a minute apart and would draw different waits.
+  const firstNow = useRef(first);
+  useLayoutEffect(() => {
+    const rows = firstNow.current;
+    if (!rows) return;
+    showNow.current(rows);
+    setOrdersState("ready");
+  }, []);
   // Orders come in by email from the team. Emails from anyone else are held for a person to decide on; and
   // each person keeps the list of other addresses they forward from, each confirmed by a link sent to it.
   const [held, setHeld] = useState<HeldEmail[]>([]);

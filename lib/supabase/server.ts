@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { supabaseConfig } from "./config";
 
 /** Supabase for server code: pages, actions and route handlers. Null when accounts are off. */
@@ -55,11 +56,22 @@ export type Me = {
 };
 
 /** The signed-in person, checked with Supabase, or null. Anything going wrong counts as nobody signed in. */
-export async function getMe(): Promise<Me | null> {
+export const getMe = cache(async function getMe(): Promise<Me | null> {
   try {
     const supabase = await createSupabaseServer();
     if (!supabase) return null;
-    const { data } = await supabase.auth.getUser();
+    // The sign-in token is checked here against the project's published keys where it can be, which saves a
+    // trip to the sign-in service on every request; where it cannot, Supabase is asked as before. Asked once
+    // for a request, however many parts of it want to know.
+    const { data: checked } = await supabase.auth.getClaims();
+    const claims = checked?.claims;
+    const meta = (claims?.user_metadata ?? {}) as Record<string, unknown>;
+    const data = {
+      user:
+        claims && typeof claims.sub === "string" && typeof claims.email === "string"
+          ? { id: claims.sub, email: claims.email, user_metadata: meta }
+          : null,
+    };
     if (!data.user?.email) return null;
     // Row security shows a person only the supplier they are a member of.
     const { data: mine } = await supabase
@@ -83,4 +95,4 @@ export async function getMe(): Promise<Me | null> {
   } catch {
     return null;
   }
-}
+});
