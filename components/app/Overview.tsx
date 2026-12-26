@@ -182,7 +182,15 @@ export default function Overview() {
           change={percent(out.length, lastWeek.sent)}
           note={fill(t("{n} without edits"), { n: out.filter((o) => !o.edited).length })}
           to="sent"
-          params={isToday ? { span: "today" } : range === "yesterday" ? { span: "earlier" } : undefined}
+          params={
+            isToday
+              ? { span: "today" }
+              : range === "yesterday"
+                ? { span: "yesterday" }
+                : range === "week"
+                  ? { span: "week" }
+                  : { span: "month" }
+          }
         />
         <Kpi
           icon="clock"

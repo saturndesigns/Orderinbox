@@ -1109,6 +1109,82 @@ a.oi-kpi:active {
   gap: 8px;
   padding: 0 14px 12px;
 }
+/* The queue's filters on a phone: one button beside the search, chips for what is on, and a sheet of choices.
+   On a wide screen the dropdowns do the job and none of this shows. */
+.oi-searchrow {
+  display: contents;
+}
+.oi .oi-filterbtn,
+.oi-chips {
+  display: none;
+}
+.oi-optgroup + .oi-optgroup {
+  margin-top: 16px;
+}
+.oi-optlabel {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.oi-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.oi button.oi-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-firm);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.oi button.oi-opt .oi-num {
+  color: var(--muted);
+}
+.oi button.oi-opt[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.oi button.oi-opt[aria-pressed="true"] .oi-num {
+  color: rgb(255 255 255 / 0.65);
+}
+.oi-filtersheet .oi-sheet-foot .oi-btn.is-primary {
+  flex: 1;
+}
+/* A day's name over its orders in the queue. */
+.oi-tb tr.oi-dayrow th {
+  text-align: left;
+  padding: 14px 14px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--wash);
+  border-top: 1px solid var(--line);
+}
+.oi-tb tr.oi-dayrow th .oi-sub,
+.oi-dayhead .oi-sub {
+  margin-left: 8px;
+  font-weight: 400;
+}
+.oi-tb tr.oi-dayrow .is-late,
+.oi-dayhead .is-late {
+  color: var(--missing-fg);
+}
+.oi-dayhead {
+  padding: 12px 14px 6px;
+  font-size: 13px;
+  background: var(--wash);
+  border-bottom: 1px solid var(--line);
+}
 /* A dropdown: a field-shaped button and, when open, the design system's menu. */
 .oi button.oi-pick {
   border: 0;
@@ -3924,6 +4000,48 @@ html.oi-under-sky {
 
 /* Phone: under 700px */
 @media (max-width: 699px) {
+  .oi-filters.is-desk {
+    display: none;
+  }
+  .oi-searchrow {
+    display: flex;
+    gap: 8px;
+  }
+  .oi-searchrow .oi-field {
+    flex: 1;
+    min-width: 0;
+  }
+  .oi .oi-filterbtn {
+    display: inline-flex;
+    height: 44px;
+    flex: none;
+  }
+  .oi .oi-filterbtn.is-on {
+    border-color: var(--ink);
+  }
+  .oi-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px 12px;
+  }
+  .oi button.oi-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--tray);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+  }
+  .oi button.oi-chip.is-sort {
+    background: transparent;
+    border: 1px solid var(--line-firm);
+  }
   .oi-filters {
     padding: 0 12px 12px;
   }

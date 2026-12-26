@@ -2,7 +2,7 @@
 
 // A list of orders, soonest delivery first: a table on wide screens, rows to tap on a phone.
 // The overview, the order queue, the sent list and the channel screens all show it, each with its own slice.
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { now, todayIs } from "@/lib/app/clock";
 import type { Order, Source } from "@/lib/app/data";
 import {
@@ -20,6 +20,7 @@ import {
 } from "@/lib/app/logic";
 import { Empty, ListSearch, Pager, Steady, ViewLink, still, useApp, usePages } from "@/components/app/app";
 import Icon from "@/components/app/Icon";
+import { useModal } from "@/components/app/OrderDrawer";
 import Picker, { Menu } from "@/components/app/Picker";
 import { SourceTile, StatusBadge, sourceName, sourceOf } from "@/components/app/parts";
 
@@ -144,8 +145,57 @@ export default function OrderList({
   };
   const q = query.trim().toLocaleLowerCase(lang);
   const listed = counted.filter(inTab).sort(ordered[sort]);
+  // The choices of each filter with what choosing it would give. The dropdowns on a wide screen and the one
+  // "Filter" sheet on a phone are made from the same lists.
+  const others = (o: Order) => inTab(o) && found(o);
+  const channelChoices = [
+    { value: "", name: t("All channels"), meta: String(base.filter(onDay).filter(others).length) },
+    ...SOURCE_ORDER.filter((s) => base.some((o) => o.source === s)).map((s) => ({
+      value: s as string,
+      name: sourceName(s, t),
+      meta: String(
+        base
+          .filter(onDay)
+          .filter(others)
+          .filter((o) => o.source === s).length,
+      ),
+    })),
+  ];
+  const dayChoices = [
+    { value: "", name: t("Any delivery day"), meta: String(base.filter(inChannel).filter(others).length) },
+    ...(lateCount > 0
+      ? [
+          {
+            value: "overdue",
+            name: t("Overdue"),
+            lead: <i className="oi-dot is-missing" aria-hidden="true" />,
+            meta: String(base.filter(inChannel).filter(others).filter(late).length),
+          },
+        ]
+      : []),
+    ...days.map((d) => ({
+      value: d,
+      name: dayName(d),
+      meta: String(
+        base
+          .filter(inChannel)
+          .filter(others)
+          .filter((o) => due(o) && o.delivery.startsWith(d)).length,
+      ),
+    })),
+  ];
+  const sortChoices = SORTS.map((v) => ({ value: v as string, name: sortName[v] }));
+  const filtersOn = (channel ? 1 : 0) + (day ? 1 : 0);
+  const [sheet, setSheet] = useState(false);
+  const sheetModal = useModal(sheet, () => setSheet(false));
+  // Day headings: with every day on show and the list in delivery order, each day's orders sit under its name.
+  const headed = more && sort === "delivery" && !day;
+  const groupOf = (o: Order) => (late(o) ? "overdue" : o.delivery.slice(0, 10));
+  const groupSize = (g: string) => listed.filter((o) => groupOf(o) === g).length;
+  const startsGroup = (i: number) => headed && (i === 0 || groupOf(rows[i]) !== groupOf(rows[i - 1]));
   const { rows, at, pages, setPage } = usePages(listed, perPage, `${filter}/${channel}/${day}/${sort}/${q}`);
   const linesText = (n: number) => fill(t(n === 1 ? "{n} line" : "{n} lines"), { n });
+  const ordersText = (n: number) => fill(t(n === 1 ? "{n} order" : "{n} orders"), { n });
 
   return (
     <section className="oi-card oi-queue" aria-label={title}>
@@ -193,71 +243,139 @@ export default function OrderList({
                   ))}
               </div>
             )}
-            <ListSearch label={t("Search orders")} />
+            <div className="oi-searchrow">
+              <ListSearch label={t("Search orders")} />
+              {more && (
+                <button
+                  type="button"
+                  className={filtersOn ? "oi-btn oi-filterbtn is-on" : "oi-btn oi-filterbtn"}
+                  aria-haspopup="dialog"
+                  onClick={() => setSheet(true)}
+                >
+                  <Icon name="sliders" size={15} />
+                  {t("Filter")}
+                  {filtersOn > 0 && <span className="oi-count oi-num">{filtersOn}</span>}
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
+      {/* On a phone the filters that are on show as chips, each taken off with a tap. */}
+      {more && base.length > 0 && (filtersOn > 0 || chosenSort) && (
+        <div className="oi-chips">
+          {channel && (
+            <button type="button" className="oi-chip" onClick={() => setParam("channel", null)}>
+              {sourceName(channel, t)}
+              <Icon name="close" size={11} stroke={2.4} />
+              <span className="oi-sr">{t("Remove filter")}</span>
+            </button>
+          )}
+          {day && (
+            <button type="button" className="oi-chip" onClick={() => setParam("day", null)}>
+              {dayName(day)}
+              <Icon name="close" size={11} stroke={2.4} />
+              <span className="oi-sr">{t("Remove filter")}</span>
+            </button>
+          )}
+          {chosenSort && chosenSort !== "delivery" && (
+            <button type="button" className="oi-chip is-sort" onClick={() => setSheet(true)}>
+              {sortName[chosenSort]}
+            </button>
+          )}
+        </div>
+      )}
+      {more && (
+        <dialog
+          className="oi-dialog is-narrow oi-filtersheet"
+          aria-labelledby="oi-filter-title"
+          {...sheetModal}
+        >
+          <header className="oi-sheet-head">
+            <div>
+              <h2 id="oi-filter-title">{t("Filter and sort")}</h2>
+            </div>
+            <button
+              type="button"
+              className="oi-iconbtn is-28"
+              aria-label={t("Close")}
+              onClick={() => setSheet(false)}
+            >
+              <Icon name="close" />
+            </button>
+          </header>
+          <div className="oi-sheet-body">
+            {(
+              [
+                [t("Channel"), channelChoices, channel ?? "", (v: string) => setParam("channel", v || null)],
+                [t("Delivery day"), dayChoices, day ?? "", (v: string) => setParam("day", v || null)],
+                [
+                  t("Sort by"),
+                  sortChoices,
+                  chosenSort ?? "delivery",
+                  (v: string) => setParam("sort", v === "delivery" ? null : v),
+                ],
+              ] as [
+                string,
+                { value: string; name: string; meta?: string; lead?: React.ReactNode }[],
+                string,
+                (v: string) => void,
+              ][]
+            ).map(([name, choices, value, set]) => (
+              <div key={name} className="oi-optgroup" role="group" aria-label={name}>
+                <span className="oi-optlabel">{name}</span>
+                <div className="oi-opts">
+                  {choices.map((c) => (
+                    <button
+                      key={c.value}
+                      type="button"
+                      className="oi-opt"
+                      aria-pressed={c.value === value}
+                      onClick={() => set(c.value)}
+                    >
+                      {c.lead}
+                      {c.name}
+                      {c.meta !== undefined && <span className="oi-num">{c.meta}</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <footer className="oi-sheet-foot">
+            <button
+              type="button"
+              className="oi-btn is-quiet"
+              disabled={!narrowed && !chosenSort}
+              onClick={() => {
+                clearAll();
+                setParam("sort", null);
+              }}
+            >
+              {t("Clear all")}
+            </button>
+            <button type="button" className="oi-btn is-primary" onClick={() => setSheet(false)}>
+              {fill(t(listed.length === 1 ? "Show {n} order" : "Show {n} orders"), { n: listed.length })}
+            </button>
+          </footer>
+        </dialog>
+      )}
 
       {more && base.length > 0 && (
-        <div className="oi-filters" role="group" aria-label={t("Filters")}>
+        <div className="oi-filters is-desk" role="group" aria-label={t("Filters")}>
           <Picker
             label={t("Channel")}
             value={channel ?? ""}
             on={channel !== null}
             onChange={(v) => setParam("channel", v || null)}
-            choices={[
-              {
-                value: "",
-                name: t("All channels"),
-                meta: String(base.filter(onDay).filter(inTab).filter(found).length),
-              },
-              ...SOURCE_ORDER.filter((s) => base.some((o) => o.source === s)).map((s) => ({
-                value: s as string,
-                name: sourceName(s, t),
-                meta: String(
-                  base
-                    .filter(onDay)
-                    .filter(inTab)
-                    .filter(found)
-                    .filter((o) => o.source === s).length,
-                ),
-                lead: <SourceTile source={s} />,
-              })),
-            ]}
+            choices={channelChoices}
           />
           <Picker
             label={t("Delivery day")}
             value={day ?? ""}
             on={day !== null}
             onChange={(v) => setParam("day", v || null)}
-            choices={[
-              {
-                value: "",
-                name: t("Any delivery day"),
-                meta: String(base.filter(inChannel).filter(inTab).filter(found).length),
-              },
-              ...(lateCount > 0
-                ? [
-                    {
-                      value: "overdue",
-                      name: t("Overdue"),
-                      lead: <i className="oi-dot is-missing" aria-hidden="true" />,
-                      meta: String(base.filter(inChannel).filter(inTab).filter(found).filter(late).length),
-                    },
-                  ]
-                : []),
-              ...days.map((d) => ({
-                value: d,
-                name: dayName(d),
-                meta: String(
-                  base
-                    .filter(inChannel)
-                    .filter(inTab)
-                    .filter(found)
-                    .filter((o) => due(o) && o.delivery.startsWith(d)).length,
-                ),
-              })),
-            ]}
+            choices={dayChoices}
           />
           <Picker
             label={t("Sort")}
@@ -265,7 +383,7 @@ export default function OrderList({
             on={chosenSort !== null && chosenSort !== "delivery"}
             onChange={(v) => setParam("sort", v === "delivery" ? null : v)}
             heading={t("Sort by")}
-            choices={SORTS.map((v) => ({ value: v as string, name: sortName[v] }))}
+            choices={sortChoices}
           />
           {narrowed && (
             <button type="button" className="oi-btn is-quiet is-small" onClick={clearAll}>
@@ -324,87 +442,107 @@ export default function OrderList({
                     const w = when(stamp(o), lang);
                     const tenths = matchedTenths(o);
                     return (
-                      <tr key={o.id} style={{ ["--i" as string]: i }} onClick={() => open(o.id)}>
-                        <td>
-                          <div className="oi-who">
-                            <SourceTile source={o.source} />
-                            <span>
-                              {/* The name is the row's button, so the row opens from the keyboard too. */}
-                              <button type="button" className="oi-open oi-clip">
-                                {o.customer.name[lang]}
-                              </button>
-                              <span className="oi-sub oi-num">
-                                {sourceOf(o, t)} · {cameAt(o, lang)}
+                      <Fragment key={o.id}>
+                        {startsGroup(i) && (
+                          <tr className="oi-dayrow">
+                            <th colSpan={5} scope="colgroup">
+                              <span className={groupOf(o) === "overdue" ? "is-late" : undefined}>
+                                {dayName(groupOf(o))}
+                              </span>
+                              <span className="oi-sub oi-num">{ordersText(groupSize(groupOf(o)))}</span>
+                            </th>
+                          </tr>
+                        )}
+                        <tr style={{ ["--i" as string]: i }} onClick={() => open(o.id)}>
+                          <td>
+                            <div className="oi-who">
+                              <SourceTile source={o.source} />
+                              <span>
+                                {/* The name is the row's button, so the row opens from the keyboard too. */}
+                                <button type="button" className="oi-open oi-clip">
+                                  {o.customer.name[lang]}
+                                </button>
+                                <span className="oi-sub oi-num">
+                                  {sourceOf(o, t)} · {cameAt(o, lang)}
+                                </span>
+                              </span>
+                            </div>
+                          </td>
+                          <td>
+                            <span className={late(o) ? "oi-when oi-num is-late" : "oi-when oi-num"}>
+                              <Icon name={bySent ? "up" : "calendar"} size={12} />
+                              <span>
+                                <span className="oi-weekday">{w.weekday} </span>
+                                {w.day} {w.month} · {w.time}
                               </span>
                             </span>
-                          </div>
-                        </td>
-                        <td>
-                          <span className={late(o) ? "oi-when oi-num is-late" : "oi-when oi-num"}>
-                            <Icon name={bySent ? "up" : "calendar"} size={12} />
-                            <span>
-                              <span className="oi-weekday">{w.weekday} </span>
-                              {w.day} {w.month} · {w.time}
-                            </span>
-                          </span>
-                        </td>
-                        <td>
-                          <div className="oi-match">
-                            <span className="oi-num">{o.lines.length}</span>
-                            <span
-                              className={`oi-seg is-${statusOf(o)}`}
-                              role="img"
-                              aria-label={`${tenths} / 10`}
-                            >
-                              {Array.from({ length: 10 }, (_, k) => (
-                                <i key={k} className={k < tenths ? "on" : undefined} />
-                              ))}
-                            </span>
-                          </div>
-                        </td>
-                        <td>
-                          <StatusBadge status={statusOf(o)} t={t} wording="auto" />
-                        </td>
-                        <td className="oi-c5">
-                          <div className="oi-end">
-                            <Menu
-                              label={t("More actions")}
-                              className="oi-iconbtn is-26"
-                              onClick={(e) => e.stopPropagation()}
-                              actions={[
-                                { name: t("Open order"), run: () => open(o.id) },
-                                ...(statusOf(o) === "ready"
-                                  ? [{ name: t("Approve and send"), run: () => sendOne(o.id) }]
-                                  : []),
-                                {
-                                  name: t("See this customer’s orders"),
-                                  run: () => openCustomer(o.customer.code),
-                                },
-                                {
-                                  name: t("Copy order number"),
-                                  run: () => {
-                                    copyText(o.id).then((ok) =>
-                                      say(ok ? fill(t("{id} copied"), { id: o.id }) : o.id),
-                                    );
+                          </td>
+                          <td>
+                            <div className="oi-match">
+                              <span className="oi-num">{o.lines.length}</span>
+                              <span
+                                className={`oi-seg is-${statusOf(o)}`}
+                                role="img"
+                                aria-label={`${tenths} / 10`}
+                              >
+                                {Array.from({ length: 10 }, (_, k) => (
+                                  <i key={k} className={k < tenths ? "on" : undefined} />
+                                ))}
+                              </span>
+                            </div>
+                          </td>
+                          <td>
+                            <StatusBadge status={statusOf(o)} t={t} wording="auto" />
+                          </td>
+                          <td className="oi-c5">
+                            <div className="oi-end">
+                              <Menu
+                                label={t("More actions")}
+                                className="oi-iconbtn is-26"
+                                onClick={(e) => e.stopPropagation()}
+                                actions={[
+                                  { name: t("Open order"), run: () => open(o.id) },
+                                  ...(statusOf(o) === "ready"
+                                    ? [{ name: t("Approve and send"), run: () => sendOne(o.id) }]
+                                    : []),
+                                  {
+                                    name: t("See this customer’s orders"),
+                                    run: () => openCustomer(o.customer.code),
                                   },
-                                },
-                              ]}
-                            >
-                              <Icon name="dots" />
-                            </Menu>
-                          </div>
-                        </td>
-                      </tr>
+                                  {
+                                    name: t("Copy order number"),
+                                    run: () => {
+                                      copyText(o.id).then((ok) =>
+                                        say(ok ? fill(t("{id} copied"), { id: o.id }) : o.id),
+                                      );
+                                    },
+                                  },
+                                ]}
+                              >
+                                <Icon name="dots" />
+                              </Menu>
+                            </div>
+                          </td>
+                        </tr>
+                      </Fragment>
                     );
                   })}
                 </tbody>
               </table>
             </div>
             <ul className="oi-rows">
-              {rows.map((o) => {
+              {rows.map((o, i) => {
                 const w = when(stamp(o), lang);
                 return (
                   <li key={o.id}>
+                    {startsGroup(i) && (
+                      <div className="oi-dayhead">
+                        <b className={groupOf(o) === "overdue" ? "is-late" : undefined}>
+                          {dayName(groupOf(o))}
+                        </b>
+                        <span className="oi-sub oi-num">{ordersText(groupSize(groupOf(o)))}</span>
+                      </div>
+                    )}
                     <button type="button" className="oi-row" onClick={() => open(o.id)}>
                       <SourceTile source={o.source} large />
                       <span>

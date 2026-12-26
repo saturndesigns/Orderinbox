@@ -217,6 +217,8 @@ export type Choice<V extends string> = {
 
 /** Longer lists than this get a search box at the top. */
 const SEARCH_FROM = 9;
+/** The most choices laid out at once. Past this, typing finds the rest. */
+const SHOWN_AT_MOST = 60;
 /** Text as it is compared in a search: small letters, no accents. */
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
@@ -267,6 +269,14 @@ export default function Picker<V extends string>({
     0,
     all.findIndex((c) => c.value === value),
   );
+  // A very long list is not laid out whole: the first of what matches is shown, and typing narrows it. The one
+  // already chosen is kept in sight.
+  const matched = choices.length;
+  if (matched > SHOWN_AT_MOST) {
+    const first = choices.slice(0, SHOWN_AT_MOST);
+    const kept = choices.find((c) => c.value === value);
+    choices = kept && !first.includes(kept) ? [kept, ...first] : first;
+  }
   const chosen = choices.findIndex((c) => c.value === value);
   const show = () => {
     setQuery("");
@@ -391,6 +401,11 @@ export default function Picker<V extends string>({
             {i === chosen && <Icon name="check" size={13} stroke={2.4} />}
           </div>
         ))}
+        {matched > choices.length && (
+          <span className="oi-pop-empty oi-num" aria-hidden="true">
+            … +{matched - choices.length}
+          </span>
+        )}
       </div>
     </>
   );

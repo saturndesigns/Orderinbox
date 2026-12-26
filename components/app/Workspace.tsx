@@ -849,7 +849,13 @@ export default function Workspace({
     view === "queue"
       ? { review: t("Review"), ready: t("Ready", "filter") }[search.get("filter") ?? ""]
       : view === "sent"
-        ? { today: t("Today"), earlier: t("Earlier") }[search.get("span") ?? ""]
+        ? {
+            today: t("Today"),
+            yesterday: t("Yesterday"),
+            week: t("Last 7 days"),
+            month: t("Last 30 days"),
+            earlier: t("Earlier"),
+          }[search.get("span") ?? ""]
         : undefined;
   const chevron = <Icon name="right" size={12} stroke={2.4} />;
   // The bell lists the orders waiting on a person, taken from the orders themselves, so it is never out of date.
