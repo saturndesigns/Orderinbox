@@ -11,6 +11,14 @@ export function usePop() {
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  // A touch on the button while the menu is open closes the menu before the button hears the tap; without this
+  // the same tap would open it again, and the menu could not be closed from its button.
+  const pressedOpen = useRef(false);
+  const justShut = () => {
+    const was = pressedOpen.current;
+    pressedOpen.current = false;
+    return was;
+  };
   const hide = () => {
     if (menu.current?.matches(":popover-open")) menu.current.hidePopover();
   };
@@ -38,14 +46,27 @@ export function usePop() {
       if (at instanceof HTMLInputElement && menu.current?.contains(at)) return;
       hide();
     };
+    // A touch anywhere else closes it. Phones do not always do this themselves for a touch on plain page.
+    const away = (e: Event) => {
+      if (!(e.target instanceof Node)) return;
+      if (menu.current?.contains(e.target)) return;
+      if (button.current?.contains(e.target)) {
+        pressedOpen.current = true;
+        setTimeout(() => (pressedOpen.current = false), 600);
+        return;
+      }
+      hide();
+    };
+    document.addEventListener("pointerdown", away, true);
     window.addEventListener("resize", moved);
     window.addEventListener("scroll", moved, true);
     return () => {
+      document.removeEventListener("pointerdown", away, true);
       window.removeEventListener("resize", moved);
       window.removeEventListener("scroll", moved, true);
     };
   }, [open]);
-  return { button, menu, open, setOpen, show, hide };
+  return { button, menu, open, setOpen, show, hide, justShut };
 }
 
 export type Action = {
@@ -88,7 +109,7 @@ export function Menu({
   /** How many there are, shown beside the panel's title. */
   count?: number;
 }) {
-  const { button, menu, open, setOpen, show, hide } = usePop();
+  const { button, menu, open, setOpen, show, hide, justShut } = usePop();
   const move = (e: React.KeyboardEvent) => {
     const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
     const at = items.indexOf(document.activeElement as HTMLElement);
@@ -118,7 +139,7 @@ export function Menu({
         onClick={(e) => {
           onClick?.(e);
           if (open) hide();
-          else show();
+          else if (!justShut()) show();
         }}
       >
         {children}
@@ -229,7 +250,7 @@ export default function Picker<V extends string>({
   noneLabel?: string;
 }) {
   const id = useId();
-  const { button, menu, open, setOpen, show: place, hide } = usePop();
+  const { button, menu, open, setOpen, show: place, hide, justShut } = usePop();
   const [active, setActive] = useState(0);
   // A long list is narrowed by typing: by name, by the figure at the row's end (a customer's code), or by `also`.
   const searchable = choices.length >= SEARCH_FROM;
@@ -298,7 +319,7 @@ export default function Picker<V extends string>({
         className={faceClass ?? `oi-field oi-pick${on ? " is-on" : ""}${wide ? " is-wide" : ""}`}
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => (open ? hide() : show())}
+        onClick={() => (open ? hide() : justShut() ? undefined : show())}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
