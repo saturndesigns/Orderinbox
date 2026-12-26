@@ -66,6 +66,16 @@ This message was typed or dictated by the wholesaler's own staff while taking an
 - delivery_day: the day the order is wanted, as YYYY-MM-DD, worked out from today's date ("tomorrow" is the day after today; a weekday means the next such day after today). "" when the message does not say.
 - delivery_time: the time it is wanted, as 24-hour HH:MM. "" when the message does not say.`;
 
+// A file uploaded in "Add order" is the customer's own order form, photo or voice note. It often says who it is
+// from and when it is wanted, in a letterhead, a delivery line or a signature. The model is given the same
+// customer list and date, and names the customer and the delivery as well as the items.
+const FILE_SYSTEM = `${SYSTEM}
+
+The wholesaler's own staff uploaded this file to enter an order: a customer's order form, a photo of a written order, or a voice note. It may say who the order is from and when it is wanted: in a letterhead, a "from" or "delivery" line, a signature, or the first words of a voice note. You are also given today's date and the wholesaler's customer list, one customer per line as "code | name | name in Greek". Fill in three more fields:
+- customer: the code of the one customer on the list that the order is from. The wholesaler is who the order is addressed to (the supplier) and is never the customer. The name may be shortened, misspelled, or written in the other language. Give a code only when you are confident which customer is meant; give "" when the file names nobody on the list or more than one could be meant.
+- delivery_day: the day the order is wanted, as YYYY-MM-DD. A date written with no year is the next such date from today; "tomorrow" is the day after today; a weekday means the next such day after today. "" when the file does not say.
+- delivery_time: the time it is wanted, as 24-hour HH:MM. "" when the file does not say.`;
+
 const DESK_SCHEMA = {
   type: "object",
   properties: {
@@ -248,27 +258,37 @@ export async function readWithModel(message: string, attached: Attached[] = []):
  * An order taken at the desk, as the model reads it: the items, and who it is for and when where the words say.
  * The customer is only ever one of the codes it was given, the day a real date from today to two months on, and
  * the time a real time; anything else comes back as null. Null altogether when there is no model or no answer.
+ * Given a file that was uploaded (a photo, a PDF, a voice note in words), it reads the same out of that.
  */
 export async function readDeskOrder(
   message: string,
   customers: DeskCustomer[],
   today: string,
+  attached: Attached[] = [],
 ): Promise<DeskRead | null> {
   if (!modelOn()) return null;
   const text = message.trim().slice(0, 6000);
   const none = { customer: null, day: null, time: null };
-  if (!/\p{L}/u.test(text)) return { lines: [], heading: none };
+  if (attached.length === 0 && !/\p{L}/u.test(text)) return { lines: [], heading: none };
   const day0 = new Date(`${today}T12:00:00Z`);
   const weekday = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][
     day0.getUTCDay()
   ];
   const list = customers.map((c) => `${c.code} | ${c.en} | ${c.el}`).join("\n");
-  const got = await ask(
-    DESK_SYSTEM,
-    DESK_SCHEMA,
-    `<today>${today} (${weekday})</today>\n<customers>\n${list}\n</customers>\n<message>\n${text}\n</message>`,
-  );
-  const lines = got ? linesOf(got.lines) : null;
+  const around = `<today>${today} (${weekday})</today>\n<customers>\n${list}\n</customers>`;
+  const got =
+    attached.length > 0
+      ? await ask(FILE_SYSTEM, DESK_SCHEMA, [
+          { type: "text", text: around },
+          ...(parts(text, attached) as object[]),
+        ])
+      : await ask(DESK_SYSTEM, DESK_SCHEMA, `${around}\n<message>\n${text}\n</message>`);
+  const lines = got
+    ? linesOf(
+        got.lines,
+        attached.map((a) => a.id),
+      )
+    : null;
   if (!got || !lines) return null;
   const code = typeof got.customer === "string" ? got.customer.trim() : "";
   const on = typeof got.delivery_day === "string" ? got.delivery_day.trim() : "";
@@ -284,3 +304,31 @@ export async function readDeskOrder(
     },
   };
 }
+
+/** One line of a name: no line breaks or bars, which are what set one customer apart from the next in the list. */
+const oneLine = (v: unknown) =>
+  typeof v === "string"
+    ? v
+        .replace(/[\s|<>]+/g, " ")
+        .trim()
+        .slice(0, 80)
+    : "";
+
+/** The customer list a screen sent, with nothing in it that could pass for anything but a code and two names. */
+export function deskCustomers(sent: unknown): DeskCustomer[] {
+  const customers: DeskCustomer[] = [];
+  if (!Array.isArray(sent)) return customers;
+  for (const c of sent.slice(0, 600)) {
+    const code = typeof c?.code === "string" && /^[\w.-]{1,24}$/.test(c.code) ? c.code : "";
+    const en = oneLine(c?.en);
+    const el = oneLine(c?.el);
+    if (code && (en || el)) customers.push({ code, en, el });
+  }
+  return customers;
+}
+
+/** The day a screen says it is, as a date; today when it does not say. */
+export const deskToday = (now: unknown) =>
+  typeof now === "string" && /^\d{4}-\d\d-\d\d/.test(now)
+    ? now.slice(0, 10)
+    : new Date().toISOString().slice(0, 10);

@@ -3,7 +3,14 @@
 // the app's own pages. A file that gave an order is kept, privately, under the company it belongs to, so it can
 // be opened again from the order; the same address, asked for a kept file, hands it back to that company's people.
 import { isPdf, MAX_SOUND, mediaKind, shrink, soundType } from "@/lib/inbound/media";
-import { modelOn, readWithModel } from "@/lib/inbound/model";
+import {
+  deskCustomers,
+  deskToday,
+  modelOn,
+  readDeskOrder,
+  readWithModel,
+  type DeskCustomer,
+} from "@/lib/inbound/model";
 import { passOn } from "@/lib/inbound/pass";
 import { readSheet, sheetKind } from "@/lib/inbound/sheet";
 import { transcribe } from "@/lib/inbound/voice";
@@ -75,16 +82,43 @@ export async function POST(request: Request) {
     }
   }
   let name = "file";
-  try {
-    name = decodeURIComponent(request.headers.get("x-file-name") ?? "").slice(0, 160) || "file";
-  } catch {
-    // A name that will not decode is not needed to read the file.
+  let type = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  let bytes: Uint8Array;
+  // Sent with the company's customer list and the day, the file is also asked who it is from and when it is wanted.
+  let customers: DeskCustomer[] | null = null;
+  let today = "";
+  if (Number(request.headers.get("content-length") ?? 0) > MOST + 200_000)
+    return answer({ problem: "size" }, 413);
+  if (type === "multipart/form-data") {
+    const form = await request.formData().catch(() => null);
+    const file = form?.get("file");
+    if (!form || !(file instanceof File)) return answer({ problem: "broken" }, 400);
+    name = file.name.slice(0, 160) || "file";
+    type = file.type.split(";")[0].trim().toLowerCase();
+    bytes = new Uint8Array(await file.arrayBuffer());
+    try {
+      const list = deskCustomers(JSON.parse(String(form.get("customers") ?? "[]").slice(0, 150_000)));
+      if (list.length > 0) customers = list;
+    } catch {
+      // No list that can be read: the file is read for its items alone.
+    }
+    today = deskToday(form.get("now"));
+  } else {
+    try {
+      name = decodeURIComponent(request.headers.get("x-file-name") ?? "").slice(0, 160) || "file";
+    } catch {
+      // A name that will not decode is not needed to read the file.
+    }
+    bytes = new Uint8Array(await request.arrayBuffer());
   }
-  const type = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (Number(request.headers.get("content-length") ?? 0) > MOST) return answer({ problem: "size" }, 413);
-  const bytes = new Uint8Array(await request.arrayBuffer());
   if (bytes.length > MOST) return answer({ problem: "size" }, 413);
   if (bytes.length === 0) return answer({ problem: "broken" }, 400);
+  /** The items in the file, with who it is from and when where a customer list came with it. */
+  const items = async (attached: Parameters<typeof readWithModel>[1]) => {
+    if (!customers) return { lines: await readWithModel("", attached), heading: null };
+    const got = await readDeskOrder("", customers, today, attached);
+    return { lines: got?.lines ?? null, heading: got?.heading ?? null };
+  };
 
   if (sheetKind(name, type)) {
     const read = readSheet(bytes, name, type);
@@ -106,7 +140,7 @@ export async function POST(request: Request) {
     return answer({
       kind,
       heard,
-      lines: await readWithModel("", [{ id: "file", name, heard }]),
+      ...(await items([{ id: "file", name, heard }])),
       file: await keep(who, bytes, name, type),
     });
   }
@@ -119,8 +153,10 @@ export async function POST(request: Request) {
         : null
       : await shrink(bytes);
   if (!seen) return answer({ kind, problem: "broken" });
-  const lines = await readWithModel("", [{ id: "file", name, seen: { kind, name, ...seen } }]);
+  const got = await items([{ id: "file", name, seen: { kind, name, ...seen } }]);
   return answer(
-    lines ? { kind, lines, file: await keep(who, bytes, name, type) } : { kind, problem: "broken" },
+    got.lines
+      ? { kind, lines: got.lines, heading: got.heading, file: await keep(who, bytes, name, type) }
+      : { kind, problem: "broken" },
   );
 }

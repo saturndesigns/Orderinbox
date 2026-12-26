@@ -248,6 +248,8 @@ const el: Dict = {
     "Λέει για ποιον και πότε, αλλά όχι τι θέλει. Πρόσθεσε τα προϊόντα.",
   "The words don’t say who it is for or when. Fill those in below.":
     "Το κείμενο δεν λέει για ποιον είναι ούτε πότε. Συμπλήρωσέ τα παρακάτω.",
+  "The file doesn’t say who it is for. Choose the customer below.":
+    "Το αρχείο δεν λέει για ποιον είναι. Διάλεξε τον πελάτη παρακάτω.",
   "The words don’t say who it is for. Choose the customer below.":
     "Το κείμενο δεν λέει για ποιον είναι. Διάλεξε τον πελάτη παρακάτω.",
   "The words don’t say when it is wanted. Set the delivery below.":

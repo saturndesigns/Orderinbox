@@ -390,6 +390,15 @@ function Form({
   const asking = useRef<{ text: string; got: Promise<Seen> } | null>(null);
   // The model changed a field the person had not seen it change: they look before it is added.
   const [check, setCheck] = useState(false);
+  // A file that has been read is not read again for a second press: its lines, and who and when it says.
+  const fileRead = useRef<{
+    file: File;
+    lines: Line[];
+    says: { customer: string | null; day: string | null; time: string | null };
+    more: Partial<Order>;
+  } | null>(null);
+  // The file was read and names no customer the company has: the person chooses.
+  const [noWho, setNoWho] = useState(false);
   const wordsNow = useRef(words);
   wordsNow.current = words;
   // Speaking an order needs the server to write it down, which only a signed-in company has.
@@ -405,9 +414,10 @@ function Form({
   const ready =
     how === "write"
       ? words.trim() !== ""
-      : customer !== "" &&
-        timeOk &&
-        (how === "file" ? file !== "" : filled.length > 0 && !filled.some(badQty));
+      : how === "file"
+        ? // A signed-in company's file is asked who it is from, so the customer need not be chosen first.
+          file !== "" && timeOk && (real || customer !== "")
+        : customer !== "" && timeOk && filled.length > 0 && !filled.some(badQty);
 
   const readOnce = (text: string): Promise<Seen> => {
     if (asking.current?.text === text) return asking.current.got;
@@ -514,56 +524,104 @@ function Form({
       setFileWrong("");
       void (async () => {
         try {
-          const body = await smaller(chosen);
-          if (body.size > 4_200_000) return setFileWrong(why("size"));
-          const res = await fetch("/api/read/file", {
-            method: "POST",
-            headers: {
-              "Content-Type": body.type || "application/octet-stream",
-              "X-File-Name": encodeURIComponent(chosen.name),
-            },
-            body,
-          });
-          const got = res.status === 413 ? { problem: "size" } : await res.json().catch(() => null);
-          if (!got || got.problem) return setFileWrong(why(got?.problem));
-          const heard = typeof got.heard === "string" ? got.heard : "";
-          const spoken: Lang = /[\u0370-\u03ff]/.test(heard) ? "el" : "en";
-          const lines: Line[] = Array.isArray(got.rows)
-            ? sheetOrder(got.rows, PRODUCTS, idOf).lines
-            : Array.isArray(got.lines)
-              ? linesFromRead(got.lines as ReadLine[], heard, heard ? spoken : lang, PRODUCTS, idOf)
+          let read = fileRead.current?.file === chosen ? fileRead.current : null;
+          if (!read) {
+            const body = await smaller(chosen);
+            if (body.size > 4_200_000) return setFileWrong(why("size"));
+            // The file goes with the customer list and the day, so it can be asked who it is from and when.
+            const form = new FormData();
+            form.append("file", body, chosen.name);
+            form.append(
+              "customers",
+              JSON.stringify(all.map((c) => ({ code: c.code, en: c.name.en, el: c.name.el }))),
+            );
+            form.append("now", NOW);
+            const res = await fetch("/api/read/file", { method: "POST", body: form });
+            const got = res.status === 413 ? { problem: "size" } : await res.json().catch(() => null);
+            if (!got || got.problem) return setFileWrong(why(got?.problem));
+            const heard = typeof got.heard === "string" ? got.heard : "";
+            const spoken: Lang = /[\u0370-\u03ff]/.test(heard) ? "el" : "en";
+            const sheet = Array.isArray(got.rows) ? sheetOrder(got.rows, PRODUCTS, idOf) : null;
+            const lines: Line[] = sheet
+              ? sheet.lines
+              : Array.isArray(got.lines)
+                ? linesFromRead(got.lines as ReadLine[], heard, heard ? spoken : lang, PRODUCTS, idOf)
+                : heard
+                  ? readTyped(
+                      askedFor(readHeading(heard, all, NOW).rest, spoken, PRODUCTS),
+                      spoken,
+                      PRODUCTS,
+                      idOf,
+                    )
+                  : [];
+            // A voice note that was heard but gave no lines is not thrown away: its words go into the box to be
+            // put right and read from there.
+            if (lines.length === 0 && heard.trim()) {
+              setWords(heard.trim());
+              setTried(false);
+              return setHow("write");
+            }
+            if (lines.length === 0) return setFileWrong(why("empty"));
+            const kind =
+              got.kind === "sheet" || got.kind === "pdf" || got.kind === "audio" ? got.kind : "image";
+            // Who it is from and when: the model's answer for a photo, PDF or voice note; for a spreadsheet, and
+            // for a voice note with no model, what the app's own rules make of its heading or its words.
+            const h = got.heading ?? null;
+            const rules = sheet
+              ? readHeading(sheet.heading, all, NOW)
               : heard
-                ? readTyped(
-                    askedFor(readHeading(heard, all, NOW).rest, spoken, PRODUCTS),
-                    spoken,
-                    PRODUCTS,
-                    idOf,
-                  )
-                : [];
-          // A voice note that was heard but gave no lines is not thrown away: its words go into the box to be
-          // put right and read from there.
-          if (lines.length === 0 && heard.trim()) {
-            setWords(heard.trim());
-            setTried(false);
-            return setHow("write");
+                ? readHeading(heard, all, NOW)
+                : null;
+            const says = {
+              customer: all.some((c) => c.code === h?.customer)
+                ? (h.customer as string)
+                : (rules?.customer ?? null),
+              day:
+                typeof h?.day === "string" && /^\d{4}-\d\d-\d\d$/.test(h.day) ? h.day : (rules?.day ?? null),
+              time:
+                typeof h?.time === "string" && /^\d\d:\d\d$/.test(h.time) ? h.time : (rules?.time ?? null),
+            };
+            read = {
+              file: chosen,
+              lines,
+              says,
+              more: {
+                ...(got.kind !== "sheet" && Array.isArray(got.lines) ? { readBy: "model" as const } : {}),
+                attachment: {
+                  name: { en: chosen.name, el: chosen.name },
+                  kind,
+                  ...(heard ? { heard: heard.slice(0, 1500) } : {}),
+                  // Kept with the order, so it can be opened again from there.
+                  ...(typeof got.file === "string"
+                    ? {
+                        href: `/api/read/file?key=${encodeURIComponent(got.file)}&name=${encodeURIComponent(chosen.name)}`,
+                      }
+                    : {}),
+                },
+              },
+            };
+            fileRead.current = read;
           }
-          if (lines.length === 0) return setFileWrong(why("empty"));
-          const kind =
-            got.kind === "sheet" || got.kind === "pdf" || got.kind === "audio" ? got.kind : "image";
+          // What the three fields show is what is added. A field the person set by hand stays as they set it; one
+          // they did not is filled from the file, and the order then waits for one more press, so nothing they
+          // have not seen is added.
+          const who = hand.customer ? customer : (read.says.customer ?? customer);
+          const on = hand.day ? day : (read.says.day ?? day);
+          const at = hand.time ? time : (read.says.time ?? time);
+          if (who !== customer) setCustomer(who);
+          if (on !== day) setDay(on);
+          if (at !== time) setTime(at);
+          setNoWho(!who);
+          if (!who) return;
+          if (who !== customer || on !== day || at !== time) return setCheck(true);
+          // Numbered now: another order may have taken the number the lines were read under.
           await onAdd({
-            ...order(lines),
-            ...(got.kind !== "sheet" && Array.isArray(got.lines) ? { readBy: "model" as const } : {}),
-            attachment: {
-              name: { en: chosen.name, el: chosen.name },
-              kind,
-              ...(heard ? { heard: heard.slice(0, 1500) } : {}),
-              // Kept with the order, so it can be opened again from there.
-              ...(typeof got.file === "string"
-                ? {
-                    href: `/api/read/file?key=${encodeURIComponent(got.file)}&name=${encodeURIComponent(chosen.name)}`,
-                  }
-                : {}),
-            },
+            ...order(
+              read.lines.map((l, i) => ({ ...l, id: `${nextId}-${i + 1}` })),
+              who,
+              `${on}T${at}`,
+            ),
+            ...read.more,
           });
         } catch {
           setFileWrong(why("broken"));
@@ -724,7 +782,13 @@ function Form({
           </label>
         )}
 
-        {how === "write" && check && !wrong && (
+        {how === "file" && noWho && !customer && (
+          <p className="oi-unread" role="alert">
+            <Icon name="alert" size={14} />
+            {t("The file doesn’t say who it is for. Choose the customer below.")}
+          </p>
+        )}
+        {(how === "write" || how === "file") && check && !wrong && (
           <p className="oi-unread" role="status">
             <Icon name="alert" size={14} />
             {t("Check who it is for and when, then add it.")}
@@ -753,7 +817,7 @@ function Form({
               ...customers.map((c) => ({ value: c.code, name: c.name[lang], meta: c.code })),
             ]}
           />
-          {tried && customer === "" && how !== "write" && (
+          {tried && customer === "" && (how === "pick" || (how === "file" && !real)) && (
             <span className="oi-wrong" role="alert">
               {t("Choose who the order is for")}
             </span>
@@ -794,6 +858,15 @@ function Form({
                   picked.current = e.target.files?.[0] ?? null;
                   setFile(picked.current?.name ?? "");
                   setFileWrong("");
+                  fileRead.current = null;
+                  setNoWho(false);
+                  setCheck(false);
+                  // What an earlier file filled in does not carry over to this one; what was set by hand does.
+                  if (real) {
+                    if (!hand.customer) setCustomer("");
+                    if (!hand.day) setDay(days()[0]);
+                    if (!hand.time) setTime("07:00");
+                  }
                 }}
               />
               <Icon name={file ? "check" : "up"} size={16} />
