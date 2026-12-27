@@ -3421,17 +3421,19 @@ a.oi-kpi:active {
   display: inline-flex;
   align-items: center;
   height: 48px;
-  padding: 0 14px;
+  padding: 0 8px;
   border: 0;
   border-radius: 24px;
-  /* Green like the app's other main buttons, and lifted off the page by its shadow. */
-  background: var(--accent);
-  color: #fff;
+  /* White, with its plus in a green circle: "Send ready" stays the one green button on the page, and this
+     one is still plainly a button, lifted off the page by its edge and shadow. */
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
   font-weight: 600;
   box-shadow:
-    0 8px 22px #231f1a40,
-    0 2px 5px #231f1a2e;
+    0 0 0 1px var(--line-firm),
+    0 8px 22px #231f1a33,
+    0 2px 5px #231f1a24;
   cursor: pointer;
   transition:
     background-color 120ms,
@@ -3439,11 +3441,18 @@ a.oi-kpi:active {
 }
 .oi .oi-fab svg {
   flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
 }
 .oi .oi-fab span {
   max-width: 260px;
   margin-left: 8px;
-  padding-right: 4px;
+  padding-right: 10px;
   overflow: hidden;
   white-space: nowrap;
   transition:
@@ -3467,7 +3476,7 @@ a.oi-kpi:active {
 }
 @media (hover: hover) {
   .oi .oi-fab:hover {
-    background: var(--brand-deep);
+    background: var(--wash);
   }
 }
 /* A message rises clear of the button, and the last of the page can be scrolled out from under it. */
@@ -4516,8 +4525,13 @@ html.oi-under-sky {
     right: 16px;
     bottom: calc(76px + env(safe-area-inset-bottom));
     height: 56px;
-    padding: 0 18px;
+    padding: 0 8px;
     border-radius: 28px;
+  }
+  .oi .oi-fab svg {
+    width: 40px;
+    height: 40px;
+    padding: 9px;
   }
   /* A message rises clear of the button, and the last of the page can be scrolled out from under it. */
   .oi:has(.oi-fab) .oi-toast {
