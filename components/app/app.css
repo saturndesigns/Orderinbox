@@ -3424,16 +3424,14 @@ a.oi-kpi:active {
   padding: 0 14px;
   border: 0;
   border-radius: 24px;
-  /* The second action on its page, after "Send ready": pale, so the green stays the one main action, and
-     lifted off the page by its edge and shadow. */
-  background: var(--surface);
-  color: var(--ink);
+  /* Green like the app's other main buttons, and lifted off the page by its shadow. */
+  background: var(--accent);
+  color: #fff;
   font: inherit;
   font-weight: 600;
   box-shadow:
-    0 0 0 1px var(--line-firm),
-    0 8px 22px #231f1a33,
-    0 2px 5px #231f1a24;
+    0 8px 22px #231f1a40,
+    0 2px 5px #231f1a2e;
   cursor: pointer;
   transition:
     background-color 120ms,
@@ -3469,7 +3467,7 @@ a.oi-kpi:active {
 }
 @media (hover: hover) {
   .oi .oi-fab:hover {
-    background: var(--wash);
+    background: var(--brand-deep);
   }
 }
 /* A message rises clear of the button, and the last of the page can be scrolled out from under it. */
