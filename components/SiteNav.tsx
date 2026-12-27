@@ -65,7 +65,7 @@ export default function SiteNav({ lang }: { lang: Lang }) {
         </div>
         <span className="sp" />
         <LangSwitch lang={lang} />
-        <a className="btn login" href={lang === "el" ? "/el/app/login" : "/app/login"}>
+        <a className="btn login" href={lang === "el" ? "/el/app" : "/app"}>
           {t("Log in")}
         </a>
         <a className="btn demo d-only" href={DEMO_URL} target="_blank" rel="noopener">
