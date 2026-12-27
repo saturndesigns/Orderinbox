@@ -8,6 +8,8 @@ const el: Dict = {
   "SoftOne and Pylon": "SoftOne και Pylon",
   Questions: "Ερωτήσεις",
   "Log in": "Σύνδεση",
+  Dashboard: "Πίνακας ελέγχου",
+  Open: "Άνοιγμα",
   "Book a demo": "Ζητήστε demo",
 };
 

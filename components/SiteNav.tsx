@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { MouseEvent } from "react";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/SiteNav";
@@ -19,6 +19,16 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
  */
 export default function SiteNav({ lang }: { lang: Lang }) {
   const t = tr(lang, el);
+  // Someone already signed in sees a way back to their orders, not an invitation to log in. The page itself is
+  // the same for everyone, so this is read from the browser's own sign-in cookie once the page is showing.
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    try {
+      setSignedIn(/(?:^|;\s*)sb-[^=;]*-auth-token(?:\.\d+)?=/.test(document.cookie));
+    } catch {
+      // No cookies to read: the button stays "Log in", which still leads to the app.
+    }
+  }, []);
   useBeforePaint(() => {
     const nav = document.querySelector<HTMLElement>(".sitenav");
     if (!nav) return;
@@ -66,7 +76,15 @@ export default function SiteNav({ lang }: { lang: Lang }) {
         <span className="sp" />
         <LangSwitch lang={lang} />
         <a className="btn login" href={lang === "el" ? "/el/app" : "/app"}>
-          {t("Log in")}
+          {signedIn ? (
+            <>
+              {/* The full name where there is room; a phone's bar has space for one short word. */}
+              <span className="d-only">{t("Dashboard")}</span>
+              <span className="m-only">{t("Open")}</span>
+            </>
+          ) : (
+            t("Log in")
+          )}
         </a>
         <a className="btn demo d-only" href={DEMO_URL} target="_blank" rel="noopener">
           {t("Book a demo")}
