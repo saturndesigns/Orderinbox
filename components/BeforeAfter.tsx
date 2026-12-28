@@ -1,7 +1,7 @@
 "use client";
 
 import ChannelMark from "@/components/ChannelMark";
-import type { FormEvent } from "react";
+import type { FormEvent, PointerEvent } from "react";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/BeforeAfter";
 
@@ -15,6 +15,34 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
     if (!frame) return;
     frame.classList.add("held");
     frame.style.setProperty("--pos", `${input.value}%`);
+  }
+
+  // A finger or mouse anywhere on the picture takes the line to that point and keeps hold of it.
+  // (On phones a range input only answers a touch that lands on its thumb, so the picture listens itself.)
+  function place(frame: HTMLElement, clientX: number) {
+    const box = frame.getBoundingClientRect();
+    const pos = Math.min(96, Math.max(4, ((clientX - box.left) / box.width) * 100));
+    frame.classList.add("held");
+    frame.style.setProperty("--pos", `${pos}%`);
+    const input = frame.querySelector<HTMLInputElement>(".br");
+    if (input) input.value = String(pos);
+  }
+  function down(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const frame = event.currentTarget;
+    frame.dataset.drag = "1";
+    try {
+      frame.setPointerCapture(event.pointerId);
+    } catch {
+      /* the line still follows while the pointer stays over the picture */
+    }
+    place(frame, event.clientX);
+  }
+  function move(event: PointerEvent<HTMLDivElement>) {
+    if (event.currentTarget.dataset.drag === "1") place(event.currentTarget, event.clientX);
+  }
+  function up(event: PointerEvent<HTMLDivElement>) {
+    delete event.currentTarget.dataset.drag;
   }
 
   return (
@@ -72,6 +100,10 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
       </div>
       <div
         className="ba"
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
         style={{
           borderRadius: "20px",
           overflow: "hidden",

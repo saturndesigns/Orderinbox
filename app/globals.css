@@ -386,6 +386,10 @@ a {
   --pos: 50%;
   animation: oi-pos 11s cubic-bezier(0.6, 0, 0.4, 1) infinite;
   touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .ba.held {
   animation: none;
@@ -403,7 +407,8 @@ a {
   height: 100%;
   margin: 0;
   opacity: 0;
-  cursor: ew-resize;
+  /* Kept for the keyboard. Touch and mouse are handled by the picture itself. */
+  pointer-events: none;
 }
 .ba .br:focus-visible + .bf {
   box-shadow:
