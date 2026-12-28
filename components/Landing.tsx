@@ -1,6 +1,7 @@
 import SiteNav from "@/components/SiteNav";
 import StickyCta from "@/components/StickyCta";
 import Hero from "@/components/Hero";
+import Film from "@/components/Film";
 import Problem from "@/components/Problem";
 import BeforeAfter from "@/components/BeforeAfter";
 import HowItWorks from "@/components/HowItWorks";
@@ -27,6 +28,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       <SiteNav lang={lang} />
       <main id="main">
         <Hero lang={lang} />
+        <Film lang={lang} />
         <Problem lang={lang} />
         <BeforeAfter lang={lang} />
         <HowItWorks lang={lang} />
