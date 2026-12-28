@@ -1,5 +1,6 @@
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/Film";
+import FilmPlayer from "@/components/FilmPlayer";
 
 /** The short film of one order going from a message to an approved order. Each language has its own cut. */
 export default function Film({ lang }: { lang: Lang }) {
@@ -34,23 +35,11 @@ export default function Film({ lang }: { lang: Lang }) {
           {t("From message to order, in under a minute.")}
         </h2>
       </div>
-      <video
-        controls
-        playsInline
-        preload="none"
-        poster={`/video/${file}.jpg`}
-        aria-label={t("A short film of Order Inbox reading an order and a person approving it. It has no sound.")}
-        style={{
-          display: "block",
-          width: "100%",
-          aspectRatio: "16 / 9",
-          borderRadius: "20px",
-          background: "#F5F1EA",
-          boxShadow: "0 0 0 1px #D6CCBA, 0 30px 80px rgba(92, 75, 50, 0.16)",
-        }}
-      >
-        <source src={`/video/${file}.mp4`} type="video/mp4" />
-      </video>
+      <FilmPlayer
+        file={file}
+        label={t("A short film of Order Inbox reading an order and a person approving it. It has no sound.")}
+        play={t("Play the film")}
+      />
     </section>
   );
 }
