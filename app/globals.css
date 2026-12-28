@@ -370,28 +370,34 @@ a {
 }
 @keyframes oi-pos {
   0%,
-  12% {
-    --pos: 88%;
+  6% {
+    --pos: 10%;
   }
-  44%,
-  62% {
-    --pos: 12%;
+  40%,
+  58% {
+    --pos: 90%;
   }
-  94%,
+  92%,
   100% {
-    --pos: 88%;
+    --pos: 10%;
   }
 }
+/* The line waits at the left until the picture scrolls into view, then sweeps left to right and back. */
 .ba {
-  --pos: 50%;
+  --pos: 10%;
+}
+.ba.seen {
   animation: oi-pos 11s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+.ba {
   touch-action: pan-y;
   cursor: ew-resize;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.ba.held {
+.ba.held,
+.ba.seen.held {
   animation: none;
 }
 .ba .bw {

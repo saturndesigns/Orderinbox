@@ -1,6 +1,7 @@
 "use client";
 
 import ChannelMark from "@/components/ChannelMark";
+import { useEffect, useRef } from "react";
 import type { FormEvent, PointerEvent } from "react";
 import { tr, type Lang } from "@/lib/i18n";
 import el from "@/i18n/el/BeforeAfter";
@@ -8,6 +9,27 @@ import el from "@/i18n/el/BeforeAfter";
 /** The same morning twice. The line sweeps by itself until the visitor drags it (or uses the arrow keys). */
 export default function BeforeAfter({ lang }: { lang: Lang }) {
   const t = tr(lang, el);
+  // The sweep starts when the picture is scrolled into view, so the visitor sees it begin at the left.
+  const frameRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    if (typeof IntersectionObserver === "undefined") {
+      frame.classList.add("seen");
+      return;
+    }
+    const watch = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          frame.classList.add("seen");
+          watch.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    watch.observe(frame);
+    return () => watch.disconnect();
+  }, []);
   // Taking hold of the slider stops the automatic sweep; the line then follows the hand.
   function slide(event: FormEvent<HTMLInputElement>) {
     const input = event.currentTarget;
@@ -99,6 +121,7 @@ export default function BeforeAfter({ lang }: { lang: Lang }) {
         </p>
       </div>
       <div
+        ref={frameRef}
         className="ba"
         onPointerDown={down}
         onPointerMove={move}
