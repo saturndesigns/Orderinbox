@@ -13,64 +13,64 @@ export default function SiteFooter({ lang, v, sub }: { lang: Lang; v?: Variant; 
   const base = lang === "el" ? "/el" : "";
   const home = sub ? base || "/" : "";
   return (
-  <footer
-    className="foot"
-    style={{
-      borderTop: "1px solid #3A382F",
-      paddingTop: "32px",
-      display: "flex",
-      flexWrap: "wrap",
-      gap: "32px 64px",
-      justifyContent: "space-between",
-    }}
-  >
-    <div style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: "8px" }}>
-      <span
-        translate="no"
-        style={{
-          fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-          fontSize: "24px",
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "9px",
-        }}
-      >
-        <Mark size={22} />
-        Order Inbox
-      </span>
-      <span style={{ fontSize: "14px", color: "#C9C5B9" }}>
-        {t("Orders entered automatically, approved by you.")}
-      </span>
-    </div>
-    <nav aria-label={t("Product")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-      <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-        {t("Product")}
+    <footer
+      className="foot"
+      style={{
+        borderTop: "1px solid #3A382F",
+        paddingTop: "32px",
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "32px 64px",
+        justifyContent: "space-between",
+      }}
+    >
+      <div style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: "8px" }}>
+        <span
+          translate="no"
+          style={{
+            fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
+            fontSize: "24px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "9px",
+          }}
+        >
+          <Mark size={22} />
+          Order Inbox
+        </span>
+        <span style={{ fontSize: "14px", color: "#C9C5B9" }}>
+          {t("Orders entered automatically, approved by you.")}
+        </span>
       </div>
-      <a href={`${home}#how`}>{t("How it works")}</a>
-      <a href={`${home}#wholesalers`}>{t("Who it’s for")}</a>
-      <a href={`${home}#erp`}>{t("SoftOne and Pylon")}</a>
-      <a href={`${home}#faq`}>{t("Questions")}</a>
-    </nav>
-    <nav aria-label={t("Company")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-      <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-        {t("Company")}
+      <nav aria-label={t("Product")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+        <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
+          {t("Product")}
+        </div>
+        <a href={`${home}#how`}>{t("How it works")}</a>
+        <a href={`${home}#wholesalers`}>{t("Who it’s for")}</a>
+        <a href={`${home}#erp`}>{t("SoftOne and Pylon")}</a>
+        <a href={`${home}#faq`}>{t("Questions")}</a>
+      </nav>
+      <nav aria-label={t("Company")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+        <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
+          {t("Company")}
+        </div>
+        <a href={`${base}/about`}>{t("About")}</a>
+        <a href={`${base}/contact`}>{t("Contact")}</a>
+      </nav>
+      <nav aria-label={t("Legal")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+        <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
+          {t("Legal")}
+        </div>
+        <a href={`${base}/privacy`}>{t("Privacy")}</a>
+        <a href={`${base}/terms`}>{t("Terms")}</a>
+      </nav>
+      <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+        <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
+          {t("Language")}
+        </div>
+        <LangSwitch lang={lang} full page={sub} />
       </div>
-      <a href={`${base}/about`}>{t("About")}</a>
-      <a href={`${base}/contact`}>{t("Contact")}</a>
-    </nav>
-    <nav aria-label={t("Legal")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-      <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-        {t("Legal")}
-      </div>
-      <a href={`${base}/privacy`}>{t("Privacy")}</a>
-      <a href={`${base}/terms`}>{t("Terms")}</a>
-    </nav>
-    <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-      <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-        {t("Language")}
-      </div>
-      <LangSwitch lang={lang} full page={sub} />
-    </div>
-  </footer>
+    </footer>
   );
 }

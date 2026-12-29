@@ -8,8 +8,10 @@ const gpt: Dict = {
   "Thalassa Meze": "Thalassa Meze",
   "Akti Hotel": "Akti Hotel",
   "// The morning": "// Η καθημερινότητα",
-  "Start the day with one queue.": "Ξεκινήστε τη μέρα σας με όλες τις παραγγελίες συγκεντρωμένες σε ένα σημείο.",
-  "Everything that came in overnight is already read, sorted by delivery cut-off and waiting for a look.": "Όλα τα μηνύματα και οι παραγγελίες που λάβατε κατά τη διάρκεια της νύχτας έχουν ήδη διαβαστεί, ταξινομηθεί με βάση την ώρα παράδοσης και είναι έτοιμα για έλεγχο.",
+  "Start the day with one queue.":
+    "Ξεκινήστε τη μέρα σας με όλες τις παραγγελίες συγκεντρωμένες σε ένα σημείο.",
+  "Everything that came in overnight is already read, sorted by delivery cut-off and waiting for a look.":
+    "Όλα τα μηνύματα και οι παραγγελίες που λάβατε κατά τη διάρκεια της νύχτας έχουν ήδη διαβαστεί, ταξινομηθεί με βάση την ώρα παράδοσης και είναι έτοιμα για έλεγχο.",
   "sorted by delivery cut-off": "Ταξινομημένες βάσει ώρας παράδοσης",
   "3 lines · Wed 07:00": "3 γραμμές · Τετ. 07:00",
   "6 lines · Wed 07:00": "6 γραμμές · Τετ. 07:00",
@@ -17,7 +19,7 @@ const gpt: Dict = {
   "11 lines · Wed 11:00": "11 γραμμές · Τετ. 11:00",
   "18 lines · Thu 07:00": "18 γραμμές · Πέμ. 07:00",
   "Needs review": "Χρειάζεται έλεγχο",
-  "Ready": "Έτοιμο",
+  Ready: "Έτοιμο",
   "One queue. Only the odd ones to check.": "Μία λίστα. Μόνο οι ασυνήθιστες παραγγελίες χρειάζονται έλεγχο.",
   "2 cs feta, the usual oil, tomatoes if good": "2 κιβ. φέτα, το συνηθισμένο λάδι, ντομάτες αν είναι καλές",
   "same as last week please": "όπως την προηγούμενη εβδομάδα, παρακαλώ",
@@ -29,7 +31,8 @@ const gpt: Dict = {
   "Order desk": "Order desk",
   "RE: did you get our order??": "ΑΠ: λάβατε την παραγγελία μας;;",
   "Call Platanos back!! which oil?": "Καλέστε ξανά τον Πλάτανο!! Ποιο λάδι;",
-  "Orders scattered everywhere. Someone has to type them all in.": "Παραγγελίες σε κάθε εφαρμογή και ένα εξαντλημένο γραφείο.",
+  "Orders scattered everywhere. Someone has to type them all in.":
+    "Παραγγελίες σε κάθε εφαρμογή και ένα εξαντλημένο γραφείο.",
   "Drag to compare before and after": "Σύρετε για να συγκρίνετε την κατάσταση πριν και μετά",
 };
 

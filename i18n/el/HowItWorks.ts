@@ -4,7 +4,8 @@ import type { Dict } from "@/lib/i18n";
 const el: Dict = {
   "// How it works": "// Πώς λειτουργεί",
   "Read, matched, checked, posted.": "Κατανόηση, αντιστοίχιση, έλεγχος, καταχώριση.",
-  "Order Inbox works through every order the way your most experienced person would, in four steps.": "Το Order Inbox επεξεργάζεται κάθε παραγγελία όπως θα έκανε ο πιο έμπειρος άνθρωπός σας, σε τέσσερα απλά βήματα.",
+  "Order Inbox works through every order the way your most experienced person would, in four steps.":
+    "Το Order Inbox επεξεργάζεται κάθε παραγγελία όπως θα έκανε ο πιο έμπειρος άνθρωπός σας, σε τέσσερα απλά βήματα.",
   Understands: "Κατανόηση",
   Matches: "Αντιστοίχιση",
   Checks: "Έλεγχος",
@@ -15,7 +16,8 @@ const el: Dict = {
   "// Posts": "// Καταχώριση",
   "Order Inbox handles": "Το Order Inbox αναλαμβάνει",
   "You decide": "Εσείς αποφασίζετε",
-  "Listens to voice notes and reads photos and handwriting, then splits them into order lines.": "Ακούει τα ηχητικά μηνύματα, διαβάζει φωτογραφίες και χειρόγραφα και τα μετατρέπει σε παραγγελίες.",
+  "Listens to voice notes and reads photos and handwriting, then splits them into order lines.":
+    "Ακούει τα ηχητικά μηνύματα, διαβάζει φωτογραφίες και χειρόγραφα και τα μετατρέπει σε παραγγελίες.",
   "Nothing yet. The original stays beside it.": "Το αρχικό μήνυμα παραμένει διαθέσιμο.",
   "Finds the product and unit each customer means.":
     "Εντοπίζει το είδος και τη μονάδα μέτρησης που εννοεί κάθε πελάτης.",

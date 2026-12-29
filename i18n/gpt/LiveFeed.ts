@@ -17,9 +17,9 @@ const gpt: Dict = {
   "1 to check": "1 προς έλεγχο",
   "all matched": "Όλα αντιστοιχισμένα",
   "approved by Eleni": "Εγκρίθηκε από την Ελένη",
-  "Reading": "Σε επεξεργασία",
+  Reading: "Σε επεξεργασία",
   "Needs review": "Χρειάζεται έλεγχο",
-  "Ready": "Έτοιμο",
+  Ready: "Έτοιμο",
 };
 
 export default gpt;

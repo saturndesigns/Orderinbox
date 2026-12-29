@@ -139,7 +139,8 @@ export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
       label: "// Privacy",
       title: "Privacy",
       updated: "Last updated 29 December 2026",
-      intro: "This page explains, in short, what information Order Inbox handles and what you can do about it.",
+      intro:
+        "This page explains, in short, what information Order Inbox handles and what you can do about it.",
       sections: [
         {
           h: "What we collect",
@@ -300,7 +301,9 @@ export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
         },
         {
           h: "Changes",
-          p: ["When these terms change, we update the date at the top. To ask about them, use the contact page."],
+          p: [
+            "When these terms change, we update the date at the top. To ask about them, use the contact page.",
+          ],
         },
       ],
     },

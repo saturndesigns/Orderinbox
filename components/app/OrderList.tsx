@@ -83,18 +83,27 @@ export default function OrderList({
   const askedDay = more ? param("day") : null;
   const day =
     askedDay && (days.includes(askedDay) || (askedDay === "overdue" && lateCount > 0)) ? askedDay : null;
-  const inChannel = (o: Order) => !channel || o.source === channel;
+  // Who brought an order in: the people named on the orders in this list.
+  const people = [...new Set(base.flatMap((o) => (o.by ? [o.by] : [])))].sort((a, b) =>
+    a.localeCompare(b, lang),
+  );
+  const askedBy = more ? param("by") : null;
+  const person = askedBy && people.includes(askedBy) ? askedBy : null;
+  const byPerson = (o: Order) => !person || o.by === person;
+  const inSource = (o: Order) => !channel || o.source === channel;
+  const inChannel = (o: Order) => inSource(o) && byPerson(o);
   const onDay = (o: Order) => !day || (day === "overdue" ? late(o) : due(o) && o.delivery.startsWith(day));
   const clearMore = () => {
     setParam("channel", null);
     setParam("day", null);
+    setParam("by", null);
   };
   // Every count on show is what you would get: each filter's choices are counted with all the others applied,
   // the search included.
   const found = (o: Order) => orderMatches(o, query);
   const inTab = (o: Order) =>
     filter === "all" || (filter === "review" ? needsYou(o) : statusOf(o) === filter);
-  const narrowed = Boolean(channel || day || query.trim() || filter !== "all");
+  const narrowed = Boolean(channel || day || person || query.trim() || filter !== "all");
   const clearAll = () => {
     setQuery("");
     setFilter("all");
@@ -147,7 +156,22 @@ export default function OrderList({
   const listed = counted.filter(inTab).sort(ordered[sort]);
   // The choices of each filter with what choosing it would give. The dropdowns on a wide screen and the one
   // "Filter" sheet on a phone are made from the same lists.
-  const others = (o: Order) => inTab(o) && found(o);
+  const tabbed = (o: Order) => inTab(o) && found(o);
+  const others = (o: Order) => tabbed(o) && byPerson(o);
+  const personChoices = [
+    { value: "", name: t("Anyone"), meta: String(base.filter(inSource).filter(onDay).filter(tabbed).length) },
+    ...people.map((name) => ({
+      value: name,
+      name,
+      meta: String(
+        base
+          .filter(inSource)
+          .filter(onDay)
+          .filter(tabbed)
+          .filter((o) => o.by === name).length,
+      ),
+    })),
+  ];
   const channelChoices = [
     { value: "", name: t("All channels"), meta: String(base.filter(onDay).filter(others).length) },
     ...SOURCE_ORDER.filter((s) => base.some((o) => o.source === s)).map((s) => ({
@@ -185,7 +209,7 @@ export default function OrderList({
     })),
   ];
   const sortChoices = SORTS.map((v) => ({ value: v as string, name: sortName[v] }));
-  const filtersOn = (channel ? 1 : 0) + (day ? 1 : 0);
+  const filtersOn = (channel ? 1 : 0) + (day ? 1 : 0) + (person ? 1 : 0);
   const [sheet, setSheet] = useState(false);
   const sheetModal = useModal(sheet, () => setSheet(false));
   // Day headings: with every day on show and the list in delivery order, each day's orders sit under its name.
@@ -193,7 +217,11 @@ export default function OrderList({
   const groupOf = (o: Order) => (late(o) ? "overdue" : o.delivery.slice(0, 10));
   const groupSize = (g: string) => listed.filter((o) => groupOf(o) === g).length;
   const startsGroup = (i: number) => headed && (i === 0 || groupOf(rows[i]) !== groupOf(rows[i - 1]));
-  const { rows, at, pages, setPage } = usePages(listed, perPage, `${filter}/${channel}/${day}/${sort}/${q}`);
+  const { rows, at, pages, setPage } = usePages(
+    listed,
+    perPage,
+    `${filter}/${channel}/${day}/${person}/${sort}/${q}`,
+  );
   const linesText = (n: number) => fill(t(n === 1 ? "{n} line" : "{n} lines"), { n });
   const ordersText = (n: number) => fill(t(n === 1 ? "{n} order" : "{n} orders"), { n });
 
@@ -271,6 +299,13 @@ export default function OrderList({
               <span className="oi-sr">{t("Remove filter")}</span>
             </button>
           )}
+          {person && (
+            <button type="button" className="oi-chip" onClick={() => setParam("by", null)}>
+              {person}
+              <Icon name="close" size={11} stroke={2.4} />
+              <span className="oi-sr">{t("Remove filter")}</span>
+            </button>
+          )}
           {day && (
             <button type="button" className="oi-chip" onClick={() => setParam("day", null)}>
               {dayName(day)}
@@ -309,6 +344,16 @@ export default function OrderList({
               [
                 [t("Channel"), channelChoices, channel ?? "", (v: string) => setParam("channel", v || null)],
                 [t("Delivery day"), dayChoices, day ?? "", (v: string) => setParam("day", v || null)],
+                ...(people.length > 0
+                  ? ([
+                      [
+                        t("Created by"),
+                        personChoices,
+                        person ?? "",
+                        (v: string) => setParam("by", v || null),
+                      ],
+                    ] as const)
+                  : []),
                 [
                   t("Sort by"),
                   sortChoices,
@@ -377,6 +422,15 @@ export default function OrderList({
             onChange={(v) => setParam("day", v || null)}
             choices={dayChoices}
           />
+          {people.length > 0 && (
+            <Picker
+              label={t("Created by")}
+              value={person ?? ""}
+              on={person !== null}
+              onChange={(v) => setParam("by", v || null)}
+              choices={personChoices}
+            />
+          )}
           <Picker
             label={t("Sort")}
             value={chosenSort ?? "delivery"}
@@ -464,6 +518,7 @@ export default function OrderList({
                                 </button>
                                 <span className="oi-sub oi-num">
                                   {sourceOf(o, t)} · {cameAt(o, lang)}
+                                  {o.by ? ` · ${o.by}` : ""}
                                 </span>
                               </span>
                             </div>
@@ -549,6 +604,7 @@ export default function OrderList({
                         <b className="oi-clip">{o.customer.name[lang]}</b>
                         <span className="oi-sub oi-num">
                           {sourceOf(o, t)} · {linesText(o.lines.length)}
+                          {o.by ? ` · ${o.by}` : ""}
                         </span>
                       </span>
                       <span>

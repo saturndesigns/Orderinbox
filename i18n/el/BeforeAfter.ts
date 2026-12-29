@@ -37,7 +37,8 @@ const el: Dict = {
   "Call Platanos back!! which oil?": "Πάρε τον Πλάτανο!! ποιο λάδι;",
   Today: "Σήμερα",
   "// Before": "// Πριν",
-  "Orders scattered everywhere. Someone has to type them all in.": "Παραγγελίες σκόρπιες παντού. Κάποιος πρέπει να τις περάσει όλες.",
+  "Orders scattered everywhere. Someone has to type them all in.":
+    "Παραγγελίες σκόρπιες παντού. Κάποιος πρέπει να τις περάσει όλες.",
   "Drag to compare before and after": "Σύρετε για να συγκρίνετε το πριν με το μετά",
 };
 
