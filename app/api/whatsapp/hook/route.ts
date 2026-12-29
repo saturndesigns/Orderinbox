@@ -2,7 +2,7 @@
 // message is taken in only when Meta signed it with the app's own secret. The answer says nothing about what
 // was in it.
 import { after } from "next/server";
-import { signed, takeIn, waConfig } from "@/lib/inbound/whatsapp";
+import { signed, takeIn, waTick, waConfig } from "@/lib/inbound/whatsapp";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -43,6 +43,7 @@ export async function POST(request: Request) {
   after(async () => {
     try {
       const took = await takeIn(raw, config);
+      await waTick(config);
       if (took.includes("again"))
         console.warn(`whatsapp: ${took.filter((t) => t === "again").length} left waiting`);
     } catch {

@@ -472,6 +472,18 @@ const el: Dict = {
   "Open the chat with Order Inbox yourself and send this code.":
     "Άνοιξε μόνος σου τη συνομιλία με το Order Inbox και στείλε αυτόν τον κωδικό.",
   "Code copied": "Ο κωδικός αντιγράφηκε",
+  "Save Order Inbox as a contact": "Αποθήκευσε το Order Inbox στις επαφές σου",
+  "Scan with your phone’s camera. The contact opens, ready to save.":
+    "Σκάναρε με την κάμερα του κινητού σου. Η επαφή ανοίγει, έτοιμη για αποθήκευση.",
+  "Tap the button. The contact opens, ready to save.":
+    "Πάτησε το κουμπί. Η επαφή ανοίγει, έτοιμη για αποθήκευση.",
+  "QR code that saves Order Inbox as a contact": "Κωδικός QR που αποθηκεύει το Order Inbox ως επαφή",
+  "Save contact": "Αποθήκευση επαφής",
+  "iPhone: tap the banner, then “Create New Contact”, then “Done”.":
+    "iPhone: πάτησε την ειδοποίηση, μετά «Δημιουργία νέας επαφής» και «Τέλος».",
+  "Android: tap the link, then “Save”.": "Android: πάτησε τον σύνδεσμο και μετά «Αποθήκευση».",
+  "Once it’s saved, you find Order Inbox by name when you forward.":
+    "Μόλις αποθηκευτεί, βρίσκεις το Order Inbox με το όνομά του όταν προωθείς.",
   "WhatsApp is linked to {phone}.": "Το WhatsApp είναι συνδεδεμένο με το {phone}.",
   "Scan the WhatsApp code with your phone. The chat opens with a code already written: press send, and your phone is linked.":
     "Σκάναρε τον κωδικό του WhatsApp με το κινητό σου. Η συνομιλία ανοίγει με έναν κωδικό ήδη γραμμένο: πάτησε αποστολή και το κινητό σου συνδέεται.",
