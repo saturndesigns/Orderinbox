@@ -973,7 +973,9 @@ export function orderFromEmail(
     : email.subject.replace(/^\s*(?:(?:fwd?|re|πρθ|απ|σχετ)\s*:\s*)+/i, "");
   // Who and when can be said in the subject, by the sender's name, or in the message. The message wins.
   // A forwarded email names its first sender inside; one sent straight to the address was written by the customer.
-  const writer = nameOf(sender) || nameOf(email.from);
+  // A linked phone is a member of staff passing a customer's order on: its own address names nobody.
+  const viaWhatsApp = /^(?:.*<)?wa-[0-9]{7,15}@in\.useorderinbox\.com>?$/i.test(email.from.trim());
+  const writer = nameOf(sender) || (viaWhatsApp ? "" : nameOf(email.from));
   const around = readHeading(`${writer}\n${subject}`, customers, now);
   const inside = readHeading(body, customers, now);
   // A spreadsheet that came with it is read into lines; what stands above its headings can say who and when too.
@@ -996,11 +998,12 @@ export function orderFromEmail(
   const form = email.read?.heading;
   const formOf = customers.find((c) => c.code === form?.customer)?.code;
   const code = inside.customer ?? formOf ?? spoken?.customer ?? top?.customer ?? around.customer;
-  const who = writer || sender || email.from;
+  const who = writer || sender || (viaWhatsApp ? "" : email.from);
   const customer = customers.find((c) => c.code === code) ?? {
     // Nobody the supplier knows by that name: the order is kept under the sender's, for a person to put right.
+    // On WhatsApp there is no sender's name to keep it under, so it says what is still to be done.
     code: "?",
-    name: { en: who, el: who },
+    name: who ? { en: who, el: who } : { en: "Customer to confirm", el: "Πελάτης προς επιβεβαίωση" },
   };
   const day =
     inside.day ??
@@ -1059,7 +1062,7 @@ export function orderFromEmail(
     id,
     customer,
     // What a linked phone forwarded to Order Inbox's WhatsApp number arrives as an email from that phone.
-    source: /^(?:.*<)?wa-[0-9]{7,15}@in\.useorderinbox\.com>?$/i.test(email.from.trim()) ? "whatsapp" : "email",
+    source: viaWhatsApp ? "whatsapp" : "email",
     received: now.slice(11),
     day: now.slice(0, 10),
     delivery: `${day}T${time}`,
