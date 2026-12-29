@@ -127,7 +127,7 @@ export function messagesIn(body: unknown, phoneId: string): WaMessage[] {
 type Company = { slug: string; name: string };
 
 /** Asks the database's side. Null when it could not be asked: worth another try. */
-async function ask(body: Record<string, unknown>): Promise<{ company: Company | null } | null> {
+async function ask(body: Record<string, unknown>): Promise<Record<string, unknown> | null> {
   const config = supabaseConfig();
   const token = await identity(null);
   if (!config || !token) return null;
@@ -138,14 +138,20 @@ async function ask(body: Record<string, unknown>): Promise<{ company: Company | 
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(10_000),
     });
-    const got = (await res.json()) as { ok?: boolean; company?: unknown };
-    if (!got.ok) return null;
-    const c = obj(got.company);
-    const slug = str(c.slug, 63);
-    return { company: /^[a-z0-9][a-z0-9-]{0,62}$/.test(slug) ? { slug, name: str(c.name, 80) } : null };
+    const got = obj(await res.json());
+    return got.ok ? got : null;
   } catch {
     return null;
   }
+}
+
+/** The company a phone forwards to, as the database says: null inside when it is not linked. */
+async function companyOf(body: Record<string, unknown>): Promise<{ company: Company | null } | null> {
+  const got = await ask(body);
+  if (!got) return null;
+  const c = obj(got.company);
+  const slug = str(c.slug, 63);
+  return { company: /^[a-z0-9][a-z0-9-]{0,62}$/.test(slug) ? { slug, name: str(c.name, 80) } : null };
 }
 
 /** A file's bytes, fetched from Meta with the app's own key. Only ever from Meta's own addresses. */
@@ -206,39 +212,54 @@ const SAID = {
     "Αυτός ο κωδικός δεν ισχύει πια. Άνοιξε το Order Inbox και ζήτησε καινούργιο.\n\nThat code no longer works. Open Order Inbox and ask for a new one.",
   stranger:
     "Αυτό το τηλέφωνο δεν έχει συνδεθεί ακόμη με λογαριασμό Order Inbox. Άνοιξε το Order Inbox, πήγαινε στο «Viber και WhatsApp» και σύνδεσέ το.\n\nThis phone isn’t linked to an Order Inbox account yet. Open Order Inbox, go to “Viber and WhatsApp” and link it.",
+  got: (orders: number) =>
+    orders === 1
+      ? "Το πήρα. Η παραγγελία είναι στο Order Inbox για έλεγχο.\n\nGot it. The order is in Order Inbox for review."
+      : `Τα πήρα. ${orders} παραγγελίες είναι στο Order Inbox για έλεγχο.\n\nGot them. ${orders} orders are in Order Inbox for review.`,
   other:
     "Αυτό δεν μπορώ να το διαβάσω. Στείλε κείμενο, φωτογραφία, PDF ή φωνητικό μήνυμα.\n\nI can’t read that. Send text, a photo, a PDF or a voice note.",
 };
 
-/** What became of one message. `again` asks Meta to send the notification once more. */
-export type Took = "order" | "linked" | "refused" | "stranger" | "other" | "again";
+/** What became of one message. `again`: something could not be reached, and the message is still waiting. */
+export type Took = "order" | "waiting" | "linked" | "refused" | "stranger" | "other" | "again";
 
-async function take(m: WaMessage, config: NonNullable<ReturnType<typeof waConfig>>): Promise<Took> {
-  // A code on its own, or in the message the link wrote for the person: this phone is being linked.
-  const code = m.files.length === 0 ? CODE.exec(m.text.toUpperCase())?.[0] : undefined;
-  if (code) {
-    const linked = await ask({ do: "link", phone: m.from, code });
-    if (!linked) return "again";
-    await say(m.from, linked.company ? SAID.linked(linked.company.name) : SAID.badCode, config);
-    return linked.company ? "linked" : "refused";
-  }
-  const who = await ask({ do: "who", phone: m.from });
-  if (!who) return "again";
-  if (!who.company) {
-    await say(m.from, SAID.stranger, config);
-    return "stranger";
-  }
-  if (m.other && !m.text) {
-    await say(m.from, SAID.other, config);
-    return "other";
-  }
+type Config = NonNullable<ReturnType<typeof waConfig>>;
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/** How long a phone has to send nothing more before what it sent becomes an order. */
+const QUIET = () => {
+  const s = Number(process.env.WHATSAPP_QUIET_SECONDS);
+  return Number.isFinite(s) && s >= 0 && s <= 60 ? s : 8;
+};
+/** Messages further apart than this are different orders, however they came to be waiting together. */
+const SAME_ORDER = 60_000;
+
+/** A message as it was kept while it waited: only what `messagesIn` itself made is taken back. */
+function kept(v: unknown): WaMessage | null {
+  const m = obj(v);
+  const id = str(m.id, 200);
+  const from = str(m.from, 20);
+  if (!id || !/^[0-9]{7,15}$/.test(from)) return null;
+  const files = list(m.files).flatMap((f) => {
+    const file = obj(f);
+    const fid = str(file.id, 100);
+    const kind = str(file.kind, 10);
+    return /^[\w-]{1,100}$/.test(fid) && /^(image|pdf|audio|sheet)$/.test(kind)
+      ? [{ id: fid, name: str(file.name, 120) || "file", type: str(file.type, 100), kind: kind as "image" }]
+      : [];
+  });
+  return { id, from, at: str(m.at, 40), text: str(m.text), files };
+}
+
+/** Several messages from one phone, posted on to its company as one order. */
+async function post(group: WaMessage[], company: Company, config: Config): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return "again";
-
+  if (!key) return false;
   const attachments: { filename: string; content: Buffer; contentType: string }[] = [];
   const notes: string[] = [];
+  const named = new Map<string, number>();
   let posted = 0;
-  for (const f of m.files) {
+  for (const f of group.flatMap((m) => m.files)) {
     const most =
       f.kind === "audio"
         ? MAX_SOUND
@@ -247,41 +268,77 @@ async function take(m: WaMessage, config: NonNullable<ReturnType<typeof waConfig
           : f.kind === "sheet"
             ? 4_000_000
             : MAX_IMAGE;
+    // Three photos sent together are all called the same: each gets a number so none hides another.
+    const n = (named.get(f.name) ?? 0) + 1;
+    named.set(f.name, n);
+    const name = n === 1 ? f.name : f.name.replace(/(\.[a-z0-9]{1,5})?$/i, `-${n}$1`);
     const got = await bytesOf(f.id, most, config.token);
     if ("problem" in got) {
-      if (got.again) return "again";
-      notes.push(`[${f.name}: ${got.problem === "size" ? "too big to read" : "could not be opened"}]`);
+      if (got.again) return false;
+      notes.push(`[${name}: ${got.problem === "size" ? "too big to read" : "could not be opened"}]`);
       continue;
     }
     if (posted + got.bytes.length > MAX_POSTED) {
-      notes.push(`[${f.name}: too big to read]`);
+      notes.push(`[${name}: too big to read]`);
       continue;
     }
     posted += got.bytes.length;
-    attachments.push({ filename: f.name, content: got.bytes, contentType: f.type });
+    attachments.push({ filename: name, content: got.bytes, contentType: f.type });
   }
-  const text = [m.text, ...notes].filter(Boolean).join("\n\n");
+  const text = [...group.map((m) => m.text), ...notes].filter(Boolean).join("\n\n");
   try {
     const sent = await new Resend(key).emails.send(
       {
-        from: `WhatsApp <${waSender(m.from)}>`,
-        to: [`${who.company.slug}@in.useorderinbox.com`],
+        from: `WhatsApp <${waSender(group[0].from)}>`,
+        to: [`${company.slug}@in.useorderinbox.com`],
         subject: "WhatsApp",
         // An email needs some words; a photo or voice note on its own has none of its own.
         text: text || " ",
         ...(attachments.length ? { attachments } : {}),
       },
-      // Meta sends a notification again when it is not answered in time: the same message is posted once.
-      { idempotencyKey: `wa/${m.id.replace(/[^\w-]/g, "_").slice(-200)}` },
+      // Tried again after a failure, the same messages are posted once.
+      { idempotencyKey: `wa/${group[0].id.replace(/[^\w-]/g, "_").slice(-200)}` },
     );
-    return sent.error ? "again" : "order";
+    return !sent.error;
   } catch {
-    return "again";
+    return false;
   }
 }
 
-/** Takes in a notification Meta signed. True when all of it is dealt with; false asks Meta to send it again. */
-export async function takeIn(raw: string, config: NonNullable<ReturnType<typeof waConfig>>): Promise<Took[]> {
+/**
+ * Makes orders of what a phone has waiting, once it has gone quiet. Of several callers woken by the same burst
+ * of messages, the database hands the messages to one; the others find nothing and are done.
+ */
+async function settle(phone: string, company: Company, config: Config): Promise<Took> {
+  const got = await ask({ do: "take", phone, quiet: Math.max(0, QUIET() - 1) });
+  if (!got) return "again";
+  const rows = list(got.rows).flatMap((r) => {
+    const msg = kept(obj(r).msg);
+    const at = Date.parse(str(obj(r).at, 40));
+    return msg && msg.from === phone && Number.isFinite(at) ? [{ msg, at }] : [];
+  });
+  if (rows.length === 0) return "waiting";
+  // What arrived together is one order. Anything left from long before is its own.
+  const groups: WaMessage[][] = [];
+  rows.forEach((r, i) => {
+    if (i > 0 && r.at - rows[i - 1].at <= SAME_ORDER) groups[groups.length - 1].push(r.msg);
+    else groups.push([r.msg]);
+  });
+  let all = true;
+  for (const group of groups) {
+    if (!(await post(group, company, config))) {
+      // Left waiting: taken again the next time this phone sends something.
+      all = false;
+      continue;
+    }
+    await ask({ do: "done", ids: group.map((m) => m.id) });
+  }
+  if (all) await say(phone, SAID.got(groups.length), config);
+  return all ? "order" : "again";
+}
+
+/** Takes in a notification Meta signed: links phones, answers strangers, and makes orders of the rest. */
+export async function takeIn(raw: string, config: Config): Promise<Took[]> {
   if (raw.length > MAX_BODY) return [];
   let body: unknown;
   try {
@@ -290,6 +347,33 @@ export async function takeIn(raw: string, config: NonNullable<ReturnType<typeof 
     return [];
   }
   const took: Took[] = [];
-  for (const m of messagesIn(body, config.phoneId)) took.push(await take(m, config));
+  const waiting = new Map<string, Company>();
+  for (const m of messagesIn(body, config.phoneId)) {
+    // A code on its own, or in the message the link wrote for the person: this phone is being linked.
+    const code = m.files.length === 0 ? CODE.exec(m.text.toUpperCase())?.[0] : undefined;
+    if (code) {
+      const linked = await companyOf({ do: "link", phone: m.from, code });
+      if (linked) await say(m.from, linked.company ? SAID.linked(linked.company.name) : SAID.badCode, config);
+      took.push(!linked ? "again" : linked.company ? "linked" : "refused");
+      continue;
+    }
+    const who = waiting.has(m.from)
+      ? { company: waiting.get(m.from)! }
+      : await companyOf({ do: "who", phone: m.from });
+    if (!who) took.push("again");
+    else if (!who.company) {
+      await say(m.from, SAID.stranger, config);
+      took.push("stranger");
+    } else if (m.other && !m.text) {
+      await say(m.from, SAID.other, config);
+      took.push("other");
+    } else if (await ask({ do: "park", phone: m.from, id: m.id, msg: { ...m, other: undefined } })) {
+      waiting.set(m.from, who.company);
+    } else took.push("again");
+  }
+  if (waiting.size === 0) return took;
+  // A text and a photo forwarded together arrive a second or two apart, each in a notification of its own.
+  await wait(QUIET() * 1000);
+  for (const [phone, company] of waiting) took.push(await settle(phone, company, config));
   return took;
 }

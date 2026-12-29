@@ -1,6 +1,7 @@
 // Where Meta says "a WhatsApp message has just arrived for Order Inbox's number". Anyone can call this, so a
 // message is taken in only when Meta signed it with the app's own secret. The answer says nothing about what
-// was in it: only whether it was taken, so Meta knows whether to send it again.
+// was in it.
+import { after } from "next/server";
 import { signed, takeIn, waConfig } from "@/lib/inbound/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -32,10 +33,17 @@ export async function POST(request: Request) {
     return plain("", 400);
   }
   if (!signed(raw, request.headers.get("x-hub-signature-256"), config.secret)) return plain("", 401);
-  const took = await takeIn(raw, config);
-  // Something could not be reached this time: anything but a 2xx and Meta sends the notification again.
-  return Response.json(
-    { ok: !took.includes("again"), took: took.length },
-    { status: took.includes("again") ? 503 : 200, headers: { "Cache-Control": "no-store" } },
-  );
+  // Answered at once, as Meta asks. The work goes on after the answer: a message waits a few seconds for
+  // anything forwarded with it, which is longer than Meta should be kept waiting. What could not be finished
+  // stays in the database and is picked up with the phone's next message.
+  after(async () => {
+    try {
+      const took = await takeIn(raw, config);
+      if (took.includes("again"))
+        console.warn(`whatsapp: ${took.filter((t) => t === "again").length} left waiting`);
+    } catch {
+      console.warn("whatsapp: a notification could not be taken in");
+    }
+  });
+  return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 }
