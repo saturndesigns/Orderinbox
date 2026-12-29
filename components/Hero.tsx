@@ -50,7 +50,7 @@ export default function Hero({ lang, v }: { lang: Lang; v?: Variant }) {
       >
         <div className="copy3">
           <div className="lab" style={{ color: "#fff" }}>
-            {t("// Automated order entry for food wholesalers")}
+            {t("// Automated order entry, approved by your team")}
           </div>
           <h1
             style={{
