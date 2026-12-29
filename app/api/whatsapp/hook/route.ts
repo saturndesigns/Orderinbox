@@ -20,6 +20,10 @@ export async function GET(request: Request) {
     asked.get("hub.mode") === "subscribe" &&
     asked.get("hub.verify_token") === config.verify &&
     /^[\w-]{1,200}$/.test(challenge);
+  // Said in the server's own log, with nothing secret in it: whether Meta's check arrived and why it passed or not.
+  console.log(
+    `whatsapp check: ${ok ? "passed" : "refused"} mode=${asked.get("hub.mode") === "subscribe"} word=${asked.get("hub.verify_token") === config.verify} challenge=${challenge.length} from=${(request.headers.get("user-agent") ?? "").slice(0, 60)}`,
+  );
   return ok ? plain(challenge, 200) : plain("", 403);
 }
 
