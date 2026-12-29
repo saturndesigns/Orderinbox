@@ -2,7 +2,7 @@
 // and the number's own state. It reads only, shows no key, and answers only to the handshake word.
 import { waConfig } from "@/lib/inbound/whatsapp";
 
-const WABA = "1703102974635748";
+const WABA = "1175936938384355";
 
 export async function GET(request: Request) {
   const config = waConfig();
