@@ -6,7 +6,7 @@
 // A phone is linked once, with a code shown to a signed-in person, which they send from that phone. Nothing a
 // message says is believed beyond that code and its own text; which company it is for is the database's answer.
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { Resend } from "resend";
 import { MAX_IMAGE, MAX_PDF, MAX_SOUND } from "@/lib/inbound/media";
 import { identity } from "@/lib/inbound/sweep";
@@ -55,6 +55,8 @@ export type WaMessage = {
   files: { id: string; name: string; type: string; kind: "image" | "pdf" | "audio" | "sheet" }[];
   /** A kind of message that cannot be an order: a video, a sticker, a place on a map. */
   other?: string;
+  /** The order the person tapped "add to" under a reply: its name. */
+  add?: string;
 };
 
 const str = (v: unknown, most = 4000) => (typeof v === "string" ? v.slice(0, most) : "");
@@ -82,7 +84,9 @@ export function messagesIn(body: unknown, phoneId: string): WaMessage[] {
         const mediaId = str(media.id, 100);
         const mime = str(media.mime_type, 100).toLowerCase().split(";")[0].trim();
         const one: WaMessage = { id, from, at, text: "", files: [] };
+        const tapped = str(obj(obj(msg.interactive).button_reply).id, 40);
         if (type === "text") one.text = str(obj(msg.text).body);
+        else if (type === "interactive" && /^add:[a-z0-9]{6,16}$/.test(tapped)) one.add = tapped.slice(4);
         else if (type === "image" && /^[\w-]{1,100}$/.test(mediaId)) {
           one.text = str(media.caption);
           one.files.push({ id: mediaId, name: "photo.jpg", type: mime || "image/jpeg", kind: "image" });
@@ -186,18 +190,32 @@ async function bytesOf(
   }
 }
 
-/** A short reply in the chat. Whether it went is not waited on: the order does not depend on it. */
-async function say(to: string, text: string, config: NonNullable<ReturnType<typeof waConfig>>) {
+/**
+ * A short reply in the chat. Whether it went is not waited on: the order does not depend on it. With `add`, the
+ * reply carries one button, which sends back the name of the order to add to.
+ */
+async function say(to: string, text: string, config: NonNullable<ReturnType<typeof waConfig>>, add?: string) {
+  const body = text.slice(0, 900);
   try {
     await fetch(`${GRAPH()}/${config.phoneId}/messages`, {
       method: "POST",
       headers: { Authorization: `Bearer ${config.token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        to,
-        type: "text",
-        text: { body: text.slice(0, 900) },
-      }),
+      body: JSON.stringify(
+        add
+          ? {
+              messaging_product: "whatsapp",
+              to,
+              type: "interactive",
+              interactive: {
+                type: "button",
+                body: { text: body },
+                action: {
+                  buttons: [{ type: "reply", reply: { id: `add:${add}`, title: "Προσθήκη / Add more" } }],
+                },
+              },
+            }
+          : { messaging_product: "whatsapp", to, type: "text", text: { body } },
+      ),
       signal: AbortSignal.timeout(8000),
     });
   } catch {
@@ -216,6 +234,14 @@ const SAID = {
     orders === 1
       ? "Το πήρα. Η παραγγελία είναι στο Order Inbox για έλεγχο.\n\nGot it. The order is in Order Inbox for review."
       : `Τα πήρα. ${orders} παραγγελίες είναι στο Order Inbox για έλεγχο.\n\nGot them. ${orders} orders are in Order Inbox for review.`,
+  addGo:
+    "Στείλε ό,τι θέλεις να προσθέσεις μέσα στα επόμενα 10 λεπτά.\n\nSend what you want to add in the next 10 minutes.",
+  addLate:
+    "Πέρασε η ώρα για προσθήκη σε εκείνη την παραγγελία. Στείλ’ το ως νέα παραγγελία.\n\nIt’s too late to add to that order. Send it as a new order.",
+  added:
+    "Προστέθηκε. Η παραγγελία με όλα μαζί είναι στο Order Inbox για έλεγχο.\n\nAdded. One order with everything is in Order Inbox for review.",
+  addedNew:
+    "Κάποιος δουλεύει ήδη εκείνη την παραγγελία, οπότε αυτό μπήκε ως νέα.\n\nSomeone is already working on that order, so this came in as a new one.",
   other:
     "Αυτό δεν μπορώ να το διαβάσω. Στείλε κείμενο, φωτογραφία, PDF ή φωνητικό μήνυμα.\n\nI can’t read that. Send text, a photo, a PDF or a voice note.",
 };
@@ -252,7 +278,13 @@ function kept(v: unknown): WaMessage | null {
 }
 
 /** Several messages from one phone, posted on to its company as one order. */
-async function post(group: WaMessage[], company: Company, config: Config): Promise<boolean> {
+async function post(
+  group: WaMessage[],
+  company: Company,
+  config: Config,
+  ref: string,
+  key_: string,
+): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
   const attachments: { filename: string; content: Buffer; contentType: string }[] = [];
@@ -291,17 +323,44 @@ async function post(group: WaMessage[], company: Company, config: Config): Promi
       {
         from: `WhatsApp <${waSender(group[0].from)}>`,
         to: [`${company.slug}@in.useorderinbox.com`],
-        subject: "WhatsApp",
+        // The order's name, so it can be found again if the person adds to it.
+        subject: `WhatsApp #${ref}`,
         // An email needs some words; a photo or voice note on its own has none of its own.
         text: text || " ",
         ...(attachments.length ? { attachments } : {}),
       },
       // Tried again after a failure, the same messages are posted once.
-      { idempotencyKey: `wa/${group[0].id.replace(/[^\w-]/g, "_").slice(-200)}` },
+      { idempotencyKey: `wa/${key_.replace(/[^\w-]/g, "_").slice(-200)}` },
     );
     return !sent.error;
   } catch {
     return false;
+  }
+}
+
+/** A short name for an order made from these messages: the same every time for the same messages. */
+const nameOf = (first: string) => createHash("sha256").update(first).digest("hex").slice(0, 10);
+
+/**
+ * The email an order was posted as, found again in the mailbox by the phone it came from and the name it was
+ * posted under. Null when it is not there (yet).
+ */
+async function emailOf(phone: string, company: Company, ref: string): Promise<string | null> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return null;
+  try {
+    const all = await new Resend(key).emails.receiving.list({ limit: 50 });
+    if (all.error || !all.data) return null;
+    const to = `${company.slug}@in.useorderinbox.com`;
+    const found = all.data.data.find(
+      (e) =>
+        e.subject === `WhatsApp #${ref}` &&
+        e.from.toLowerCase().includes(waSender(phone)) &&
+        [...(e.to ?? []), ...(e.received_for ?? [])].some((a) => a.toLowerCase().includes(to)),
+    );
+    return found && /^[\w-]{1,80}$/.test(found.id) ? found.id : null;
+  } catch {
+    return null;
   }
 }
 
@@ -315,25 +374,61 @@ async function settle(phone: string, company: Company, config: Config): Promise<
   const rows = list(got.rows).flatMap((r) => {
     const msg = kept(obj(r).msg);
     const at = Date.parse(str(obj(r).at, 40));
-    return msg && msg.from === phone && Number.isFinite(at) ? [{ msg, at }] : [];
+    const ref = str(obj(r).ref, 16);
+    return msg && msg.from === phone && Number.isFinite(at) ? [{ msg, at, ref }] : [];
   });
-  if (rows.length === 0) return "waiting";
+  // What the person asked to add to: the messages of an order already made, with the name it was posted under.
+  const before = rows.filter((r) => r.ref);
+  const fresh = rows.filter((r) => !r.ref);
+  if (fresh.length === 0) return "waiting";
   // What arrived together is one order. Anything left from long before is its own.
   const groups: WaMessage[][] = [];
-  rows.forEach((r, i) => {
-    if (i > 0 && r.at - rows[i - 1].at <= SAME_ORDER) groups[groups.length - 1].push(r.msg);
+  fresh.forEach((r, i) => {
+    if (i > 0 && r.at - fresh[i - 1].at <= SAME_ORDER) groups[groups.length - 1].push(r.msg);
     else groups.push([r.msg]);
   });
+
+  // Adding to an order: it is set aside only if nobody has edited, approved or discarded it, and then one order
+  // is made of everything. Otherwise what was added becomes an order of its own.
+  let joined: "added" | "new" | null = null;
+  let carried = 0;
+  if (before.length > 0) {
+    const old = before[0].ref;
+    const email = await emailOf(phone, company, old);
+    const became = email ? str((await ask({ do: "retire", slug: company.slug, email }))?.became, 8) : "";
+    if (became === "gone") {
+      const earlier = before.filter((r) => r.ref === old).map((r) => r.msg);
+      carried = earlier.length;
+      groups[groups.length - 1] = [...earlier, ...groups[groups.length - 1]];
+      joined = "added";
+    } else joined = "new";
+  }
+
   let all = true;
-  for (const group of groups) {
-    if (!(await post(group, company, config))) {
+  let last = "";
+  for (const [i, group] of groups.entries()) {
+    const withOld = joined === "added" && i === groups.length - 1;
+    // The name and the key come from the first message that is new, so adding to an order posts a new email.
+    const first = withOld ? `${group[carried].id}+` : group[0].id;
+    const ref = nameOf(first);
+    if (!(await post(group, company, config, ref, first))) {
       // Left waiting: taken again the next time this phone sends something.
       all = false;
       continue;
     }
-    await ask({ do: "done", ids: group.map((m) => m.id) });
+    // Kept for an hour under the order's name, so more can be added to it.
+    await ask({ do: "done", ids: group.map((m) => m.id), ref });
+    last = ref;
   }
-  if (all) await say(phone, SAID.got(groups.length), config);
+  // An order that could not be added to is not offered again.
+  if (joined === "new") await ask({ do: "drop", ids: before.map((r) => r.msg.id) });
+  if (all)
+    await say(
+      phone,
+      joined === "added" ? SAID.added : joined === "new" ? SAID.addedNew : SAID.got(groups.length),
+      config,
+      last,
+    );
   return all ? "order" : "again";
 }
 
@@ -364,10 +459,17 @@ export async function takeIn(raw: string, config: Config): Promise<Took[]> {
     else if (!who.company) {
       await say(m.from, SAID.stranger, config);
       took.push("stranger");
+    } else if (m.add) {
+      // "Add to this order" was tapped: what this phone sends next goes with that order, if it is still recent.
+      const open = await ask({ do: "add", phone: m.from, ref: m.add });
+      if (open) await say(m.from, open.open === true ? SAID.addGo : SAID.addLate, config);
+      took.push(open ? "other" : "again");
     } else if (m.other && !m.text) {
       await say(m.from, SAID.other, config);
       took.push("other");
-    } else if (await ask({ do: "park", phone: m.from, id: m.id, msg: { ...m, other: undefined } })) {
+    } else if (
+      await ask({ do: "park", phone: m.from, id: m.id, msg: { ...m, other: undefined, add: undefined } })
+    ) {
       waiting.set(m.from, who.company);
     } else took.push("again");
   }

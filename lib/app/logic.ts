@@ -967,7 +967,10 @@ export function orderFromEmail(
       .replace(/<[^>]*>/g, "")
       .replace(/["']/g, "")
       .trim();
-  const subject = email.subject.replace(/^\s*(?:(?:fwd?|re|πρθ|απ|σχετ)\s*:\s*)+/i, "");
+  // What a linked phone forwarded on WhatsApp carries no subject of its own: only the name it was posted under.
+  const subject = /^WhatsApp(?: #[a-z0-9]{6,16})?$/.test(email.subject.trim())
+    ? ""
+    : email.subject.replace(/^\s*(?:(?:fwd?|re|πρθ|απ|σχετ)\s*:\s*)+/i, "");
   // Who and when can be said in the subject, by the sender's name, or in the message. The message wins.
   // A forwarded email names its first sender inside; one sent straight to the address was written by the customer.
   const writer = nameOf(sender) || nameOf(email.from);
