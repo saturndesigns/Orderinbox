@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import qrcode from "qrcode-generator";
 import type { T } from "@/lib/i18n";
 import { LINK_CODE, LINK_QR, sample, UNITS, product } from "@/lib/app/data";
-import { WA_CONTACT_NAME, WA_NUMBER_SHOWN, WA_VCARD } from "@/lib/inbound/wa-contact";
+import { WA_CONTACT_NAME, WA_CONTACT_PATH, WA_NUMBER_SHOWN } from "@/lib/inbound/wa-contact";
 import { PageHead, ViewLink, useApp } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Logo, SourceTile, StatusBadge } from "@/components/app/parts";
@@ -91,6 +91,9 @@ export function Chat() {
   const { lang, t, say, soon, user, real } = useApp();
   const [copied, setCopied] = useState(false);
   const wa = useWhatsApp(real);
+  // The contact code opens the card on the site this page is open on, so the card comes with its picture.
+  const [site, setSite] = useState("https://useorderinbox.com");
+  useEffect(() => setSite(window.location.origin), []);
   // The real code, once there is one; until then, and in the open sample, the sample's.
   const live = Boolean(wa.on && wa.code && wa.link);
   const code = live ? wa.code! : LINK_CODE;
@@ -133,8 +136,11 @@ export function Chat() {
                 </p>
                 <p className="oi-only-phone">{t("Tap the button. The contact opens, ready to save.")}</p>
                 <div className="oi-qrs">
-                  <div className="oi-qr-card is-contact oi-not-phone">
-                    <Qr rows={qrRows(WA_VCARD)} label={t("QR code that saves Order Inbox as a contact")} />
+                  <div className="oi-qr-card oi-not-phone">
+                    <Qr
+                      rows={qrRows(`${site}${WA_CONTACT_PATH}`)}
+                      label={t("QR code that saves Order Inbox as a contact")}
+                    />
                   </div>
                   <div className="oi-contact">
                     <span className="oi-contact-who">
@@ -143,7 +149,7 @@ export function Chat() {
                     </span>
                     <span className="oi-sub oi-num">{WA_NUMBER_SHOWN}</span>
                     <span className="oi-sub">useorderinbox.com</span>
-                    <a className="oi-btn is-small oi-only-phone" href="/api/whatsapp/contact">
+                    <a className="oi-btn is-small oi-only-phone" href={WA_CONTACT_PATH}>
                       {t("Save contact")}
                     </a>
                   </div>

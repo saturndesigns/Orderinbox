@@ -4896,9 +4896,3 @@ html.oi-under-sky {
     display: inline-flex;
   }
 }
-
-/* The contact code holds more than a link does, so it is drawn larger to stay easy to scan. */
-.oi-qr-card.is-contact .oi-qr {
-  width: 148px;
-  height: 148px;
-}
