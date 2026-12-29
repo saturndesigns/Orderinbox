@@ -35,3 +35,6 @@ export const viewport: Viewport = { themeColor: "#25272e" };
 
 /** Where "Book a demo" goes: the Google Calendar booking page for a 30-minute demo. */
 export const DEMO_URL = "https://calendar.app.google/4n36KLkb7BtyMsCa7";
+
+/** The address people write to. Mail sent to it is forwarded to the team. */
+export const CONTACT_EMAIL = "hello@useorderinbox.com";

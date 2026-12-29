@@ -14,9 +14,9 @@ export type InfoText = {
   actions?: boolean;
 };
 
-export const INFO_UI: Record<Lang, { demo: string; login: string; back: string }> = {
-  en: { demo: "Book a demo", login: "Log in", back: "Back to the home page" },
-  el: { demo: "Ζητήστε demo", login: "Σύνδεση", back: "Πίσω στην αρχική σελίδα" },
+export const INFO_UI: Record<Lang, { demo: string; login: string; back: string; email: string }> = {
+  en: { demo: "Book a demo", login: "Log in", back: "Back to the home page", email: "Email" },
+  el: { demo: "Ζητήστε demo", login: "Σύνδεση", back: "Πίσω στην αρχική σελίδα", email: "Email" },
 };
 
 export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
@@ -85,7 +85,7 @@ export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
       label: "// Contact",
       title: "Talk to us.",
       intro:
-        "The quickest way to reach us is to book a thirty-minute demo. Pick a time that suits you and we will call you.",
+        "The quickest way to reach us is to book a thirty-minute demo. Pick a time that suits you and we will call you. You can also email us.",
       sections: [
         {
           h: "Seeing it with your own products",
@@ -95,12 +95,12 @@ export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
         },
         {
           h: "Already have an account?",
-          p: ["Log in to reach your orders. If you cannot get in, reply to any email you have had from us."],
+          p: ["Log in to reach your orders. If you cannot get in, email us at the address below."],
         },
         {
           h: "Questions about your data",
           p: [
-            "To ask what information we hold, or to have it corrected or deleted, book a call or reply to any email you have had from us. The privacy page explains what we handle and why.",
+            "To ask what information we hold, or to have it corrected or deleted, email us at the address below. The privacy page explains what we handle and why.",
           ],
         },
       ],
@@ -110,7 +110,7 @@ export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
       label: "// Επικοινωνία",
       title: "Μιλήστε μαζί μας.",
       intro:
-        "Ο πιο γρήγορος τρόπος επικοινωνίας είναι να κλείσετε ένα demo τριάντα λεπτών. Επιλέξτε την ώρα που σας εξυπηρετεί και θα σας καλέσουμε.",
+        "Ο πιο γρήγορος τρόπος επικοινωνίας είναι να κλείσετε ένα demo τριάντα λεπτών. Επιλέξτε την ώρα που σας εξυπηρετεί και θα σας καλέσουμε. Μπορείτε επίσης να μας στείλετε email.",
       sections: [
         {
           h: "Με τα δικά σας είδη",
@@ -121,13 +121,13 @@ export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
         {
           h: "Έχετε ήδη λογαριασμό;",
           p: [
-            "Συνδεθείτε για να δείτε τις παραγγελίες σας. Αν δεν μπορείτε να συνδεθείτε, απαντήστε σε οποιοδήποτε email σάς έχουμε στείλει.",
+            "Συνδεθείτε για να δείτε τις παραγγελίες σας. Αν δεν μπορείτε να συνδεθείτε, στείλτε μας email στη διεύθυνση που ακολουθεί.",
           ],
         },
         {
           h: "Ερωτήσεις για τα δεδομένα σας",
           p: [
-            "Για να μάθετε ποια στοιχεία διατηρούμε, ή για διόρθωση ή διαγραφή τους, κλείστε μια κλήση ή απαντήστε σε οποιοδήποτε email σάς έχουμε στείλει. Η πολιτική απορρήτου εξηγεί τι διαχειριζόμαστε και γιατί.",
+            "Για να μάθετε ποια στοιχεία διατηρούμε, ή για διόρθωση ή διαγραφή τους, στείλτε μας email στη διεύθυνση που ακολουθεί. Η πολιτική απορρήτου εξηγεί τι διαχειριζόμαστε και γιατί.",
           ],
         },
       ],
@@ -139,81 +139,52 @@ export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
       label: "// Privacy",
       title: "Privacy",
       updated: "Last updated 29 December 2026",
-      intro: "This page explains what information Order Inbox handles, why, and what you can do about it.",
+      intro: "This page explains, in short, what information Order Inbox handles and what you can do about it.",
       sections: [
         {
-          h: "Who we are",
+          h: "What we collect",
           p: [
-            "Order Inbox is a service that turns the orders food wholesalers receive into draft sales orders for their ERP. You can reach us through the contact page.",
+            "Account details, such as your name, email address and company. The orders a wholesaler sends through the service and the information in them, including the names and contact details of their customers. Basic technical information needed to keep you signed in.",
+            "We do not use advertising or analytics cookies.",
           ],
         },
         {
-          h: "Two kinds of information",
+          h: "How we use it",
           p: [
-            "Information about you, as a visitor to this site or the holder of an account. We decide how this is used, and this page describes it.",
-            "Order information that a wholesaler sends through the service. We handle it only to provide the service to that wholesaler, on their instructions, and the wholesaler remains responsible for it. If you are a customer of a wholesaler and have a question about your orders, please ask them first.",
+            "Only to provide and run the service, to keep it secure, to answer you, and to meet our legal obligations. Orders are prepared automatically, and a person on the wholesaler’s team approves each one before it is sent anywhere.",
+            "We do not sell information or use it for advertising.",
           ],
         },
         {
-          h: "How the GDPR applies",
+          h: "Who we share it with",
           p: [
-            "This page is written to meet the EU General Data Protection Regulation (GDPR) and, in the United Kingdom, the UK GDPR.",
-            "For information about you as a visitor or account holder, Order Inbox is the controller. For the order information a wholesaler sends through the service, the wholesaler is the controller and Order Inbox is the processor.",
-            "Our legal bases are: carrying out our agreement with you (accounts and the service itself), our legitimate interests (keeping the service secure and answering enquiries), and our legal obligations.",
-            "Before a trial starts, we sign a data processing agreement with the wholesaler. It sets out what we may do with their order information, and nothing else is done with it.",
+            "Service providers that help us run Order Inbox, such as hosting, email and data processing providers. They act only on our instructions. Some may process information outside the European Union. A wholesaler using the service can ask us for the current list.",
           ],
         },
         {
-          h: "What we handle",
+          h: "GDPR",
           p: [
-            "- Account details: your name, email address, company and role.",
-            "- Sign-in: if you sign in with Google, we receive your name and email address from Google.",
-            "- Order content: the messages, emails, attachments (Excel files, PDFs, photos) and voice notes that carry an order, the text made from them, and the draft orders that result.",
-            "- The names and contact details of a wholesaler’s customers, as they appear in orders and in the customer list.",
-            "- The wholesaler’s product list: products, units and codes.",
-            "- Demo bookings: your name, email address and the time you chose, made through Google Calendar.",
-            "- A sign-in cookie that keeps you logged in.",
-            "We do not use advertising or analytics cookies, and we do not track you across other sites.",
-          ],
-        },
-        {
-          h: "Why we handle it",
-          p: [
-            "To provide the service: to read orders, match them to products, prepare drafts and show them to the wholesaler’s team for approval. To run accounts and keep them secure. To answer you when you contact us. To meet legal obligations.",
-            "We do not sell information, and we do not use it for advertising. We use a wholesaler’s orders only to provide the service to that wholesaler.",
-          ],
-        },
-        {
-          h: "Automated reading, and a person’s approval",
-          p: [
-            "Orders are read by automated systems, including language and speech models provided by other companies, to turn them into draft order lines. Nothing is sent to the ERP or to a customer until a person on the wholesaler’s team approves it.",
-          ],
-        },
-        {
-          h: "Other companies that handle it for us",
-          p: [
-            "We use a small number of service providers to run Order Inbox. They handle information only on our instructions:",
-            "- hosting and database providers, with the database and stored files held in the European Union;",
-            "- an email provider, for receiving and sending email;",
-            "- providers of the automated reading described above;",
-            "- a sign-in provider and a calendar provider, for logging in and for demo bookings.",
-            "Some of these providers are based outside the European Union and may process information there. A wholesaler using the service can ask us for the current list of providers at any time.",
+            "We handle personal data in line with the EU General Data Protection Regulation (GDPR) and the UK GDPR. For the orders a wholesaler sends through the service, the wholesaler is the controller and Order Inbox is the processor, under a data processing agreement signed before a trial starts.",
           ],
         },
         {
           h: "How long we keep it",
           p: [
-            "We keep account and order information while the account is in use. When a wholesaler stops using the service, we delete their order information on request.",
+            "While the account is in use. When a wholesaler stops using the service, we delete their order information on request.",
           ],
         },
         {
-          h: "Your rights under the GDPR",
+          h: "Your rights",
           p: [
-            "You can ask to see the information we hold about you, to have it corrected or deleted, to limit or object to its use, or to receive a copy. Contact us and we will answer.",
-            "You can also complain to a data protection authority: in Greece, the Hellenic Data Protection Authority (dpa.gr); in the United Kingdom, the Information Commissioner’s Office (ico.org.uk).",
+            "You can ask to see the information we hold about you, to have it corrected or deleted, to limit or object to its use, or to receive a copy. You can also complain to your data protection authority: in Greece, the Hellenic Data Protection Authority (dpa.gr); in the United Kingdom, the Information Commissioner’s Office (ico.org.uk).",
           ],
         },
-        { h: "Changes", p: ["When this page changes, we update the date at the top."] },
+        {
+          h: "Contact and changes",
+          p: [
+            "For anything about your data, email us at the address below. When this page changes, we update the date at the top.",
+          ],
+        },
       ],
     },
     el: {
@@ -221,81 +192,52 @@ export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
       title: "Πολιτική απορρήτου",
       updated: "Τελευταία ενημέρωση: 29 Δεκεμβρίου 2026",
       intro:
-        "Η σελίδα αυτή εξηγεί ποια στοιχεία διαχειρίζεται το Order Inbox, για ποιον λόγο, και τι μπορείτε να κάνετε εσείς.",
+        "Η σελίδα αυτή εξηγεί, με λίγα λόγια, ποια στοιχεία διαχειρίζεται το Order Inbox και τι μπορείτε να κάνετε εσείς.",
       sections: [
         {
-          h: "Ποιοι είμαστε",
+          h: "Τι συλλέγουμε",
           p: [
-            "Το Order Inbox είναι μια υπηρεσία που μετατρέπει τις παραγγελίες που λαμβάνουν οι προμηθευτές τροφίμων σε προσχέδια παραγγελιών πώλησης για το ERP τους. Μπορείτε να επικοινωνήσετε μαζί μας από τη σελίδα επικοινωνίας.",
+            "Στοιχεία λογαριασμού, όπως όνομα, email και επιχείρηση. Τις παραγγελίες που στέλνει ένας προμηθευτής μέσω της υπηρεσίας και τα στοιχεία που περιέχουν, μεταξύ των οποίων ονόματα και στοιχεία επικοινωνίας των πελατών του. Βασικά τεχνικά στοιχεία που χρειάζονται για να παραμένετε συνδεδεμένοι.",
+            "Δεν χρησιμοποιούμε cookies διαφήμισης ή στατιστικών.",
           ],
         },
         {
-          h: "Δύο είδη στοιχείων",
+          h: "Πώς τα χρησιμοποιούμε",
           p: [
-            "Στοιχεία που αφορούν εσάς, ως επισκέπτη του site ή κάτοχο λογαριασμού. Για αυτά αποφασίζουμε εμείς πώς χρησιμοποιούνται, και περιγράφονται σε αυτή τη σελίδα.",
-            "Στοιχεία παραγγελιών που στέλνει ένας προμηθευτής μέσω της υπηρεσίας. Τα διαχειριζόμαστε μόνο για να παρέχουμε την υπηρεσία στον συγκεκριμένο προμηθευτή, σύμφωνα με τις οδηγίες του, και υπεύθυνος για αυτά παραμένει ο προμηθευτής. Αν είστε πελάτης προμηθευτή και έχετε απορία για τις παραγγελίες σας, απευθυνθείτε πρώτα σε εκείνον.",
+            "Μόνο για την παροχή και τη λειτουργία της υπηρεσίας, για την ασφάλειά της, για να σας απαντάμε και για την τήρηση των νομικών μας υποχρεώσεων. Οι παραγγελίες ετοιμάζονται αυτόματα και κάθε μία εγκρίνεται από άνθρωπο της ομάδας του προμηθευτή πριν αποσταλεί οπουδήποτε.",
+            "Δεν πουλάμε στοιχεία και δεν τα χρησιμοποιούμε για διαφήμιση.",
           ],
         },
         {
-          h: "Πώς εφαρμόζεται ο GDPR",
+          h: "Με ποιους τα μοιραζόμαστε",
           p: [
-            "Η σελίδα αυτή έχει συνταχθεί σύμφωνα με τον Γενικό Κανονισμό Προστασίας Δεδομένων της ΕΕ (GDPR) και, για το Ηνωμένο Βασίλειο, τον UK GDPR.",
-            "Για τα στοιχεία που αφορούν εσάς ως επισκέπτη ή κάτοχο λογαριασμού, υπεύθυνος επεξεργασίας είναι το Order Inbox. Για τα στοιχεία παραγγελιών που στέλνει ένας προμηθευτής μέσω της υπηρεσίας, υπεύθυνος επεξεργασίας είναι ο προμηθευτής και το Order Inbox είναι ο εκτελών την επεξεργασία.",
-            "Οι νομικές βάσεις της επεξεργασίας είναι: η εκτέλεση της συμφωνίας μας μαζί σας (λογαριασμοί και η ίδια η υπηρεσία), τα έννομα συμφέροντά μας (ασφάλεια της υπηρεσίας και απάντηση σε αιτήματα) και οι νομικές μας υποχρεώσεις.",
-            "Πριν ξεκινήσει μια δοκιμή, υπογράφουμε με τον προμηθευτή σύμβαση επεξεργασίας δεδομένων. Η σύμβαση ορίζει τι επιτρέπεται να κάνουμε με τα στοιχεία των παραγγελιών του, και δεν γίνεται τίποτα πέρα από αυτά.",
+            "Με παρόχους υπηρεσιών που μας βοηθούν στη λειτουργία του Order Inbox, όπως παρόχους φιλοξενίας, email και επεξεργασίας δεδομένων. Ενεργούν μόνο σύμφωνα με τις οδηγίες μας. Ορισμένοι ενδέχεται να επεξεργάζονται στοιχεία εκτός Ευρωπαϊκής Ένωσης. Κάθε προμηθευτής που χρησιμοποιεί την υπηρεσία μπορεί να μας ζητήσει την τρέχουσα λίστα.",
           ],
         },
         {
-          h: "Τι διαχειριζόμαστε",
+          h: "GDPR",
           p: [
-            "- Στοιχεία λογαριασμού: όνομα, email, επιχείρηση και ρόλος.",
-            "- Σύνδεση: αν συνδέεστε με Google, λαμβάνουμε από την Google το όνομα και το email σας.",
-            "- Περιεχόμενο παραγγελιών: τα μηνύματα, τα email, τα συνημμένα (αρχεία Excel, PDF, φωτογραφίες) και τα ηχητικά μηνύματα που περιέχουν μια παραγγελία, το κείμενο που προκύπτει από αυτά και τα προσχέδια παραγγελιών.",
-            "- Ονόματα και στοιχεία επικοινωνίας των πελατών του προμηθευτή, όπως εμφανίζονται στις παραγγελίες και στη λίστα πελατών.",
-            "- Τον κατάλογο ειδών του προμηθευτή: είδη, μονάδες μέτρησης και κωδικούς.",
-            "- Κρατήσεις demo: όνομα, email και την ώρα που επιλέξατε, μέσω Google Calendar.",
-            "- Ένα cookie σύνδεσης, που σας κρατά συνδεδεμένους.",
-            "Δεν χρησιμοποιούμε cookies διαφήμισης ή στατιστικών και δεν σας παρακολουθούμε σε άλλα site.",
-          ],
-        },
-        {
-          h: "Γιατί τα διαχειριζόμαστε",
-          p: [
-            "Για να παρέχουμε την υπηρεσία: ανάγνωση παραγγελιών, αντιστοίχιση με είδη, ετοιμασία προσχεδίων και εμφάνισή τους στην ομάδα του προμηθευτή για έγκριση. Για τη λειτουργία και την ασφάλεια των λογαριασμών. Για να σας απαντάμε όταν επικοινωνείτε μαζί μας. Για την τήρηση των νομικών μας υποχρεώσεων.",
-            "Δεν πουλάμε στοιχεία και δεν τα χρησιμοποιούμε για διαφήμιση. Τις παραγγελίες ενός προμηθευτή τις χρησιμοποιούμε μόνο για να παρέχουμε την υπηρεσία σε εκείνον.",
-          ],
-        },
-        {
-          h: "Αυτόματη ανάγνωση και έγκριση από άνθρωπο",
-          p: [
-            "Οι παραγγελίες διαβάζονται από αυτοματοποιημένα συστήματα, μεταξύ των οποίων γλωσσικά μοντέλα και μοντέλα αναγνώρισης ομιλίας τρίτων εταιρειών, ώστε να μετατραπούν σε γραμμές προσχεδίου παραγγελίας. Τίποτα δεν αποστέλλεται στο ERP ή σε πελάτη αν δεν το εγκρίνει άνθρωπος της ομάδας του προμηθευτή.",
-          ],
-        },
-        {
-          h: "Άλλες εταιρείες που τα διαχειρίζονται για λογαριασμό μας",
-          p: [
-            "Για τη λειτουργία του Order Inbox χρησιμοποιούμε λίγους παρόχους υπηρεσιών. Διαχειρίζονται στοιχεία μόνο σύμφωνα με τις οδηγίες μας:",
-            "- παρόχους φιλοξενίας και βάσης δεδομένων, με τη βάση δεδομένων και τα αποθηκευμένα αρχεία εντός Ευρωπαϊκής Ένωσης·",
-            "- πάροχο email, για τη λήψη και την αποστολή μηνυμάτων·",
-            "- παρόχους της αυτόματης ανάγνωσης που περιγράφεται παραπάνω·",
-            "- πάροχο σύνδεσης και πάροχο ημερολογίου, για τη σύνδεση και τις κρατήσεις demo.",
-            "Ορισμένοι από αυτούς τους παρόχους έχουν έδρα εκτός Ευρωπαϊκής Ένωσης και ενδέχεται να επεξεργάζονται στοιχεία εκεί. Κάθε προμηθευτής που χρησιμοποιεί την υπηρεσία μπορεί να μας ζητήσει οποιαδήποτε στιγμή την τρέχουσα λίστα παρόχων.",
+            "Διαχειριζόμαστε τα προσωπικά δεδομένα σύμφωνα με τον Γενικό Κανονισμό Προστασίας Δεδομένων της ΕΕ (GDPR) και τον UK GDPR. Για τις παραγγελίες που στέλνει ένας προμηθευτής μέσω της υπηρεσίας, υπεύθυνος επεξεργασίας είναι ο προμηθευτής και το Order Inbox είναι ο εκτελών την επεξεργασία, βάσει σύμβασης επεξεργασίας δεδομένων που υπογράφεται πριν ξεκινήσει η δοκιμή.",
           ],
         },
         {
           h: "Για πόσο καιρό τα διατηρούμε",
           p: [
-            "Διατηρούμε τα στοιχεία λογαριασμού και παραγγελιών όσο ο λογαριασμός χρησιμοποιείται. Όταν ένας προμηθευτής σταματήσει να χρησιμοποιεί την υπηρεσία, διαγράφουμε τα στοιχεία των παραγγελιών του εφόσον το ζητήσει.",
+            "Όσο ο λογαριασμός χρησιμοποιείται. Όταν ένας προμηθευτής σταματήσει να χρησιμοποιεί την υπηρεσία, διαγράφουμε τα στοιχεία των παραγγελιών του εφόσον το ζητήσει.",
           ],
         },
         {
-          h: "Τα δικαιώματά σας βάσει του GDPR",
+          h: "Τα δικαιώματά σας",
           p: [
-            "Μπορείτε να ζητήσετε να δείτε τα στοιχεία που διατηρούμε για εσάς, να διορθωθούν ή να διαγραφούν, να περιοριστεί η χρήση τους ή να εναντιωθείτε σε αυτήν, ή να λάβετε αντίγραφο. Επικοινωνήστε μαζί μας και θα σας απαντήσουμε.",
-            "Μπορείτε επίσης να υποβάλετε καταγγελία σε αρχή προστασίας δεδομένων: στην Ελλάδα, στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (dpa.gr)· στο Ηνωμένο Βασίλειο, στο Information Commissioner’s Office (ico.org.uk).",
+            "Μπορείτε να ζητήσετε να δείτε τα στοιχεία που διατηρούμε για εσάς, να διορθωθούν ή να διαγραφούν, να περιοριστεί η χρήση τους ή να εναντιωθείτε σε αυτήν, ή να λάβετε αντίγραφο. Μπορείτε επίσης να υποβάλετε καταγγελία στην αρμόδια αρχή προστασίας δεδομένων: στην Ελλάδα, στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (dpa.gr)· στο Ηνωμένο Βασίλειο, στο Information Commissioner’s Office (ico.org.uk).",
           ],
         },
-        { h: "Αλλαγές", p: ["Όταν αλλάζει αυτή η σελίδα, ενημερώνουμε την ημερομηνία στην αρχή της."] },
+        {
+          h: "Επικοινωνία και αλλαγές",
+          p: [
+            "Για οτιδήποτε αφορά τα δεδομένα σας, στείλτε μας email στη διεύθυνση που ακολουθεί. Όταν αλλάζει αυτή η σελίδα, ενημερώνουμε την ημερομηνία στην αρχή της.",
+          ],
+        },
       ],
     },
   },

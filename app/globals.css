@@ -1614,3 +1614,10 @@ html[lang="el"] #start h2 {
   color: #3f5a2a;
   text-decoration: none;
 }
+
+.info-mail {
+  margin-top: 32px !important;
+}
+.info-mail a {
+  color: #3f5a2a;
+}

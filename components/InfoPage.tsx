@@ -2,7 +2,7 @@ import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import type { Lang } from "@/lib/i18n";
 import { INFO, INFO_UI, type InfoSlug } from "@/lib/info";
-import { DEMO_URL } from "@/lib/site";
+import { CONTACT_EMAIL, DEMO_URL } from "@/lib/site";
 
 /** One of the plain pages the footer leads to (About, Contact, Privacy, Terms): the menu, a dark title band, the text, the footer. */
 export default function InfoPage({ lang, slug }: { lang: Lang; slug: InfoSlug }) {
@@ -57,6 +57,9 @@ export default function InfoPage({ lang, slug }: { lang: Lang; slug: InfoSlug })
               </a>
             </div>
           )}
+          <p className="info-mail">
+            {ui.email}: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          </p>
           <p className="info-back">
             <a href={base || "/"}>← {ui.back}</a>
           </p>
