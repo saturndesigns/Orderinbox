@@ -529,6 +529,27 @@ export function readHeading(text: string, customers: { code: string; name: L }[]
           if (customer) break;
         }
       }
+      // Said aloud, a name comes in any order and without its article: "Άγκυρα Ουζερί" for "Ουζερί Η Άγκυρα".
+      // Every word of the name, its kind included, has to be there, and only one customer may fit.
+      if (!customer) {
+        const said = new Set(plain(s).split(/[^\p{L}\p{N}]+/u));
+        const fits = customers.filter((c) =>
+          [c.name.en, c.name.el].some((n) => {
+            const words = plain(n)
+              .split(/[^\p{L}\p{N}]+/u)
+              .filter((w) => w.length >= 3 && w !== "the");
+            return words.length >= 2 && words.every((w) => said.has(w));
+          }),
+        );
+        if (fits.length === 1) {
+          const c = fits[0];
+          customer = c.code;
+          const words = [c.name.en, c.name.el]
+            .flatMap((n) => plain(n).split(/[^\p{L}\p{N}]+/u))
+            .filter(Boolean);
+          s = s.replace(whole(words.map(WORD).join("|")), " ");
+        }
+      }
       // One telling word is enough, but never inside a line that opens with an amount: "3 ελιές" is olives.
       if (!customer && !/^\s*\d/.test(s)) {
         for (const c of customers) {
