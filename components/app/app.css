@@ -3035,6 +3035,27 @@ a.oi-kpi:active {
   gap: 8px;
 }
 /* A code is always dark on white, whatever the page's colours, or a phone cannot read it. */
+/* Order Inbox's own contact, as it looks once saved. */
+.oi-contact {
+  border-radius: 12px;
+  box-shadow: var(--ring-in);
+  padding: 12px;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.oi-contact-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.oi-contact .oi-btn {
+  margin-top: 8px;
+  align-self: flex-start;
+}
 .oi-qr {
   width: 116px;
   height: 116px;
@@ -4864,4 +4885,20 @@ html.oi-under-sky {
   .oi-pop-search input {
     font-size: 16px;
   }
+}
+
+/* The contact's own button shows only on a phone, where the screen cannot be scanned. */
+.oi-contact a.oi-only-phone {
+  display: none;
+}
+@media (max-width: 699px) {
+  .oi-contact a.oi-only-phone {
+    display: inline-flex;
+  }
+}
+
+/* The contact code holds more than a link does, so it is drawn larger to stay easy to scan. */
+.oi-qr-card.is-contact .oi-qr {
+  width: 148px;
+  height: 148px;
 }

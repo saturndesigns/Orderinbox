@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import qrcode from "qrcode-generator";
 import type { T } from "@/lib/i18n";
 import { LINK_CODE, LINK_QR, sample, UNITS, product } from "@/lib/app/data";
+import { WA_CONTACT_NAME, WA_NUMBER_SHOWN, WA_VCARD } from "@/lib/inbound/wa-contact";
 import { PageHead, ViewLink, useApp } from "@/components/app/app";
 import Icon, { type IconName } from "@/components/app/Icon";
 import { Logo, SourceTile, StatusBadge } from "@/components/app/parts";
@@ -115,9 +116,52 @@ export function Chat() {
       </PageHead>
       <div className="oi-guide">
         <div className="oi-guide-steps">
-          <section className="oi-card oi-link-step is-now" aria-labelledby="oi-link-1">
+          {/* With WhatsApp set up, the first step is saving Order Inbox as a contact: a business that Meta has
+              not verified shows as a bare number, and a saved contact is what a person then picks by name. */}
+          {wa.on && (
+            <section
+              className={`oi-card oi-link-step${wa.phones.length ? "" : " is-now"}`}
+              aria-labelledby="oi-link-0"
+            >
+              <i className="oi-num" aria-hidden="true">
+                1
+              </i>
+              <div>
+                <h2 id="oi-link-0">{t("Save Order Inbox as a contact")}</h2>
+                <p className="oi-not-phone">
+                  {t("Scan with your phone’s camera. The contact opens, ready to save.")}
+                </p>
+                <p className="oi-only-phone">{t("Tap the button. The contact opens, ready to save.")}</p>
+                <div className="oi-qrs">
+                  <div className="oi-qr-card is-contact oi-not-phone">
+                    <Qr rows={qrRows(WA_VCARD)} label={t("QR code that saves Order Inbox as a contact")} />
+                  </div>
+                  <div className="oi-contact">
+                    <span className="oi-contact-who">
+                      <Logo mark={18} />
+                      <b>{WA_CONTACT_NAME}</b>
+                    </span>
+                    <span className="oi-sub oi-num">{WA_NUMBER_SHOWN}</span>
+                    <span className="oi-sub">useorderinbox.com</span>
+                    <a className="oi-btn is-small oi-only-phone" href="/api/whatsapp/contact">
+                      {t("Save contact")}
+                    </a>
+                  </div>
+                </div>
+                <span className="oi-sub">
+                  {t("iPhone: tap the banner, then “Create New Contact”, then “Done”.")}
+                  <br />
+                  {t("Android: tap the link, then “Save”.")}
+                </span>
+                <span className="oi-sub">
+                  {t("Once it’s saved, you find Order Inbox by name when you forward.")}
+                </span>
+              </div>
+            </section>
+          )}
+          <section className={`oi-card oi-link-step${wa.on ? "" : " is-now"}`} aria-labelledby="oi-link-1">
             <i className="oi-num" aria-hidden="true">
-              1
+              {wa.on ? 2 : 1}
             </i>
             <div>
               <h2 id="oi-link-1">{t("Open Order Inbox in the app you use")}</h2>
@@ -201,7 +245,7 @@ export function Chat() {
           </section>
           <section className="oi-card oi-link-step" aria-labelledby="oi-link-2">
             <i className="oi-num" aria-hidden="true">
-              2
+              {wa.on ? 3 : 2}
             </i>
             <div>
               <h2 id="oi-link-2">{t("Forward a customer’s order")}</h2>

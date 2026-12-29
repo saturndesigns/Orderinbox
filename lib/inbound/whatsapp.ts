@@ -12,10 +12,7 @@ import { MAX_IMAGE, MAX_PDF, MAX_SOUND } from "@/lib/inbound/media";
 import { identity } from "@/lib/inbound/sweep";
 import { supabaseConfig } from "@/lib/supabase/config";
 
-/** Order Inbox's WhatsApp number, digits only, as a wa.me link wants it. */
-export const WA_NUMBER = "306984562866";
-/** The same, as a person reads it. */
-export const WA_NUMBER_SHOWN = "+30 698 456 2866";
+export { WA_NUMBER, WA_NUMBER_SHOWN } from "@/lib/inbound/wa-contact";
 /** A linked phone, written as the sender of what it forwards. */
 export const WA_SENDER = /^wa-([0-9]{7,15})@in\.useorderinbox\.com$/;
 export const waSender = (phone: string) => `wa-${phone}@in.useorderinbox.com`;
