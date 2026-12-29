@@ -192,13 +192,12 @@ export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
         {
           h: "Other companies that handle it for us",
           p: [
-            "- Supabase: the database and stored files, held in the European Union (Frankfurt).",
-            "- Vercel: hosting for the site and the app, and the route by which orders reach the models named below.",
-            "- Resend: receiving and sending email, in the European Union.",
-            "- Anthropic: the language model that reads orders.",
-            "- ElevenLabs and OpenAI: turning voice notes into text.",
-            "- Google: sign-in, and demo bookings.",
-            "Some of these companies are based in the United States and may process information there.",
+            "We use a small number of service providers to run Order Inbox. They handle information only on our instructions:",
+            "- hosting and database providers, with the database and stored files held in the European Union;",
+            "- an email provider, for receiving and sending email;",
+            "- providers of the automated reading described above;",
+            "- a sign-in provider and a calendar provider, for logging in and for demo bookings.",
+            "Some of these providers are based outside the European Union and may process information there. A wholesaler using the service can ask us for the current list of providers at any time.",
           ],
         },
         {
@@ -275,13 +274,12 @@ export const INFO: Record<InfoSlug, Record<Lang, InfoText>> = {
         {
           h: "Άλλες εταιρείες που τα διαχειρίζονται για λογαριασμό μας",
           p: [
-            "- Supabase: η βάση δεδομένων και τα αποθηκευμένα αρχεία, εντός Ευρωπαϊκής Ένωσης (Φρανκφούρτη).",
-            "- Vercel: φιλοξενία του site και της εφαρμογής, και η διαδρομή από την οποία οι παραγγελίες φτάνουν στα μοντέλα που αναφέρονται παρακάτω.",
-            "- Resend: λήψη και αποστολή email, εντός Ευρωπαϊκής Ένωσης.",
-            "- Anthropic: το γλωσσικό μοντέλο που διαβάζει τις παραγγελίες.",
-            "- ElevenLabs και OpenAI: μετατροπή ηχητικών μηνυμάτων σε κείμενο.",
-            "- Google: σύνδεση και κρατήσεις demo.",
-            "Ορισμένες από αυτές τις εταιρείες έχουν έδρα στις Ηνωμένες Πολιτείες και ενδέχεται να επεξεργάζονται στοιχεία εκεί.",
+            "Για τη λειτουργία του Order Inbox χρησιμοποιούμε λίγους παρόχους υπηρεσιών. Διαχειρίζονται στοιχεία μόνο σύμφωνα με τις οδηγίες μας:",
+            "- παρόχους φιλοξενίας και βάσης δεδομένων, με τη βάση δεδομένων και τα αποθηκευμένα αρχεία εντός Ευρωπαϊκής Ένωσης·",
+            "- πάροχο email, για τη λήψη και την αποστολή μηνυμάτων·",
+            "- παρόχους της αυτόματης ανάγνωσης που περιγράφεται παραπάνω·",
+            "- πάροχο σύνδεσης και πάροχο ημερολογίου, για τη σύνδεση και τις κρατήσεις demo.",
+            "Ορισμένοι από αυτούς τους παρόχους έχουν έδρα εκτός Ευρωπαϊκής Ένωσης και ενδέχεται να επεξεργάζονται στοιχεία εκεί. Κάθε προμηθευτής που χρησιμοποιεί την υπηρεσία μπορεί να μας ζητήσει οποιαδήποτε στιγμή την τρέχουσα λίστα παρόχων.",
           ],
         },
         {
