@@ -2,7 +2,8 @@
 
 // How orders get in (Viber and WhatsApp, email) and where they go (SoftOne).
 // Nothing is connected yet: these screens say what each connection does and hold the place for it.
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import qrcode from "qrcode-generator";
 import type { T } from "@/lib/i18n";
 import { LINK_CODE, LINK_QR, sample, UNITS, product } from "@/lib/app/data";
 import { PageHead, ViewLink, useApp } from "@/components/app/app";
@@ -10,11 +11,90 @@ import Icon, { type IconName } from "@/components/app/Icon";
 import { Logo, SourceTile, StatusBadge } from "@/components/app/parts";
 import { copyText, fill, lineName, messageParts, qtyText, type Status } from "@/lib/app/logic";
 
+/** A link as the pattern of dark squares that a phone's camera reads. */
+function qrRows(text: string): string[] {
+  const qr = qrcode(0, "M");
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  return Array.from({ length: n }, (_, y) =>
+    Array.from({ length: n }, (_, x) => (qr.isDark(y, x) ? "1" : "0")).join(""),
+  );
+}
+
+/** A phone number as a person reads it: "+30 698 456 2866". */
+const phoneShown = (digits: string) =>
+  `+${digits.slice(0, 2)} ${digits.slice(2).replace(/(\d{3})(?=\d)/g, "$1 ")}`.trim();
+
+type WaLink = { on: boolean; number: string; phones: string[]; code?: string; link?: string };
+
+/**
+ * A signed-in person's WhatsApp link: the phones they have linked, and a fresh code to link one with. While the
+ * page is open it keeps asking, so the moment the code is sent from a phone the page says so.
+ */
+function useWhatsApp(real: boolean) {
+  const [wa, setWa] = useState<WaLink>({ on: false, number: "", phones: [] });
+  const look = useCallback(async () => {
+    try {
+      const res = await fetch("/api/whatsapp/link", { cache: "no-store" });
+      if (!res.ok) return;
+      const got = (await res.json()) as WaLink;
+      setWa((had) => ({ ...had, on: got.on, number: got.number, phones: got.phones ?? [] }));
+    } catch {
+      // Asked again in a moment.
+    }
+  }, []);
+  useEffect(() => {
+    if (!real) return;
+    void look();
+    const again = setInterval(() => document.visibilityState === "visible" && void look(), 5000);
+    return () => clearInterval(again);
+  }, [real, look]);
+  // One code for each visit to the page, asked for once WhatsApp is known to be set up.
+  useEffect(() => {
+    if (!wa.on || wa.code) return;
+    let gone = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/whatsapp/link", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+        });
+        if (!res.ok || gone) return;
+        const got = (await res.json()) as { code: string; link: string };
+        setWa((had) => ({ ...had, code: got.code, link: got.link }));
+      } catch {
+        // No code this time: the sample stays on screen.
+      }
+    })();
+    return () => {
+      gone = true;
+    };
+  }, [wa.on, wa.code]);
+  const unlink = async (phone: string) => {
+    try {
+      await fetch("/api/whatsapp/link", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+    } finally {
+      await look();
+    }
+  };
+  return { ...wa, unlink };
+}
+
 export function Chat() {
-  const { lang, t, say, soon, user } = useApp();
+  const { lang, t, say, soon, user, real } = useApp();
   const [copied, setCopied] = useState(false);
+  const wa = useWhatsApp(real);
+  // The real code, once there is one; until then, and in the open sample, the sample's.
+  const live = Boolean(wa.on && wa.code && wa.link);
+  const code = live ? wa.code! : LINK_CODE;
   const copy = async () => {
-    if (await copyText(LINK_CODE)) {
+    if (await copyText(code)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       say(t("Code copied"));
@@ -28,9 +108,9 @@ export function Chat() {
         title={t("Viber and WhatsApp")}
         note={t("Customers keep writing to you. You forward their order to Order Inbox.")}
       >
-        <span className="oi-badge is-idle">
+        <span className={`oi-badge ${wa.phones.length ? "is-ready" : "is-idle"}`}>
           <span className="oi-dot" aria-hidden="true" />
-          {t("Not linked yet")}
+          {wa.phones.length ? t("Linked") : t("Not linked yet")}
         </span>
       </PageHead>
       <div className="oi-guide">
@@ -42,40 +122,76 @@ export function Chat() {
             <div>
               <h2 id="oi-link-1">{t("Open Order Inbox in the app you use")}</h2>
               {/* A code is for a second screen. On the phone itself the same link is a button. */}
+              {wa.phones.map((phone) => (
+                <p className="oi-code" key={phone}>
+                  <span>{fill(t("WhatsApp is linked to {phone}."), { phone: phoneShown(phone) })}</span>
+                  <button type="button" className="oi-btn is-small" onClick={() => void wa.unlink(phone)}>
+                    {t("Remove")}
+                  </button>
+                </p>
+              ))}
               <p className="oi-not-phone">
-                {t(
-                  "Scan a code with your phone. The chat opens and your account is linked, with nothing to type.",
-                )}
+                {live
+                  ? t(
+                      "Scan the WhatsApp code with your phone. The chat opens with a code already written: press send, and your phone is linked.",
+                    )
+                  : t(
+                      "Scan a code with your phone. The chat opens and your account is linked, with nothing to type.",
+                    )}
               </p>
               <p className="oi-only-phone">
-                {t("Tap your app. The chat opens and your account is linked, with nothing to type.")}
+                {live
+                  ? t(
+                      "Tap WhatsApp. The chat opens with a code already written: press send, and your phone is linked.",
+                    )
+                  : t("Tap your app. The chat opens and your account is linked, with nothing to type.")}
               </p>
               <div className="oi-qrs">
                 {(["viber", "whatsapp"] as const).map((app) => {
                   const name = app === "viber" ? "Viber" : "WhatsApp";
+                  const mine = app === "whatsapp" && live;
                   return (
                     <div className="oi-qr-card" key={app}>
                       <Qr
-                        rows={LINK_QR[app]}
+                        rows={mine ? qrRows(wa.link!) : LINK_QR[app]}
                         label={fill(t("QR code that opens Order Inbox on {app}"), { app: name })}
                       />
                       <span className="oi-qr-name">
                         <SourceTile source={app} />
                         {name}
                       </span>
-                      <button type="button" className="oi-btn is-small oi-qr-open" onClick={soon}>
-                        {fill(t("Open in {app}"), { app: name })}
-                      </button>
+                      {mine ? (
+                        <a
+                          className="oi-btn is-small oi-qr-open"
+                          href={wa.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {fill(t("Open in {app}"), { app: name })}
+                        </a>
+                      ) : (
+                        <button type="button" className="oi-btn is-small oi-qr-open" onClick={soon}>
+                          {fill(t("Open in {app}"), { app: name })}
+                        </button>
+                      )}
                     </div>
                   );
                 })}
               </div>
-              <span className="oi-sub">{t("Sample codes. They don’t open a chat yet.")}</span>
+              <span className="oi-sub">
+                {live
+                  ? t("The Viber code is a sample. It doesn’t open a chat yet.")
+                  : t("Sample codes. They don’t open a chat yet.")}
+              </span>
               <details className="oi-fallback">
                 <summary>{t("It didn’t open?")}</summary>
-                <p>{t("Open the chat with Order Inbox yourself and send this code.")}</p>
+                <p>
+                  {live
+                    ? fill(t("Send this code on WhatsApp to {number}."), { number: wa.number })
+                    : t("Open the chat with Order Inbox yourself and send this code.")}
+                </p>
                 <div className="oi-code">
-                  <b className="oi-mono oi-num">{LINK_CODE}</b>
+                  <b className="oi-mono oi-num">{code}</b>
                   <button type="button" className="oi-btn is-small" onClick={copy}>
                     {copied ? t("Copied") : t("Copy")}
                   </button>

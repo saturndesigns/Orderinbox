@@ -18,6 +18,8 @@ export async function GET() {
     .select("email, confirmed_at")
     .eq("supplier_id", who.supplier)
     .eq("user_id", who.user)
+    // A linked WhatsApp phone is kept the same way, and is shown on its own page.
+    .not("email", "like", "wa-%@in.useorderinbox.com")
     .order("created_at");
   if (error) return answer({ on: true, login: who.email, addresses: [] }, 502);
   return answer({
@@ -34,7 +36,9 @@ export async function POST(request: Request) {
   if ("out" in who) return answer(null, 401);
   const body = await sent(request);
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!body || !EMAIL.test(email)) return answer({ result: "bad" }, 400);
+  // Order Inbox's own addresses are never a person's: a phone is linked with its code, not with an email.
+  if (!body || !EMAIL.test(email) || /@(in\.)?useorderinbox\.com$/.test(email))
+    return answer({ result: "bad" }, 400);
   const el = body.lang === "el";
   const token = randomBytes(32).toString("base64url");
   const { data, error } = await who.supabase.rpc("request_alias", {

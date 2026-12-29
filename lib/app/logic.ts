@@ -1055,7 +1055,8 @@ export function orderFromEmail(
   return {
     id,
     customer,
-    source: "email",
+    // What a linked phone forwarded to Order Inbox's WhatsApp number arrives as an email from that phone.
+    source: /^(?:.*<)?wa-[0-9]{7,15}@in\.useorderinbox\.com>?$/i.test(email.from.trim()) ? "whatsapp" : "email",
     received: now.slice(11),
     day: now.slice(0, 10),
     delivery: `${day}T${time}`,

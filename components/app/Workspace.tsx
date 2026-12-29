@@ -376,9 +376,11 @@ export default function Workspace({
           email: m.email,
           role: m.role,
           viber: false,
-          whatsapp: false,
+          // A linked WhatsApp phone is kept among a person's addresses, written wa-<number>@…: it is said as
+          // "linked", not listed as an email address.
+          whatsapp: m.addresses.some((a) => /^wa-\d+@in\.useorderinbox\.com$/.test(a)),
           you: m.id === got.you,
-          addresses: m.addresses,
+          addresses: m.addresses.filter((a) => !/^wa-\d+@in\.useorderinbox\.com$/.test(a)),
         })),
         ...((got.invites ?? []) as Invited[]).map((i) => ({
           id: `invite:${i.email}`,
