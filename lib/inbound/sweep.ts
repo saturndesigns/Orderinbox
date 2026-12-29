@@ -113,6 +113,30 @@ async function sweep(hint: string | null, given: string | null): Promise<Swept> 
   if (!asked?.ok || !Array.isArray(asked.take))
     return { ok: false, made: 0, why: "database", ...word(asked) };
 
+  // Whose address or linked phone each email came from, so the order can say who brought it in. Not knowing is
+  // no reason to hold an order back.
+  const broughtBy = new Map<string, string>();
+  for (const supplier of new Set(asked.take.map((t) => t.supplier_id))) {
+    const emails = asked.take
+      .filter((t) => t.supplier_id === supplier)
+      .flatMap((t) => here.find((h) => h.id === t.email_id)?.from ?? []);
+    try {
+      const res = await fetch(`${config.url}/functions/v1/whatsapp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: config.key, "x-vercel-oidc": token },
+        body: JSON.stringify({ do: "names", supplier, emails }),
+        signal: AbortSignal.timeout(8000),
+      });
+      const got = (await res.json()) as { ok?: boolean; names?: Record<string, unknown> };
+      if (got.ok && got.names)
+        for (const [email, name] of Object.entries(got.names))
+          if (typeof name === "string" && name.trim())
+            broughtBy.set(`${supplier}/${email}`, name.trim().slice(0, 80));
+    } catch {
+      // Left unsaid.
+    }
+  }
+
   // Read the same way a screen reads them, so an order is the same whoever makes it.
   const customers = sample("medium").customers;
   const orders: { supplier: string; number: string; data: Order }[] = [];
@@ -125,7 +149,12 @@ async function sweep(hint: string | null, given: string | null): Promise<Swept> 
     orders.push({
       supplier: t.supplier_id,
       number: t.order_number,
-      data: orderFromEmail(read.email, customers, PRODUCTS, cameIn(read.email.at), t.order_number),
+      data: {
+        ...orderFromEmail(read.email, customers, PRODUCTS, cameIn(read.email.at), t.order_number),
+        ...(broughtBy.has(`${t.supplier_id}/${item.from}`)
+          ? { by: broughtBy.get(`${t.supplier_id}/${item.from}`) }
+          : {}),
+      },
     });
   }
   let made = 0;

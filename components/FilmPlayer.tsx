@@ -85,7 +85,10 @@ export default function FilmPlayer({ file, label, play }: { file: string; label:
             }}
           >
             <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" fill="#fff" />
+              <path
+                d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"
+                fill="#fff"
+              />
             </svg>
           </span>
         </button>

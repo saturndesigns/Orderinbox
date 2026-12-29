@@ -66,7 +66,9 @@ export default function InfoPage({ lang, slug }: { lang: Lang; slug: InfoSlug })
         </div>
       </main>
       <div style={{ background: "#16150F", color: "#F5F3EE" }}>
-        <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "56px 32px 40px", boxSizing: "border-box" }}>
+        <div
+          style={{ maxWidth: "1200px", margin: "0 auto", padding: "56px 32px 40px", boxSizing: "border-box" }}
+        >
           <SiteFooter lang={lang} sub={slug} />
         </div>
       </div>

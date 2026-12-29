@@ -59,7 +59,9 @@ export default function HowItWorks({ lang, v }: { lang: Lang; v?: Variant }) {
           </h2>
         </div>
         <p style={{ flex: "1 1 280px", margin: "0", fontSize: "16px", color: "#5B584F" }}>
-          {t("Order Inbox works through every order the way your most experienced person would, in four steps.")}
+          {t(
+            "Order Inbox works through every order the way your most experienced person would, in four steps.",
+          )}
         </p>
       </div>
       <div>
@@ -3315,7 +3317,9 @@ export default function HowItWorks({ lang, v }: { lang: Lang; v?: Variant }) {
               </div>
               <div className="hd">
                 <span className="hd-l">{t("You decide")}</span>
-                <span className="hd-t">{t("One approval for the whole order. Nothing goes before that.")}</span>
+                <span className="hd-t">
+                  {t("One approval for the whole order. Nothing goes before that.")}
+                </span>
               </div>
             </div>
             <div

@@ -382,7 +382,18 @@ function Body({
   };
 
   const steps = [
-    { name: t("Received", "step"), sub: `${sourceOf(o, t)} · ${cameAt(o, lang)}`, state: "done" },
+    {
+      name: t("Received", "step"),
+      // Who brought it in: forwarded from their email or phone, or typed in here.
+      sub: [
+        sourceOf(o, t),
+        cameAt(o, lang),
+        o.by && fill(o.emailId ? t("forwarded by {name}") : t("added by {name}"), { name: o.by }),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      state: "done",
+    },
     {
       name: t("Read"),
       sub: fill(t(n === 1 ? "{n} line found · {time}" : "{n} lines found · {time}"), {
@@ -421,6 +432,7 @@ function Body({
           <h2 id="oi-drawer-title">{o.customer.name[lang]}</h2>
           <span className="oi-sub oi-num">
             {o.id} · {sourceOf(o, t)} · {cameAt(o, lang)}
+            {o.by ? ` · ${fill(t("by {name}"), { name: o.by })}` : ""}
           </span>
         </div>
         <button type="button" className="oi-iconbtn is-28" aria-label={t("Close")} onClick={onClose}>

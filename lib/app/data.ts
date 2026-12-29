@@ -306,6 +306,11 @@ export type Order = {
   discarded?: { why: DiscardReason; by: string; at: string };
   /** Set when a language model read the message's words. Absent when the app's own rules did. */
   readBy?: "model";
+  /**
+   * The team member who brought the order in, by name as it was then: whoever forwarded it from their email or
+   * their linked phone, or typed it in. Absent when that is not known.
+   */
+  by?: string;
   /** A file that came with the order: its rows are read into lines. The message can ask for more lines of its own. */
   attachment?: {
     name: L;

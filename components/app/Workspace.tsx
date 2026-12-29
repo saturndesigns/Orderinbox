@@ -1442,7 +1442,9 @@ export default function Workspace({
           // Orders read from real emails are numbered apart, so they never take the next number here.
           nextId={`ORD-${Math.max(...[...sample.orders, ...orders].filter((o) => !o.emailId && !kept.current.has(o.id)).map((o) => Number(o.id.slice(4)))) + 1}`}
           onClose={() => setNewOpen(false)}
-          onAdd={async (written) => {
+          onAdd={async (typed) => {
+            // Who typed it in is kept on the order, so a team can see who brought each one in.
+            const written: Order = { ...typed, by: user.name.en };
             let order = written;
             if (keeps) {
               // A real order takes its number from the database, so it is kept from the start.

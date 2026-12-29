@@ -427,6 +427,10 @@ const el: Dict = {
   "Customer cancelled": "Ακύρωση από τον πελάτη",
   "Just discard": "Απλώς απόρριψη",
   "by {name}": "από {name}",
+  "forwarded by {name}": "προώθηση από {name}",
+  "added by {name}": "προσθήκη από {name}",
+  "Created by": "Δημιουργήθηκε από",
+  Anyone: "Όλοι",
   "Keep the order": "Κράτησέ την",
   "{why} · by {name}": "{why} · από {name}",
   "Not sent to SoftOne. Out of the queue and the counts.":
