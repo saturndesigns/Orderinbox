@@ -139,7 +139,7 @@ const el: Dict = {
   "Next page": "Επόμενη σελίδα",
   Close: "Κλείσιμο",
   "Order lines": "Γραμμές παραγγελίας",
-  Sure: "Σίγουρο",
+  Sure: "Σωστό",
   Read: "Ανάγνωση",
   "{n} lines found · {time}": "Βρέθηκαν {n} γραμμές · {time}",
   "{n} line found · {time}": "Βρέθηκε {n} γραμμή · {time}",
