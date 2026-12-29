@@ -1,9 +1,8 @@
 import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/Closing";
 import gpt from "@/i18n/gpt/Closing";
-import LangSwitch from "@/components/LangSwitch";
+import SiteFooter from "@/components/SiteFooter";
 import Lines from "@/components/Lines";
-import { Mark } from "@/components/Mark";
 import { DEMO_URL } from "@/lib/site";
 
 /** Closing call to action and footer. */
@@ -113,65 +112,7 @@ export default function Closing({ lang, v }: { lang: Lang; v?: Variant }) {
             </div>
           </div>
         </div>
-        <footer
-          className="foot"
-          style={{
-            borderTop: "1px solid #3A382F",
-            paddingTop: "32px",
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "32px 64px",
-            justifyContent: "space-between",
-          }}
-        >
-          <div style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: "8px" }}>
-            <span
-              translate="no"
-              style={{
-                fontFamily: "'Noto Serif Display', 'EB Garamond', Georgia, serif",
-                fontSize: "24px",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "9px",
-              }}
-            >
-              <Mark size={22} />
-              Order Inbox
-            </span>
-            <span style={{ fontSize: "14px", color: "#C9C5B9" }}>
-              {t("Orders entered automatically, approved by you.")}
-            </span>
-          </div>
-          <nav aria-label={t("Product")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-              {t("Product")}
-            </div>
-            <a href="#how">{t("How it works")}</a>
-            <a href="#wholesalers">{t("Who it’s for")}</a>
-            <a href="#erp">{t("SoftOne and Pylon")}</a>
-            <a href="#faq">{t("Questions")}</a>
-          </nav>
-          <nav aria-label={t("Company")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-              {t("Company")}
-            </div>
-            <a href="#">{t("About")}</a>
-            <a href="#">{t("Contact")}</a>
-          </nav>
-          <nav aria-label={t("Legal")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-              {t("Legal")}
-            </div>
-            <a href="#">{t("Privacy")}</a>
-            <a href="#">{t("Terms")}</a>
-          </nav>
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <div className="lab" style={{ color: "#C9C5B9", marginBottom: "8px" }}>
-              {t("Language")}
-            </div>
-            <LangSwitch lang={lang} full />
-          </div>
-        </footer>
+        <SiteFooter lang={lang} v={v} />
       </div>
     </section>
   );

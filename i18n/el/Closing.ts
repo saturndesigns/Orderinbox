@@ -8,19 +8,6 @@ const el: Dict = {
     "Το Order Inbox διαβάζει κάθε μήνυμα και ετοιμάζει μόνο του το προσχέδιο στο SoftOne. Στείλτε μας τις παραγγελίες μίας ημέρας και δείτε το στην πράξη.",
   "Book a demo": "Ζητήστε demo",
   "See a sample order": "Δείτε ένα παράδειγμα",
-  "Orders entered automatically, approved by you.": "Οι παραγγελίες καταχωρούνται αυτόματα και εγκρίνονται από εσάς.",
-  Product: "Προϊόν",
-  "How it works": "Πώς λειτουργεί",
-  "Who it’s for": "Σε ποιους απευθύνεται",
-  "SoftOne and Pylon": "SoftOne και Pylon",
-  Questions: "Ερωτήσεις",
-  Company: "Ποιοι είμαστε",
-  About: "Το project μας",
-  Contact: "Επικοινωνία",
-  Legal: "Νομικά",
-  Privacy: "Πολιτική απορρήτου",
-  Terms: "Όροι χρήσης",
-  Language: "Γλώσσα",
 };
 
 export default el;

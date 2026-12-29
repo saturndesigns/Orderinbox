@@ -18,8 +18,10 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
  * Phones: logo, the language switch and "Log in" only; the section links are hidden and "Book a demo" moves to the pinned
  * button at the foot of the screen (StickyCta).
  */
-export default function SiteNav({ lang, v }: { lang: Lang; v?: Variant }) {
+export default function SiteNav({ lang, v, sub }: { lang: Lang; v?: Variant; sub?: string }) {
   const t = tr(lang, el, v && gpt);
+  // On a page other than the landing page (`sub` is its name) the logo and the section links lead back to it.
+  const home = sub ? (lang === "el" ? "/el" : "/") : "";
   // Someone already signed in sees a way back to their orders, not an invitation to log in. The page itself is
   // the same for everyone, so this is read from the browser's own sign-in cookie once the page is showing.
   const [signedIn, setSignedIn] = useState(false);
@@ -64,18 +66,18 @@ export default function SiteNav({ lang, v }: { lang: Lang; v?: Variant }) {
   return (
     <nav className="sitenav" aria-label={t("Main")}>
       <div className="sitenav-in">
-        <a className="brand" href="#" onClick={toTop} translate="no">
+        <a className="brand" href={home || "#"} onClick={sub ? undefined : toTop} translate="no">
           <Mark size={17} />
           Order Inbox
         </a>
         <div className="links d-only">
-          <a href="#how">{t("How it works")}</a>
-          <a href="#wholesalers">{t("Who it’s for")}</a>
-          <a href="#erp">{t("SoftOne and Pylon")}</a>
-          <a href="#faq">{t("Questions")}</a>
+          <a href={`${home}#how`}>{t("How it works")}</a>
+          <a href={`${home}#wholesalers`}>{t("Who it’s for")}</a>
+          <a href={`${home}#erp`}>{t("SoftOne and Pylon")}</a>
+          <a href={`${home}#faq`}>{t("Questions")}</a>
         </div>
         <span className="sp" />
-        <LangSwitch lang={lang} />
+        <LangSwitch lang={lang} page={sub} />
         <a className="btn login" href={lang === "el" ? "/el/app" : "/app"}>
           {signedIn ? (
             <>
