@@ -1,9 +1,10 @@
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/Problem";
+import gpt from "@/i18n/gpt/Problem";
 
 /** Four costs of typing orders by hand. */
-export default function Problem({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function Problem({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   return (
     <section
       id="problem"

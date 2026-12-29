@@ -11,34 +11,37 @@ import Numbers from "@/components/Numbers";
 import Erp from "@/components/Erp";
 import Questions from "@/components/Questions";
 import Closing from "@/components/Closing";
-import { tr, type Lang } from "@/lib/i18n";
+import VersionTag from "@/components/VersionTag";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/Landing";
+import gpt from "@/i18n/gpt/Landing";
 import { DEMO_URL } from "@/lib/site";
 
 const STICKY_WATCH = ["cta-hero", "cta-erp", "cta-close"];
 
-/** The whole landing page, in one language. English is served at / and Greek at /el. */
-export default function Landing({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+/** The whole landing page, in one language. English is served at / and Greek at /el; /el/chatgpt is the same page in a second Greek wording (v), linked from nowhere. */
+export default function Landing({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   return (
     <>
       <a className="skip" href="#main">
         {t("Skip to content")}
       </a>
-      <SiteNav lang={lang} />
+      <SiteNav lang={lang} v={v} />
       <main id="main">
-        <Hero lang={lang} />
-        <Film lang={lang} />
-        <Problem lang={lang} />
-        <BeforeAfter lang={lang} />
-        <HowItWorks lang={lang} />
-        <Outcomes lang={lang} />
-        <Audience lang={lang} />
-        <Numbers lang={lang} />
-        <Erp lang={lang} />
-        <Questions lang={lang} />
-        <Closing lang={lang} />
+        <Hero lang={lang} v={v} />
+        <Film lang={lang} v={v} />
+        <Problem lang={lang} v={v} />
+        <BeforeAfter lang={lang} v={v} />
+        <HowItWorks lang={lang} v={v} />
+        <Outcomes lang={lang} v={v} />
+        <Audience lang={lang} v={v} />
+        <Numbers lang={lang} v={v} />
+        <Erp lang={lang} v={v} />
+        <Questions lang={lang} v={v} />
+        <Closing lang={lang} v={v} />
       </main>
+      {(v || lang === "el") && <VersionTag v={v} />}
       <StickyCta href={DEMO_URL} watch={STICKY_WATCH} label={t("Book a demo")} />
     </>
   );

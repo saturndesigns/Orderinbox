@@ -1,9 +1,10 @@
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/Questions";
+import gpt from "@/i18n/gpt/Questions";
 
 /** Questions wholesalers ask first. */
-export default function Questions({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function Questions({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   return (
     <section id="faq" style={{ background: "#FFFFFF", borderTop: "1px solid #DBD7CC", overflow: "hidden" }}>
       <div

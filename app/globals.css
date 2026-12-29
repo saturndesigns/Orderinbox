@@ -1514,3 +1514,29 @@ html[lang="el"] #start h2 {
     animation: hero-fade 0.5s cubic-bezier(0.44, 0, 0.2, 0.99) 0.2s both;
   }
 }
+
+/* The switch between the two Greek wordings (VersionTag). */
+.vtag {
+  position: fixed;
+  left: 12px;
+  bottom: 84px;
+  z-index: 60;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #1c1e24e6;
+  box-shadow: 0 6px 20px #0000004d;
+  font: 600 12px/1 Inter, system-ui, sans-serif;
+}
+.vtag a,
+.vtag .on {
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: #ffffffb3;
+  text-decoration: none;
+}
+.vtag .on {
+  background: #fff;
+  color: #1c1e24;
+}

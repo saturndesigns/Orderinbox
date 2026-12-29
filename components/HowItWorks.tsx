@@ -1,14 +1,15 @@
 import ChannelMark from "@/components/ChannelMark";
 import { Mark } from "@/components/Mark";
 import TabsControl from "@/components/TabsControl";
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/HowItWorks";
+import gpt from "@/i18n/gpt/HowItWorks";
 /** Four tabs, each with a product screen: understands, matches, checks, posts. TabsControl runs them:
  * slow autoplay while on screen, pause under the pointer, and a chosen tab stays put.
  * Each caption splits the work in two: what Order Inbox handles and what you decide.
  * In each, a statue stands in the painting beside the screen (hidden on phones). */
-export default function HowItWorks({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function HowItWorks({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   return (
     <section
       id="how"

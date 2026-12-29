@@ -1,9 +1,10 @@
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/Outcomes";
+import gpt from "@/i18n/gpt/Outcomes";
 
 /** Three outcome cards with the marble objects. */
-export default function Outcomes({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function Outcomes({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   return (
     <section
       id="changes"
