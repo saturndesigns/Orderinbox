@@ -1,13 +1,14 @@
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/Closing";
+import gpt from "@/i18n/gpt/Closing";
 import LangSwitch from "@/components/LangSwitch";
 import Lines from "@/components/Lines";
 import { Mark } from "@/components/Mark";
 import { DEMO_URL } from "@/lib/site";
 
 /** Closing call to action and footer. */
-export default function Closing({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function Closing({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   return (
     <section id="start" style={{ background: "#16150F", color: "#F5F3EE" }}>
       <div

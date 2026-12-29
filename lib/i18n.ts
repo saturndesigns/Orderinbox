@@ -15,10 +15,14 @@ export const LANGS: { lang: Lang; path: string; short: string; name: string }[] 
 
 export type Dict = Record<string, string>;
 
-export function tr(lang: Lang, el: Dict) {
+/** A second Greek wording, kept beside the main one for comparison: i18n/gpt/<Component>.ts, at /el/chatgpt. */
+export type Variant = "gpt";
+
+export function tr(lang: Lang, el: Dict, over?: Dict | false) {
   return (text: string, note?: string): string => {
     if (lang !== "el") return text;
-    return el[note ? `${text} [${note}]` : text] ?? text;
+    const key = note ? `${text} [${note}]` : text;
+    return (over && over[key]) || el[key] || text;
   };
 }
 

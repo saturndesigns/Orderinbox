@@ -1,11 +1,12 @@
 import ChannelMark from "@/components/ChannelMark";
 import NumbersMotion from "@/components/NumbersMotion";
-import { tr, type Lang, type T } from "@/lib/i18n";
+import { tr, type Lang, type Variant, type T } from "@/lib/i18n";
 import el from "@/i18n/el/Numbers";
+import gpt from "@/i18n/gpt/Numbers";
 
 /** Three product facts on the sea at dusk. */
-export default function Numbers({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function Numbers({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   return (
     <section
       style={{

@@ -1,10 +1,11 @@
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/Film";
+import gpt from "@/i18n/gpt/Film";
 import FilmPlayer from "@/components/FilmPlayer";
 
 /** The short film of one order going from a message to an approved order. Each language has its own cut. */
-export default function Film({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function Film({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   const file = lang === "el" ? "promo-el" : "promo-en";
   return (
     <section

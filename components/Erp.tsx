@@ -1,11 +1,12 @@
 import BrandLogo from "@/components/BrandLogo";
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/Erp";
+import gpt from "@/i18n/gpt/Erp";
 import { DEMO_URL } from "@/lib/site";
 
 /** ERP band on the harbour painting. The two tiles show the official logos once the files are in public/brand. */
-export default function Erp({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function Erp({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   return (
     <section
       id="erp"

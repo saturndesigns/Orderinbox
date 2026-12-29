@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import ChannelMark from "@/components/ChannelMark";
-import { quote, tr, type Lang, type T } from "@/lib/i18n";
+import { quote, tr, type Lang, type Variant, type T } from "@/lib/i18n";
 import el from "@/i18n/el/Audience";
+import gpt from "@/i18n/gpt/Audience";
 
 /**
  * Who it's for: one card per kind of food wholesaler. Each shows a message the way a customer would send it
@@ -215,8 +216,8 @@ function OrderLine({ line, t }: { line: Line; t: T }) {
   );
 }
 
-export default function Audience({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function Audience({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   return (
     <section
       id="wholesalers"

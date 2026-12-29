@@ -1,12 +1,13 @@
 import LiveFeed from "@/components/LiveFeed";
 import Lines from "@/components/Lines";
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/Hero";
+import gpt from "@/i18n/gpt/Hero";
 import { DEMO_URL } from "@/lib/site";
 
 /** Full-bleed painted hero: headline, Hermes, and the live order feed in front of him (LiveFeed). The menu sits over it (SiteNav). */
-export default function Hero({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function Hero({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   return (
     <section
       className="hero"
@@ -167,7 +168,7 @@ export default function Hero({ lang }: { lang: Lang }) {
               "Marble statue of Hermes in a winged helmet, reading a phone and carrying a crate of fruit",
             )}
           />
-          <LiveFeed lang={lang} />
+          <LiveFeed lang={lang} v={v} />
         </div>
       </div>
     </section>

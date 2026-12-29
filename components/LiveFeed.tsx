@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ChannelMark from "@/components/ChannelMark";
-import { tr, type Lang, type T } from "@/lib/i18n";
+import { tr, type Lang, type Variant, type T } from "@/lib/i18n";
 import el from "@/i18n/el/LiveFeed";
+import gpt from "@/i18n/gpt/LiveFeed";
 
 /**
  * The order card in the hero, as a live feed that tells the product's story on a loop:
@@ -134,8 +135,8 @@ function meta(o: Order, t: T) {
   return `${t(o.lines)} · ${t("approved by Eleni")}`;
 }
 
-export default function LiveFeed({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function LiveFeed({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   // Where each new order lands: the first row of the list. Measured, not fixed, because the card's heading is
   // taller in some languages and on narrow screens, which moves the list down.
   const listRef = useRef<HTMLUListElement>(null);

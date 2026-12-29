@@ -3,12 +3,13 @@
 import ChannelMark from "@/components/ChannelMark";
 import { useEffect, useRef } from "react";
 import type { FormEvent, PointerEvent } from "react";
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/BeforeAfter";
+import gpt from "@/i18n/gpt/BeforeAfter";
 
 /** The same morning twice. The line sweeps by itself until the visitor drags it (or uses the arrow keys). */
-export default function BeforeAfter({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function BeforeAfter({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   // The sweep starts when the picture is scrolled into view, so the visitor sees it begin at the left.
   const frameRef = useRef<HTMLDivElement>(null);
   useEffect(() => {

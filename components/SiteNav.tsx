@@ -2,8 +2,9 @@
 
 import { useEffect, useLayoutEffect, useState } from "react";
 import type { MouseEvent } from "react";
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, type Lang, type Variant } from "@/lib/i18n";
 import el from "@/i18n/el/SiteNav";
+import gpt from "@/i18n/gpt/SiteNav";
 import LangSwitch from "@/components/LangSwitch";
 import { Mark } from "@/components/Mark";
 import { DEMO_URL } from "@/lib/site";
@@ -17,8 +18,8 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
  * Phones: logo, the language switch and "Log in" only; the section links are hidden and "Book a demo" moves to the pinned
  * button at the foot of the screen (StickyCta).
  */
-export default function SiteNav({ lang }: { lang: Lang }) {
-  const t = tr(lang, el);
+export default function SiteNav({ lang, v }: { lang: Lang; v?: Variant }) {
+  const t = tr(lang, el, v && gpt);
   // Someone already signed in sees a way back to their orders, not an invitation to log in. The page itself is
   // the same for everyone, so this is read from the browser's own sign-in cookie once the page is showing.
   const [signedIn, setSignedIn] = useState(false);
