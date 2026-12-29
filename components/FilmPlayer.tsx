@@ -7,7 +7,7 @@ type FullscreenVideo = HTMLVideoElement & {
   webkitRequestFullscreen?: () => void;
 };
 
-/** The film itself. Pressing play opens it full screen; leaving full screen pauses it. */
+/** The film itself. On a phone or tablet, pressing play opens it full screen; on a computer it plays where it is. */
 export default function FilmPlayer({ file, label, play }: { file: string; label: string; play: string }) {
   const ref = useRef<FullscreenVideo>(null);
   const [started, setStarted] = useState(false);
@@ -16,6 +16,8 @@ export default function FilmPlayer({ file, label, play }: { file: string; label:
     const v = ref.current;
     if (!v) return;
     if (document.fullscreenElement) return;
+    // Touch screens only: a small screen needs the whole of it, a computer's page already shows the film large.
+    if (!window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
     try {
       if (v.requestFullscreen) void v.requestFullscreen().catch(() => {});
       else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
