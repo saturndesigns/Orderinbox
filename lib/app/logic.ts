@@ -1003,7 +1003,7 @@ export function orderFromEmail(
     // Nobody the supplier knows by that name: the order is kept under the sender's, for a person to put right.
     // On WhatsApp there is no sender's name to keep it under, so it says what is still to be done.
     code: "?",
-    name: who ? { en: who, el: who } : { en: "Customer to confirm", el: "Πελάτης προς επιβεβαίωση" },
+    name: who ? { en: who, el: who } : { en: "New order", el: "Νέα παραγγελία" },
   };
   const day =
     inside.day ??
