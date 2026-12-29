@@ -38,7 +38,7 @@ export default function Film({ lang, v }: { lang: Lang; v?: Variant }) {
       </div>
       <FilmPlayer
         file={file}
-        label={t("A short film of Order Inbox reading an order and a person approving it. It has no sound.")}
+        label={t("A short film of Order Inbox reading an order and a person approving it.")}
         play={t("Play the film")}
       />
     </section>
