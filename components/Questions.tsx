@@ -113,7 +113,7 @@ export default function Questions({ lang, v }: { lang: Lang; v?: Variant }) {
                 lineHeight: "1.2",
               }}
             >
-              {t("What if the AI reads a line wrong?")}
+              {t("What if Order Inbox reads a line wrong?")}
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
               {t(
@@ -138,7 +138,7 @@ export default function Questions({ lang, v }: { lang: Lang; v?: Variant }) {
                 lineHeight: "1.2",
               }}
             >
-              {t("Does the AI send anything on its own?")}
+              {t("Does Order Inbox send anything on its own?")}
             </dt>
             <dd style={{ flex: "1.4 1 300px", margin: "0", fontSize: "15px", color: "#5B584F" }}>
               {t(

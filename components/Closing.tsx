@@ -56,7 +56,7 @@ export default function Closing({ lang, v }: { lang: Lang; v?: Variant }) {
                 letterSpacing: "-0.02em",
               }}
             >
-              <Lines text={t("AI enters the orders.\nYou just approve.")} />
+              <Lines text={t("Order entry, automated.\nYou just approve.")} />
             </h2>
           </div>
           <div
@@ -139,7 +139,7 @@ export default function Closing({ lang, v }: { lang: Lang; v?: Variant }) {
               Order Inbox
             </span>
             <span style={{ fontSize: "14px", color: "#C9C5B9" }}>
-              {t("Orders entered by AI, approved by you.")}
+              {t("Orders entered automatically, approved by you.")}
             </span>
           </div>
           <nav aria-label={t("Product")} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>

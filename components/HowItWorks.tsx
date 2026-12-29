@@ -59,7 +59,7 @@ export default function HowItWorks({ lang, v }: { lang: Lang; v?: Variant }) {
           </h2>
         </div>
         <p style={{ flex: "1 1 280px", margin: "0", fontSize: "16px", color: "#5B584F" }}>
-          {t("The AI works through every order the way your most experienced person would, in four steps.")}
+          {t("Order Inbox works through every order the way your most experienced person would, in four steps.")}
         </p>
       </div>
       <div>
@@ -341,7 +341,7 @@ export default function HowItWorks({ lang, v }: { lang: Lang; v?: Variant }) {
                 <span className="hd-l">{t("Order Inbox handles")}</span>
                 <span className="hd-t">
                   {t(
-                    "AI listens to voice notes and reads photos and handwriting, then splits them into order lines.",
+                    "Listens to voice notes and reads photos and handwriting, then splits them into order lines.",
                   )}
                 </span>
               </div>

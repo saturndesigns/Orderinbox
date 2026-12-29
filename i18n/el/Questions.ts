@@ -10,10 +10,10 @@ const el: Dict = {
   "What does my SoftOne need?": "Τι χρειάζεται από το SoftOne;",
   "A web account for Order Inbox and SoftOne’s Web Service Connector. If your SoftOne already talks to an e-shop or an app, you most likely have both. Your SoftOne partner can confirm.":
     "Χρειάζεστε έναν λογαριασμό web για το Order Inbox και το Web Service Connector του SoftOne. Αν το SoftOne σας συνδέεται ήδη με e-shop ή άλλη εφαρμογή, πιθανότατα τα έχετε ήδη και τα δύο. Ο συνεργάτης σας SoftOne μπορεί να το επιβεβαιώσει.",
-  "What if the AI reads a line wrong?": "Τι συμβαίνει αν το AI διαβάσει λάθος μια γραμμή;",
+  "What if Order Inbox reads a line wrong?": "Τι συμβαίνει αν το Order Inbox διαβάσει λάθος μια γραμμή;",
   "The original message sits beside every order, and lines it is unsure of are marked. Correct one and it remembers for that customer.":
     "Το αρχικό μήνυμα εμφανίζεται δίπλα σε κάθε παραγγελία και οι γραμμές για τις οποίες υπάρχει αμφιβολία επισημαίνονται. Μόλις διορθώσετε μία, το σύστημα τη θυμάται για τον συγκεκριμένο πελάτη.",
-  "Does the AI send anything on its own?": "Στέλνει το AI κάτι μόνο του;",
+  "Does Order Inbox send anything on its own?": "Στέλνει το Order Inbox κάτι μόνο του;",
   "No. It prepares the draft. Nothing reaches SoftOne or your customer until someone on your team approves it.":
     "Όχι. Ετοιμάζει το προσχέδιο. Τίποτα δεν φτάνει στο SoftOne ή στον πελάτη σας αν δεν το εγκρίνει κάποιος από την ομάδα σας.",
   "Do I have to confirm every line?": "Πρέπει να επιβεβαιώνω κάθε γραμμή;",
