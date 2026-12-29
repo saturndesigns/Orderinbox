@@ -271,6 +271,7 @@ export default function Picker<V extends string>({
   faceClass,
   searchLabel = "Search",
   noneLabel = "Nothing matches",
+  unset,
 }: {
   /** What is being chosen. Read out with the current choice; not shown. */
   label: string;
@@ -290,6 +291,8 @@ export default function Picker<V extends string>({
   /** The words of the search box a long list gets, in the screen's language. */
   searchLabel?: string;
   noneLabel?: string;
+  /** What the button says when the value is none of the choices: nothing is shown as chosen. */
+  unset?: string;
 }) {
   const id = useId();
   const { button, menu, open, setOpen, show: place, hide, justShut } = usePop();
@@ -302,10 +305,9 @@ export default function Picker<V extends string>({
   const q = plain(query.trim());
   if (searchable && q)
     choices = all.filter((c) => plain(`${c.name} ${c.meta ?? ""} ${c.also ?? ""}`).includes(q));
-  const chosenAll = Math.max(
-    0,
-    all.findIndex((c) => c.value === value),
-  );
+  const found = all.findIndex((c) => c.value === value);
+  const nothing = found < 0 && unset !== undefined;
+  const chosenAll = Math.max(0, found);
   // A very long list is not laid out whole: the first of what matches is shown, and typing narrows it. The one
   // already chosen is kept in sight.
   const matched = choices.length;
@@ -384,7 +386,7 @@ export default function Picker<V extends string>({
         <span className="oi-sr">{label}: </span>
         {face ?? (
           <>
-            <span className="oi-clip">{all[chosenAll].name}</span>
+            <span className="oi-clip">{nothing ? unset : all[chosenAll].name}</span>
             <Icon name="down" size={13} stroke={2.2} />
           </>
         )}
@@ -427,7 +429,7 @@ export default function Picker<V extends string>({
             key={c.value}
             id={`${id}-${i}`}
             role="option"
-            aria-selected={i === chosen}
+            aria-selected={!nothing && i === chosen}
             className={i === active ? "is-active" : undefined}
             onPointerMove={() => setActive(i)}
             onClick={() => pick(c.value)}
@@ -435,7 +437,7 @@ export default function Picker<V extends string>({
             {c.lead}
             <span>{c.name}</span>
             {c.meta !== undefined && <span className="oi-sub oi-num">{c.meta}</span>}
-            {i === chosen && <Icon name="check" size={13} stroke={2.4} />}
+            {!nothing && i === chosen && <Icon name="check" size={13} stroke={2.4} />}
           </div>
         ))}
         {matched > choices.length && (

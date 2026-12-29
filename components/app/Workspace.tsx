@@ -968,23 +968,6 @@ export default function Workspace({
     .sort((a, b) => Number(isLate(b)) - Number(isLate(a)) || a.delivery.localeCompare(b.delivery));
   const overdueNow = needsNow.filter(isLate);
   const reviewNow = needsNow.filter((o) => !isLate(o));
-  /** One order that needs a person: who, why, and when it is due. */
-  const needsRow = (o: Order) => {
-    const w = when(o.delivery, lang);
-    const status = statusOf(o);
-    const late = isLate(o);
-    return {
-      id: `needs/${o.id}`,
-      name: o.customer.name[lang],
-      note: `${late ? t("Overdue") : status === "missing" ? t("Not found") : t("Needs review")} · ${w.day} ${w.month} · ${w.time}`,
-      tone: late || status === "missing" ? "is-missing" : "is-review",
-      meta: cameAt(o, lang),
-      lead: <SourceTile source={o.source} large />,
-      run: () => setOpenId(o.id),
-    };
-  };
-  // The rest of the feed, without the overdue rows already said above.
-  const latest = feed.filter((item) => item.kind !== "overdue");
   const feedRow = (item: FeedItem) => {
     const base = { id: item.id, unread: unread.includes(item), meta: sinceText(item.at, deskNow(), lang, t) };
     const due = (o: Order) => {
@@ -1082,15 +1065,10 @@ export default function Workspace({
       onShut={markSeen}
       empty={t("Nothing needs you, and nothing new in the last 30 days.")}
       actions={[
-        // What needs a person is always first and in sight: overdue orders, then those to review, soonest
-        // delivery first. Each row says who, why and when it is due.
-        ...(needsNow.length > 0
-          ? [{ name: t("Needs you"), id: "label/needs", label: true, count: needsNow.length, run: () => {} }]
-          : []),
-        // Overdue orders and orders to review each get their own room, so many of one never hide the other:
-        // up to three of each by name, then a button to the queue for the rest of that kind.
-        ...overdueNow.slice(0, 3).map(needsRow),
-        ...(overdueNow.length > 3
+        // One list, newest first: what came in, what was sent or discarded, what went overdue. Each row says
+        // where it stands. What is still waiting on someone is counted on the bell and reached from the foot.
+        ...feed.map(feedRow),
+        ...(overdueNow.length > 0
           ? [
               {
                 id: "needs/overdue",
@@ -1100,8 +1078,7 @@ export default function Workspace({
               },
             ]
           : []),
-        ...reviewNow.slice(0, 3).map(needsRow),
-        ...(reviewNow.length > 3
+        ...(reviewNow.length > 0
           ? [
               {
                 id: "needs/review",
@@ -1111,10 +1088,6 @@ export default function Workspace({
               },
             ]
           : []),
-        ...(latest.length > 0 && needsNow.length > 0
-          ? [{ name: t("Latest"), id: "label/latest", label: true, run: () => {} }]
-          : []),
-        ...latest.map(feedRow),
       ]}
     >
       <Icon name="bell" />

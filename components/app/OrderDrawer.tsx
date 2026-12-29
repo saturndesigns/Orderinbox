@@ -610,6 +610,7 @@ function Body({
                   searchLabel={t("Search")}
                   noneLabel={t("Nothing matches")}
                   value={o.customer.code}
+                  unset={t("Choose a customer")}
                   onChange={onCustomer}
                   choices={[...customers]
                     .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang))
@@ -625,7 +626,7 @@ function Body({
           </div>
           <div>
             <dt>{t("Customer code")}</dt>
-            <dd className="oi-num">{o.customer.code}</dd>
+            <dd className="oi-num">{o.customer.code === "?" ? "—" : o.customer.code}</dd>
           </div>
           {o.erpNo && (
             <div>
