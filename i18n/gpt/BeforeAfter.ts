@@ -29,7 +29,7 @@ const gpt: Dict = {
   "Order desk": "Order desk",
   "RE: did you get our order??": "ΑΠ: λάβατε την παραγγελία μας;;",
   "Call Platanos back!! which oil?": "Καλέστε ξανά τον Πλάτανο!! Ποιο λάδι;",
-  "Orders in every app, and one tired desk.": "Παραγγελίες σε κάθε εφαρμογή και ένα εξαντλημένο γραφείο.",
+  "Orders scattered everywhere. Someone has to type them all in.": "Παραγγελίες σε κάθε εφαρμογή και ένα εξαντλημένο γραφείο.",
   "Drag to compare before and after": "Σύρετε για να συγκρίνετε την κατάσταση πριν και μετά",
 };
 

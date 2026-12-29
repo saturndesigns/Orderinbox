@@ -1348,7 +1348,7 @@ export default function BeforeAfter({ lang, v }: { lang: Lang; v?: Variant }) {
                 lineHeight: "1.1",
               }}
             >
-              {t("Orders in every app, and one tired desk.")}
+              {t("Orders scattered everywhere. Someone has to type them all in.")}
             </div>
           </div>
         </div>
