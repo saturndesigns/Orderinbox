@@ -352,6 +352,18 @@ export function ListSearch({ label }: { label: string }) {
         placeholder={label}
         aria-label={label}
         onChange={(e) => setQuery(e.target.value)}
+        // On a phone the keyboard comes up over the lower half of the screen, and the browser brings the box
+        // only just above it, where its own bars cover it. Once the keyboard is up, the box is moved to the top
+        // of what can be seen, with what it finds in view beneath it.
+        onFocus={(e) => {
+          if (!window.matchMedia("(pointer: coarse)").matches) return;
+          const box = e.currentTarget;
+          setTimeout(() => {
+            if (document.activeElement !== box) return;
+            const top = box.getBoundingClientRect().top - (window.visualViewport?.offsetTop ?? 0);
+            if (Math.abs(top - 96) > 8) window.scrollBy({ top: top - 96, behavior: "smooth" });
+          }, 380);
+        }}
       />
     </label>
   );
