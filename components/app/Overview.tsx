@@ -203,14 +203,18 @@ export default function Overview() {
           <Kpi
             icon="inbox"
             tone="g-teal"
-            name={t("Orders today")}
+            name={t("Received today")}
             value={shown.length}
             change={percent(shown.length, lastWeek.orders)}
             keepNote
-            // How far through them the day is: what has gone to the ERP, and what is still to go.
-            note={left === 0 && shown.length > 0 ? t("all sent") : fill(t("{n} left to send"), { n: left })}
-            to="sent"
-            params={{ span: "today" }}
+            // How far through them the day is: what has gone to the ERP, and what is still to go. It opens no
+            // list: the number is everything that came in, and no one list holds both the sent and the unsent;
+            // today's orders are listed just below.
+            note={
+              left === 0 && shown.length > 0
+                ? t("all sent")
+                : fill(t("{sent} sent · {n} left"), { sent: shown.length - left, n: left })
+            }
           />
         ) : (
           <Kpi icon="inbox" tone="g-blue" name={t("Orders")} value={shown.length} note={rangeName[range]} />
