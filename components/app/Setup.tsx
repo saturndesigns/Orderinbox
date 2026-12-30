@@ -24,10 +24,24 @@ function qrRows(text: string): string[] {
 }
 
 /** A phone number as a person reads it: "+30 698 456 2866". */
+/** A phone number as people write it: Greek and British mobiles in their usual groups, others plainly. */
 const phoneShown = (digits: string) =>
-  `+${digits.slice(0, 2)} ${digits.slice(2).replace(/(\d{3})(?=\d)/g, "$1 ")}`.trim();
+  /^30\d{10}$/.test(digits)
+    ? `+30 ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`
+    : /^44\d{10}$/.test(digits)
+      ? `+44 ${digits.slice(2, 6)} ${digits.slice(6)}`
+      : `+${digits}`;
 
-type WaLink = { on: boolean; number: string; phones: string[]; code?: string; link?: string };
+type WaLink = {
+  on: boolean;
+  number: string;
+  phones: string[];
+  code?: string;
+  link?: string;
+  /** Set once the first answer is in, and once a code has been asked for: the page waits for both to settle. */
+  known?: boolean;
+  tried?: boolean;
+};
 
 /**
  * A signed-in person's WhatsApp link: the phones they have linked, and a fresh code to link one with. While the
@@ -38,11 +52,12 @@ function useWhatsApp(real: boolean) {
   const look = useCallback(async () => {
     try {
       const res = await fetch("/api/whatsapp/link", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) return setWa((had) => ({ ...had, known: true }));
       const got = (await res.json()) as WaLink;
-      setWa((had) => ({ ...had, on: got.on, number: got.number, phones: got.phones ?? [] }));
+      setWa((had) => ({ ...had, on: got.on, number: got.number, phones: got.phones ?? [], known: true }));
     } catch {
-      // Asked again in a moment.
+      // Asked again in a moment. The page stops waiting all the same.
+      setWa((had) => ({ ...had, known: true }));
     }
   }, []);
   useEffect(() => {
@@ -62,11 +77,13 @@ function useWhatsApp(real: boolean) {
           headers: { "Content-Type": "application/json" },
           body: "{}",
         });
-        if (!res.ok || gone) return;
+        if (gone) return;
+        if (!res.ok) return setWa((had) => ({ ...had, tried: true }));
         const got = (await res.json()) as { code: string; link: string };
-        setWa((had) => ({ ...had, code: got.code, link: got.link }));
+        setWa((had) => ({ ...had, code: got.code, link: got.link, tried: true }));
       } catch {
         // No code this time: the sample stays on screen.
+        if (!gone) setWa((had) => ({ ...had, tried: true }));
       }
     })();
     return () => {
@@ -97,6 +114,9 @@ export function Chat() {
   // The real code, once there is one; until then, and in the open sample, the sample's.
   const live = Boolean(wa.on && wa.code && wa.link);
   const code = live ? wa.code! : LINK_CODE;
+  // A signed-in person's page is drawn once, when what it has to say is known: whether WhatsApp is set up,
+  // which phones are linked, and the code. Drawn sooner, it would change two or three times as each came in.
+  const settled = !real || Boolean(wa.known && (!wa.on || wa.tried));
   const copy = async () => {
     if (await copyText(code)) {
       setCopied(true);
@@ -112,13 +132,15 @@ export function Chat() {
         title={t("Viber and WhatsApp")}
         note={t("Customers keep writing to you. You forward their order to Order Inbox.")}
       >
-        <span className={`oi-badge ${wa.phones.length ? "is-ready" : "is-idle"}`}>
-          <span className="oi-dot" aria-hidden="true" />
-          {wa.phones.length ? t("Linked") : t("Not linked yet")}
-        </span>
+        {settled && (
+          <span className={`oi-badge ${wa.phones.length ? "is-ready" : "is-idle"}`}>
+            <span className="oi-dot" aria-hidden="true" />
+            {wa.phones.length ? t("Linked") : t("Not linked yet")}
+          </span>
+        )}
       </PageHead>
       <div className="oi-guide">
-        <div className="oi-guide-steps">
+        <div className={settled ? "oi-guide-steps" : "oi-guide-steps is-waiting"} aria-busy={!settled}>
           {/* With WhatsApp set up, the first step is saving Order Inbox as a contact: a business that Meta has
               not verified shows as a bare number, and a saved contact is what a person then picks by name. */}
           {wa.on && (
