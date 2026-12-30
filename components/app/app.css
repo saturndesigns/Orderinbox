@@ -4896,3 +4896,21 @@ html.oi-under-sky {
     display: inline-flex;
   }
 }
+
+/* A channel that is not open yet: its code is there in outline only, with nothing to scan. */
+.oi-qr-card.is-soon .oi-qr {
+  opacity: 0.16;
+  filter: blur(1.5px);
+}
+.oi-qr-card.is-soon .oi-qr-name {
+  color: var(--muted);
+}
+
+/* The link steps while what they have to say is still on its way: their room is kept, and nothing is shown
+   that would change a moment later. */
+.oi-guide-steps.is-waiting {
+  min-height: 560px;
+}
+.oi-guide-steps.is-waiting > * {
+  visibility: hidden;
+}
