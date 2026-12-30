@@ -1,4 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"]
+  "regions": ["fra1"],
+  "functions": {
+    "app/api/whatsapp/tick/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "whatsapp-drafts": {
+      "schedule": "* * * * *",
+      "function": "api/whatsapp/tick"
+    }
+  }
 }

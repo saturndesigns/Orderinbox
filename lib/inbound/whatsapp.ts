@@ -547,10 +547,11 @@ async function tapped(
 let ticked = 0;
 /**
  * Looks after drafts left alone: one reminder after ten minutes, and after thirty the order is made anyway, and
- * the person told. Called whenever the app is nudged; it asks the database at most once a minute.
+ * the person told. Called every minute by the schedule, and whenever the app is nudged; a nudge asks the
+ * database at most once a minute, the schedule always asks.
  */
-export async function waTick(config: Config): Promise<number> {
-  if (Date.now() - ticked < 60_000) return 0;
+export async function waTick(config: Config, always = false): Promise<number> {
+  if (!always && Date.now() - ticked < 60_000) return 0;
   ticked = Date.now();
   const got = await ask({ do: "due" });
   let did = 0;
