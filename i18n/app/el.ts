@@ -493,6 +493,7 @@ const el: Dict = {
   "Tap WhatsApp. The chat opens with a code already written: press send, and your phone is linked.":
     "Πάτησε το WhatsApp. Η συνομιλία ανοίγει με έναν κωδικό ήδη γραμμένο: πάτησε αποστολή και το κινητό σου συνδέεται.",
   "Coming soon": "Έρχεται σύντομα",
+  "Mark all as read": "Σήμανση όλων ως αναγνωσμένων",
   "{app}: coming soon": "{app}: έρχεται σύντομα",
   "Send this code on WhatsApp to {number}.": "Στείλε αυτόν τον κωδικό στο WhatsApp, στο {number}.",
   "Select the code to copy it": "Επίλεξε τον κωδικό για να τον αντιγράψεις",
