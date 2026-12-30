@@ -363,6 +363,8 @@ export default function Overview() {
           perPage={5}
           tabs={["all", "review", "ready", "sent"]}
           inAddress
+          // The one that has just come in is at the top, so the list is seen to move as orders arrive.
+          newest
         />
       ) : (
         <OrderList
