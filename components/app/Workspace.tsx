@@ -1003,10 +1003,22 @@ export default function Workspace({
   // matters because an order is timed by when its email came, which can be a minute before it lands here.
   if (known.current === null && seen !== null && ordersState === "ready")
     known.current = new Set(feed.map((item) => item.id));
+  // The number stays one a person can act on, and works the same for every company, the demo one included. An
+  // item counts as unopened only if it needs someone (an order to review or with nothing found, one gone
+  // overdue, an email held) and is less than a day old. Orders read cleanly and what colleagues did are listed,
+  // but ask nothing of anyone, so they carry no dot and add nothing to the number.
+  const dayAgo = new Date(Date.parse(`${deskNow()}:00Z`) - 86_400_000).toISOString().slice(0, 16);
+  const counts = (item: FeedItem) =>
+    item.at >= dayAgo &&
+    (item.kind === "held" ||
+      item.kind === "overdue" ||
+      (item.kind === "new" && needsYou(item.order)) ||
+      (item.kind === "many" && item.orders.some(needsYou)));
   const unread = feed.filter(
     (item) =>
-      isUnread(item, seen, readIds.current) ||
-      (known.current !== null && !known.current.has(item.id) && !readIds.current.has(item.id)),
+      counts(item) &&
+      (isUnread(item, seen, readIds.current) ||
+        (known.current !== null && !known.current.has(item.id) && !readIds.current.has(item.id))),
   );
   // What needs a person now: an order not sent whose delivery has passed, or one to review. Overdue first, then
   // soonest delivery. These head the bell whether or not they are new, so nothing urgent sits behind a tab.

@@ -29,7 +29,7 @@ const el: Dict = {
   Today: "Σήμερα",
   Tomorrow: "Αύριο",
   "Send {n} ready": "Αποστολή {n} έτοιμων",
-  "Orders today": "Παραγγελίες σήμερα",
+  "Received today": "Ελήφθησαν σήμερα",
   "from {n} customers": "από {n} πελάτες",
   "from {n} customer": "από {n} πελάτη",
   "Changes are against the same day last week, by this time.":
@@ -499,7 +499,7 @@ const el: Dict = {
   "next {time}": "επόμενη {time}",
   "nothing due": "καμία τώρα",
   "all sent": "όλες στάλθηκαν",
-  "{n} left to send": "απομένουν {n}",
+  "{sent} sent · {n} left": "{sent} στάλθηκαν · {n} απομένουν",
   "Time to send": "Χρόνος έως την αποστολή",
   "typical, arrival to SoftOne": "τυπικός, από τη λήψη έως το SoftOne",
   "{app}: coming soon": "{app}: έρχεται σύντομα",
