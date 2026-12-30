@@ -176,14 +176,29 @@ export function Chat() {
                     </a>
                   </div>
                 </div>
-                <span className="oi-sub">
-                  {t("iPhone: tap the banner, then “Create New Contact”, then “Done”.")}
-                  <br />
-                  {t("Android: tap the link, then “Save”.")}
-                </span>
-                <span className="oi-sub">
-                  {t("Once it’s saved, you find Order Inbox by name when you forward.")}
-                </span>
+                {/* What to press once the contact opens, set apart so it is not read past: this is the part people
+                    miss, and without it the contact is looked at and never saved. */}
+                <div className="oi-howto">
+                  <b>{t("Then save it on your phone")}</b>
+                  <ul>
+                    <li>
+                      <span className="oi-howto-os">iPhone</span>
+                      <span className="oi-howto-steps">
+                        <span>{t("Tap the banner")}</span>
+                        <span>{t("Create New Contact")}</span>
+                        <span>{t("Done")}</span>
+                      </span>
+                    </li>
+                    <li>
+                      <span className="oi-howto-os">Android</span>
+                      <span className="oi-howto-steps">
+                        <span>{t("Tap the link")}</span>
+                        <span>{t("Save")}</span>
+                      </span>
+                    </li>
+                  </ul>
+                  <p>{t("Once it’s saved, you find Order Inbox by name when you forward.")}</p>
+                </div>
               </div>
             </section>
           )}

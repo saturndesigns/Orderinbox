@@ -482,9 +482,12 @@ const el: Dict = {
     "Πάτησε το κουμπί. Η επαφή ανοίγει, έτοιμη για αποθήκευση.",
   "QR code that saves Order Inbox as a contact": "Κωδικός QR που αποθηκεύει το Order Inbox ως επαφή",
   "Save contact": "Αποθήκευση επαφής",
-  "iPhone: tap the banner, then “Create New Contact”, then “Done”.":
-    "iPhone: πάτησε την ειδοποίηση, μετά «Δημιουργία νέας επαφής» και «Τέλος».",
-  "Android: tap the link, then “Save”.": "Android: πάτησε τον σύνδεσμο και μετά «Αποθήκευση».",
+  "Then save it on your phone": "Μετά, αποθήκευσέ το στο κινητό σου",
+  "Tap the banner": "Πάτησε την ειδοποίηση",
+  "Create New Contact": "Δημιουργία νέας επαφής",
+  "Done": "Τέλος",
+  "Tap the link": "Πάτησε τον σύνδεσμο",
+  "Save": "Αποθήκευση",
   "Once it’s saved, you find Order Inbox by name when you forward.":
     "Μόλις αποθηκευτεί, βρίσκεις το Order Inbox με το όνομά του όταν προωθείς.",
   "WhatsApp is linked to {phone}.": "Το WhatsApp είναι συνδεδεμένο με το {phone}.",
