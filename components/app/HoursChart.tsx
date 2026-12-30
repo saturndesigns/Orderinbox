@@ -21,6 +21,17 @@ function scale(rows: Slot[]) {
   return Array.from({ length: top / step + 1 }, (_, i) => i * step);
 }
 
+/** Which bars get a time under them: whole hours where the bars are half hours, then every second or third of
+ *  those, until the labels sit clear of each other in the width there is. Each label needs about 46px. */
+function labels(rows: Slot[], width: number) {
+  const all = rows.map((r) => r.label);
+  const onHour = all.filter((l) => /:00$/.test(l));
+  const from = onHour.length >= 2 && onHour.length < all.length ? onHour : all;
+  const fit = Math.max(2, Math.floor((width > 0 ? width - 40 : 46 * from.length) / 46));
+  const every = Math.max(1, Math.ceil(from.length / fit));
+  return from.filter((_, i) => i % every === 0);
+}
+
 /** One readout for the half hour under the pointer: the figure first, then what it counts. */
 function Readout({ row, names }: { row: Slot | undefined; names: Names }) {
   if (!row) return null;
@@ -45,8 +56,11 @@ export default function HoursChart({
   rows,
   names,
   narrow = false,
+  width = 0,
 }: {
   rows: Slot[];
+  /** The width the chart is drawn in, in pixels, so its time labels can be thinned to fit. */
+  width?: number;
   names: Names;
   /** A phone-wide chart: fuller bars, a slimmer scale, and a readout that stays where it was tapped. */
   narrow?: boolean;
@@ -72,8 +86,8 @@ export default function HoursChart({
         dataKey="label"
         tickLine={false}
         tickMargin={8}
-        minTickGap={narrow ? 2 : 6}
-        interval={narrow ? "preserveStartEnd" : undefined}
+        ticks={labels(rows, width)}
+        interval={0}
         tick={INK}
       />
       <YAxis

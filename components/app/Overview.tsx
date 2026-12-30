@@ -334,6 +334,7 @@ export default function Overview() {
             <HoursChart
               rows={plot.rows}
               narrow={narrow}
+              width={plotWidth}
               names={{ received: t("Received"), sent: t("Sent") }}
             />
           </div>
