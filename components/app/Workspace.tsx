@@ -1104,12 +1104,6 @@ export default function Workspace({
       )}
     </Menu>
   );
-  const searchable = loaded && view !== "softone" && view !== "help";
-  const focusSearch = () => {
-    const box = document.querySelector<HTMLInputElement>("[data-list-search]");
-    box?.scrollIntoView({ block: "center" });
-    box?.focus({ preventScroll: true });
-  };
   // The person's own settings, language among them, open from their initial.
   const you = (
     <ViewLink to="settings" className="oi-avatar" aria-label={t("Your settings")} title={t("Your settings")}>
@@ -1159,11 +1153,6 @@ export default function Workspace({
               <Logo mark={16} />
               <b>Order Inbox</b>
             </ViewLink>
-            {searchable && (
-              <button type="button" className="oi-iconbtn" aria-label={t("Search")} onClick={focusSearch}>
-                <Icon name="search" />
-              </button>
-            )}
             {bell}
             {you}
           </header>
@@ -1214,28 +1203,6 @@ export default function Workspace({
               </ol>
             </nav>
             <span className="oi-topright">
-              {searchable && (
-                <>
-                  <label className="oi-field">
-                    <Icon name="search" />
-                    <input
-                      type="search"
-                      value={query}
-                      placeholder={t("Search")}
-                      aria-label={t("Search")}
-                      onChange={(e) => setQuery(e.target.value)}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="oi-iconbtn oi-only-narrow"
-                    aria-label={t("Search")}
-                    onClick={focusSearch}
-                  >
-                    <Icon name="search" />
-                  </button>
-                </>
-              )}
               {bell}
               {you}
             </span>

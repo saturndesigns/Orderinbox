@@ -339,7 +339,7 @@ export function Pager({
   );
 }
 
-/** The search box of a list. It shows and changes the same text as the search in the top bar. */
+/** The search box of a list. Each list has its own; there is no search in the top bar. */
 export function ListSearch({ label }: { label: string }) {
   const { query, setQuery } = useApp();
   return (
