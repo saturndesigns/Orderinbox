@@ -61,12 +61,25 @@ type Db = NonNullable<Awaited<ReturnType<typeof createSupabaseServer>>>;
  */
 export async function sendersOf(supabase: Db, supplier: string) {
   const [team, linked, ignored] = await Promise.all([
-    supabase.from("members").select("email").eq("supplier_id", supplier),
-    supabase.from("senders").select("email").eq("supplier_id", supplier).not("confirmed_at", "is", null),
+    supabase.from("members").select("email, name, user_id").eq("supplier_id", supplier),
+    supabase
+      .from("senders")
+      .select("email, user_id")
+      .eq("supplier_id", supplier)
+      .not("confirmed_at", "is", null),
     supabase.from("ignored_emails").select("email_id").eq("supplier_id", supplier),
   ]);
   if (team.error || linked.error || ignored.error) return null;
+  // Whose each address or linked phone is, by name: an order says who brought it in.
+  const people = new Map((team.data ?? []).map((m) => [String(m.user_id), String(m.name ?? "").trim()]));
+  const names: Record<string, string> = {};
+  for (const m of team.data ?? []) if (m.name) names[String(m.email).toLowerCase()] = String(m.name).trim();
+  for (const s of linked.data ?? []) {
+    const name = people.get(String(s.user_id));
+    if (name) names[String(s.email).toLowerCase()] = name;
+  }
   return {
+    names,
     team: (team.data ?? []).map((m) => String(m.email).toLowerCase()),
     senders: (linked.data ?? []).map((s) => String(s.email)),
     ignored: (ignored.data ?? []).map((i) => String(i.email_id)),

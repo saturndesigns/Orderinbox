@@ -564,8 +564,11 @@ export default function Workspace({
       const news = emails.filter((e) => !told.current.has(e.id));
       news.forEach((e) => told.current.add(e.id));
       const customers = customersNow.current;
-      const read = (e: (typeof emails)[number], id: string) =>
-        orderFromEmail(e, customers, PRODUCTS, keeps ? deskTimeOf(e.at) : NOW, id);
+      // Who brought it in goes on the order, whichever of the screen and the server makes it first.
+      const read = (e: (typeof emails)[number], id: string): Order => ({
+        ...orderFromEmail(e, customers, PRODUCTS, keeps ? deskTimeOf(e.at) : NOW, id),
+        ...(e.by ? { by: e.by } : {}),
+      });
       if (!first && news.length > 0) sayNow.current(newOrders(news.map((e) => read(e, "ORD-0"))));
       first = false;
       if (!keeps) {
