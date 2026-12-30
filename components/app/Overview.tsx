@@ -4,7 +4,7 @@
 // A new workspace has none of that yet, so it opens on the three first steps.
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { LINK_CODE, averageWait } from "@/lib/app/data";
+import { LINK_CODE, waited } from "@/lib/app/data";
 import { now } from "@/lib/app/clock";
 import {
   widerSlots,
@@ -54,8 +54,11 @@ export default function Overview() {
   const change = (by: number, text: string, good: "up" | "down"): Change | undefined =>
     isToday && by !== 0 ? { rose: by > 0, text, good, said: by > 0 ? t("up") : t("down") } : undefined;
   /** Today's count against last week's by this time, as a percentage. More is good. */
-  const gone = orders.filter((o) => o.sent && o.sentAt);
-  const wait = gone.length ? averageWait(gone) : null;
+  const middle = (minutes: number[]) => {
+    const sorted = [...minutes].sort((a, b) => a - b);
+    const mid = sorted.length >> 1;
+    return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+  };
   const compared = lastWeek.orders > 0 || lastWeek.sent > 0;
   const percent = (now: number, then: number) => {
     // Nothing came in on that day last week: there is nothing to be a percentage of.
@@ -68,6 +71,9 @@ export default function Overview() {
   // What came in on these dates, and what went out on them: an order can come in on one day and be sent the next.
   const every = [...orders, ...history];
   const shown = every.filter((o) => within(cameOn(o)));
+  // How long the orders of these dates took to go out: only those that came in on them and have been sent.
+  const gone = shown.filter((o) => o.sent && o.sentAt);
+  const wait = gone.length ? middle(gone.map(waited)) : null;
   // Today's list is the day's work: what came in today, and whatever from before is still not sent or discarded.
   // What was finished on an earlier day is in Sent and under the other dates.
   const carried = isToday ? orders.filter((o) => !o.sent && !o.discarded && !within(cameOn(o))) : [];
@@ -104,6 +110,42 @@ export default function Overview() {
   const narrow = plotWidth > 0 && plotWidth < 520;
   const room = plotWidth > 0 ? Math.max(6, Math.floor((plotWidth - 30) / 17)) : hours.length;
   const plot = byDay ? { rows: hours, minutes: 30 } : widerSlots(hours, room);
+
+  // Not sent, not discarded, and wanted within the next twelve hours or already late: soonest first.
+  const horizon = new Date(Date.parse(`${at}:00Z`) + 12 * 3_600_000).toISOString().slice(0, 16);
+  const dueSoon = orders
+    .filter((o) => !o.sent && !o.discarded && o.delivery <= horizon)
+    .sort((a, b) => a.delivery.localeCompare(b.delivery));
+  const overdue = dueSoon.filter((o) => o.delivery < at).length;
+  const left = shown.filter((o) => !o.sent && !o.discarded).length;
+  const reviewTile = (
+    <Kpi
+      // Nothing waiting is not a warning.
+      icon={review ? "alert" : "check"}
+      tone={review ? "g-amber" : "g-green"}
+      name={t("Needs review")}
+      value={review}
+      // A count of what is waiting now has no like day to set it against; how long the oldest has waited says more.
+      keepNote
+      note={
+        review ? (
+          <>
+            {/* A phone's card is too narrow for the full wording. */}
+            <span className="oi-foot-wide">
+              {fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) })}
+            </span>
+            <span className="oi-only-phone">
+              {fill(t("oldest {t}"), { t: duration(oldestWait(orders), lang) })}
+            </span>
+          </>
+        ) : (
+          ""
+        )
+      }
+      to="queue"
+      params={{ filter: "review" }}
+    />
+  );
 
   if (ordersState !== "ready")
     return (
@@ -155,74 +197,73 @@ export default function Overview() {
       {/* Two of the figures have a screen of their own and open it, already filtered. The other two are only figures. */}
       {/* A change is shown only for today, where there is a like day to set it against. */}
       <div className="oi-kpis">
-        <Kpi
-          icon="inbox"
-          tone="g-blue"
-          name={isToday ? t("Orders today") : t("Orders")}
-          value={shown.length}
-          change={percent(shown.length, lastWeek.orders)}
-          note={
-            isToday
-              ? fill(t(buyers === 1 ? "from {n} customer" : "from {n} customers"), { n: buyers })
-              : rangeName[range]
-          }
-        />
-        <Kpi
-          // Nothing waiting is not a warning.
-          icon={review ? "alert" : "check"}
-          tone={review ? "g-amber" : "g-green"}
-          name={t("Needs review")}
-          value={review}
-          // A count of what is waiting now has no like day to set it against; how long the oldest has waited says more.
-          keepNote
-          note={
-            review ? (
-              <>
-                {/* A phone's card is too narrow for the full wording. */}
-                <span className="oi-foot-wide">
-                  {fill(t("oldest waiting {t}"), { t: duration(oldestWait(orders), lang) })}
-                </span>
-                <span className="oi-only-phone">
-                  {fill(t("oldest {t}"), { t: duration(oldestWait(orders), lang) })}
-                </span>
-              </>
-            ) : (
-              ""
-            )
-          }
-          to="queue"
-          params={{ filter: "review" }}
-        />
-        <Kpi
-          icon="up"
-          tone="g-teal"
-          name={t("Sent to SoftOne")}
-          value={out.length}
-          change={percent(out.length, lastWeek.sent)}
-          note={fill(t("{n} without edits"), { n: out.filter((o) => !o.edited).length })}
-          to="sent"
-          params={
-            isToday
-              ? { span: "today" }
-              : range === "yesterday"
+        {/* Today's four: what came in and how far through it the day is, what waits on a person, what is due, and
+            how quickly orders are going out. Other dates show what was sent where "due" would be. */}
+        {isToday ? (
+          <Kpi
+            icon="inbox"
+            tone="g-teal"
+            name={t("Orders today")}
+            value={shown.length}
+            change={percent(shown.length, lastWeek.orders)}
+            keepNote
+            // How far through them the day is: what has gone to the ERP, and what is still to go.
+            note={left === 0 && shown.length > 0 ? t("all sent") : fill(t("{n} left to send"), { n: left })}
+            to="sent"
+            params={{ span: "today" }}
+          />
+        ) : (
+          <Kpi icon="inbox" tone="g-blue" name={t("Orders")} value={shown.length} note={rangeName[range]} />
+        )}
+        {reviewTile}
+        {isToday ? (
+          <Kpi
+            // Nothing due is not a warning.
+            icon={dueSoon.length ? "clock" : "check"}
+            tone={overdue ? "g-amber" : dueSoon.length ? "g-blue" : "g-green"}
+            name={t("Due soon")}
+            value={dueSoon.length}
+            keepNote
+            note={
+              overdue
+                ? fill(t("{n} overdue"), { n: overdue })
+                : dueSoon.length
+                  ? fill(t("next {time}"), { time: when(dueSoon[0].delivery, lang).time })
+                  : t("nothing due")
+            }
+            to="queue"
+            params={overdue ? { day: "overdue" } : undefined}
+          />
+        ) : (
+          <Kpi
+            icon="up"
+            tone="g-teal"
+            name={t("Sent to SoftOne")}
+            value={out.length}
+            note={fill(t("{n} without edits"), { n: out.filter((o) => !o.edited).length })}
+            to="sent"
+            params={
+              range === "yesterday"
                 ? { span: "yesterday" }
                 : range === "week"
                   ? { span: "week" }
                   : { span: "month" }
-          }
-        />
+            }
+          />
+        )}
         <Kpi
           icon="clock"
           tone="g-green"
-          name={t("Time to order")}
-          // The wait is from a message arriving, or from the desk opening if it came in the night, to the ERP.
+          name={t("Time to send")}
+          // The wait is from a message arriving, or from the desk opening if it came in the night, to the ERP. The
+          // middle one of the orders is shown, so one order left for a day does not speak for all of them.
           value={wait === null ? "–" : duration(wait, lang)}
           change={
             wait === null || lastWeek.sent === 0
               ? undefined
               : change(wait - lastWeek.wait, duration(Math.abs(wait - lastWeek.wait), lang), "down")
           }
-          note={t("message to ERP")}
+          note={t("typical, arrival to SoftOne")}
         />
       </div>
       {isToday && compared && (

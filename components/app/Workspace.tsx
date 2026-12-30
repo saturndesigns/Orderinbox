@@ -165,7 +165,34 @@ export default function Workspace({
       (BELL_KINDS as readonly string[]).includes(k),
     );
   const readIds = useRef(new Set<string>());
+  // Drawn again when a notification is opened, so its dot and the bell's number change at once.
+  const [, setReadTick] = useState(0);
   const feedNow = useRef<FeedItem[]>([]);
+  // Which notifications this person has opened, kept on this device so they stay read after a refresh.
+  useEffect(() => {
+    try {
+      const kept: unknown = JSON.parse(window.localStorage.getItem("oi-bell-read") ?? "[]");
+      if (Array.isArray(kept))
+        for (const id of kept.slice(-300)) if (typeof id === "string") readIds.current.add(id);
+      setReadTick((n) => n + 1);
+    } catch {
+      // Nothing kept, or storage is closed to the page.
+    }
+  }, []);
+  const keepRead = () => {
+    try {
+      window.localStorage.setItem("oi-bell-read", JSON.stringify([...readIds.current].slice(-300)));
+    } catch {
+      // Not kept: it is read for this visit.
+    }
+  };
+  /** Opening a notification marks that one as read: its dot goes, and the bell counts one fewer. */
+  const markRead = (id: string) => {
+    if (readIds.current.has(id)) return;
+    readIds.current.add(id);
+    keepRead();
+    setReadTick((n) => n + 1);
+  };
   // What was in the feed when this person last looked, on this screen. Null until the first look is known.
   const known = useRef<Set<string> | null>(null);
   useEffect(() => {
@@ -180,6 +207,12 @@ export default function Workspace({
         // Storage is closed to the page: this visit starts from now.
       }
       start(kept);
+      if (!kept)
+        try {
+          window.localStorage.setItem("oi-bell-seen", new Date().toISOString());
+        } catch {
+          // Not kept: it starts from now again next visit.
+        }
       return;
     }
     fetch("/api/bell", { cache: "no-store" })
@@ -187,15 +220,27 @@ export default function Workspace({
       .then((got: { seen: string | null; off?: unknown }) => {
         if (!stopped) setBellOffNow(kinds(got.off ?? []));
         start(got.seen);
+        // A person's first look sets where "new" starts, once, so what arrives after it stays unread until
+        // they open it, however often the page is loaded again.
+        if (!stopped && !got.seen) void post("/api/bell", "POST", {});
       })
       .catch(() => start(null));
     return () => {
       stopped = true;
     };
   }, [me]);
-  /** Closing the bell marks everything in it as seen: here at once, and against the person for next time. */
+  // An order opened from anywhere, a list as much as the bell, is one this person has seen.
+  useEffect(() => {
+    if (!openId) return;
+    markRead(`new/${openId}`);
+    markRead(`overdue/${openId}`);
+    // markRead is the same for the life of the screen in all that matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId]);
+  /** "Mark all as read": everything in the bell is read, here at once and against the person for next time. */
   const markSeen = () => {
     for (const item of feedNow.current) readIds.current.add(item.id);
+    keepRead();
     known.current = new Set(feedNow.current.map((item) => item.id));
     setSeen(deskNow());
     if (me) void post("/api/bell", "POST", {});
@@ -1065,12 +1110,23 @@ export default function Workspace({
       className="oi-iconbtn oi-bell"
       panel
       heading={t("Notifications")}
-      onShut={markSeen}
       empty={t("Nothing needs you, and nothing new in the last 30 days.")}
       actions={[
         // One list, newest first: what came in, what was sent or discarded, what went overdue. Each row says
         // where it stands. What is still waiting on someone is counted on the bell and reached from the foot.
-        ...feed.map(feedRow),
+        ...feed.map((item) => {
+          const row = feedRow(item);
+          return {
+            ...row,
+            run: () => {
+              markRead(item.id);
+              row.run();
+            },
+          };
+        }),
+        ...(unread.length > 0
+          ? [{ id: "bell/read-all", name: t("Mark all as read"), foot: true, run: markSeen }]
+          : []),
         ...(overdueNow.length > 0
           ? [
               {
@@ -1094,13 +1150,11 @@ export default function Workspace({
       ]}
     >
       <Icon name="bell" />
-      {/* The number is what is waiting on someone, the same number the list opens with; a dot alone means only news. */}
-      {needsNow.length > 0 ? (
+      {/* The number is how many notifications this person has not opened yet. It falls as each is opened. */}
+      {unread.length > 0 && (
         <b className="oi-bell-n oi-num" aria-hidden="true">
-          {needsNow.length > 99 ? "99+" : needsNow.length}
+          {unread.length > 99 ? "99+" : unread.length}
         </b>
-      ) : (
-        unread.length > 0 && <i aria-hidden="true" />
       )}
     </Menu>
   );
