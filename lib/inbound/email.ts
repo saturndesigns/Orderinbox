@@ -11,6 +11,8 @@ export type InboundEmail = {
   text: string;
   /** When it arrived, as an ISO date and time. */
   at: string;
+  /** The team member whose address or linked phone it came from, by name. Absent when it is nobody's. */
+  by?: string;
   files: InboundFile[];
   /** The items the message asks for, as a language model read them. Absent when the app's own rules are to read it. */
   read?: {

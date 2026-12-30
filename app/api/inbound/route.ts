@@ -24,6 +24,7 @@ export async function GET() {
   let address = INTAKE_EMAIL;
   let allowed: Set<string> | null = null;
   let ignored = new Set<string>();
+  let names: Record<string, string> = {};
   const who = await mine();
   if ("out" in who) return Response.json({ on: false, emails: [] }, { status: 401 });
   if (!("off" in who)) {
@@ -34,6 +35,7 @@ export async function GET() {
     if (!list) return answer({ on: true, emails: [], held: [] });
     allowed = new Set([...list.team, ...list.senders]);
     ignored = new Set(list.ignored);
+    names = list.names;
   }
   // The answer is shared for a few seconds between people looking at once, as long as the lists are the same.
   const cacheKey = `${address}|${allowed ? [...allowed].sort().join(",") : "*"}|${[...ignored].sort().join(",")}`;
@@ -82,7 +84,8 @@ export async function GET() {
   const emails: InboundEmail[] = [];
   for (const e of mineNow) {
     const read = await readEmail(resend, e, { model: Boolean(unread?.has(e.id)), desk: deskFor(e) });
-    if (read) emails.push(read.email);
+    const by = names[addressOf(e.from)];
+    if (read) emails.push(by ? { ...read.email, by } : read.email);
   }
   const now = { on: true, emails, ...(allowed ? { held } : {}) };
   // Old entries are dropped so the store does not grow with every change to the lists.
