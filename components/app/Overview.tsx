@@ -68,6 +68,10 @@ export default function Overview() {
   // What came in on these dates, and what went out on them: an order can come in on one day and be sent the next.
   const every = [...orders, ...history];
   const shown = every.filter((o) => within(cameOn(o)));
+  // Today's list is the day's work: what came in today, and whatever from before is still not sent or discarded.
+  // What was finished on an earlier day is in Sent and under the other dates.
+  const carried = isToday ? orders.filter((o) => !o.sent && !o.discarded && !within(cameOn(o))) : [];
+  const todays = [...shown, ...carried.filter((o) => !shown.includes(o))];
   const out = every.filter((o) => o.sent && within(dayOf(o)));
   const rangeName: Record<Range, string> = {
     today: t("Today"),
@@ -107,7 +111,7 @@ export default function Overview() {
         <Hero>
           <PageHead
             title={fill(greeting, { name: user.name[lang] })}
-            note={t("Here are today’s orders, soonest delivery first.")}
+            note={t("Here are today’s orders, newest first.")}
           />
         </Hero>
         <OrdersNotRead shape="overview" />
@@ -121,7 +125,7 @@ export default function Overview() {
           title={fill(greeting, { name: user.name[lang] })}
           note={
             isToday
-              ? t("Here are today’s orders, soonest delivery first.")
+              ? t("Here are today’s orders, newest first.")
               : t("Here are the orders for the dates you picked, soonest delivery first.")
           }
         >
@@ -363,7 +367,9 @@ export default function Overview() {
           perPage={5}
           tabs={["all", "review", "ready", "sent"]}
           inAddress
-          // The one that has just come in is at the top, so the list is seen to move as orders arrive.
+          from={todays}
+          // The one that has just come in is at the top, so the list is seen to move as orders arrive; what is
+          // left from earlier days follows, each with the day it came in.
           newest
         />
       ) : (

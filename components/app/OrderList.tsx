@@ -605,6 +605,10 @@ export default function OrderList({
                         <span className="oi-sub oi-num">
                           {sourceOf(o, t)} · {linesText(o.lines.length)}
                           {o.by ? ` · ${o.by}` : ""}
+                          {/* An order from an earlier day says so: it is here because it is still open. */}
+                          {o.day && o.day !== todayIs()
+                            ? ` · ${cameAt(o, lang).replace(/\s\d{1,2}:\d{2}$/, "")}`
+                            : ""}
                         </span>
                       </span>
                       <span>

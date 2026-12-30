@@ -25,8 +25,7 @@ const el: Dict = {
   "Good morning, {name}": "Καλημέρα, {name}",
   "Good afternoon, {name}": "Καλησπέρα, {name}",
   "Good evening, {name}": "Καλησπέρα, {name}",
-  "Here are today’s orders, soonest delivery first.":
-    "Οι σημερινές παραγγελίες, με πρώτη τη συντομότερη παράδοση.",
+  "Here are today’s orders, newest first.": "Οι σημερινές παραγγελίες, με πρώτες τις πιο πρόσφατες.",
   Today: "Σήμερα",
   Tomorrow: "Αύριο",
   "Send {n} ready": "Αποστολή {n} έτοιμων",
