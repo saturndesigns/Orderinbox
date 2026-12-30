@@ -110,6 +110,13 @@ export function Chat() {
   const wa = useWhatsApp(real);
   // The contact code opens the card on the site this page is open on, so the card comes with its picture.
   const [site, setSite] = useState("https://useorderinbox.com");
+  // Which phone this is, for the picture of what to tap. Unknown on a computer, and until the page is on screen.
+  const [os, setOs] = useState<"ios" | "android" | null>(null);
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    if (/Android/i.test(ua)) setOs("android");
+    else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) setOs("ios");
+  }, []);
   useEffect(() => setSite(window.location.origin), []);
   // The real code, once there is one; until then, and in the open sample, the sample's.
   const live = Boolean(wa.on && wa.code && wa.link);
@@ -176,14 +183,46 @@ export function Chat() {
                     </a>
                   </div>
                 </div>
-                <span className="oi-sub">
-                  {t("iPhone: tap the banner, then “Create New Contact”, then “Done”.")}
-                  <br />
-                  {t("Android: tap the link, then “Save”.")}
-                </span>
-                <span className="oi-sub">
-                  {t("Once it’s saved, you find Order Inbox by name when you forward.")}
-                </span>
+                {/* What to press once the contact opens, as a picture of the screen with the row to tap marked:
+                    this is the part people miss, and without it the contact is looked at and never saved.
+                    A phone shows its own kind; a computer, which cannot tell which phone will scan, shows both. */}
+                <div className="oi-howto">
+                  {(os ? [os] : (["ios", "android"] as const)).map((kind) => (
+                    <div className="oi-howto-one" key={kind}>
+                      <div className="oi-howto-phone" aria-hidden="true">
+                        <span className="oi-howto-face">
+                          <i />
+                          <u />
+                        </span>
+                        <u />
+                        <u className="is-short" />
+                        <b>{kind === "ios" ? t("Create New Contact") : t("Save")}</b>
+                        <u className="is-short" />
+                      </div>
+                      <div className="oi-howto-say">
+                        <span className="oi-howto-os">{kind === "ios" ? "iPhone" : "Android"}</span>
+                        <b>{kind === "ios" ? t("Tap “Create New Contact”") : t("Tap “Save”")}</b>
+                        <p>
+                          {kind === "ios"
+                            ? t("First tap the banner that appears. Then this row, then “Done”.")
+                            : t("First tap the link that appears. Then “Save”.")}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                  {os && (
+                    <button
+                      type="button"
+                      className="oi-howto-swap"
+                      onClick={() => setOs(os === "ios" ? "android" : "ios")}
+                    >
+                      {os === "ios"
+                        ? t("Using Android? Show Android steps")
+                        : t("Using an iPhone? Show iPhone steps")}
+                    </button>
+                  )}
+                  <p>{t("Once it’s saved, you find Order Inbox by name when you forward.")}</p>
+                </div>
               </div>
             </section>
           )}

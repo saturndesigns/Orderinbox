@@ -3046,6 +3046,141 @@ a.oi-kpi:active {
   justify-content: center;
   gap: 4px;
 }
+/* What to press once the contact opens: a small picture of the phone's screen with the row to tap marked. */
+.oi-howto {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--ink);
+}
+.oi-howto-one {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--wash);
+  box-shadow: var(--ring-in);
+}
+.oi-howto-phone {
+  flex: none;
+  width: 116px;
+  padding: 9px 8px 12px;
+  border-radius: 18px;
+  border: 2px solid var(--ring-ink);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.oi-howto-phone u {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--fill);
+}
+.oi-howto-phone u.is-short {
+  width: 68%;
+}
+.oi-howto-face {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  background: var(--fill);
+}
+.oi-howto-face i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--track);
+}
+.oi-howto-face u {
+  flex: 1;
+  height: 6px;
+  background: var(--track);
+}
+/* The row to tap: the one thing in the picture with words and colour. */
+.oi-howto-phone b {
+  margin: 2px 0;
+  padding: 6px 4px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 2px var(--accent);
+  background: var(--ready-bg);
+  color: var(--brand-deep);
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  text-align: center;
+}
+.oi-howto-say {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.oi-howto-say > b {
+  font-size: 16px;
+  line-height: 1.25;
+}
+.oi-howto-say p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.oi-howto-os {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.oi-howto-swap {
+  flex: 1 1 100%;
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-align: left;
+  cursor: pointer;
+}
+/* On a phone the picture gives up width to the words beside it. */
+@media (max-width: 699px) {
+  .oi-howto-one {
+    gap: 12px;
+    padding: 12px;
+  }
+  .oi-howto-phone {
+    width: 96px;
+    padding: 8px 6px 10px;
+    border-radius: 15px;
+  }
+  .oi-howto-phone b {
+    font-size: 10px;
+  }
+  .oi-howto-say > b {
+    font-size: 15px;
+  }
+}
+.oi-howto > p {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
 .oi-contact-who {
   display: flex;
   align-items: center;
