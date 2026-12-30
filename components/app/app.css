@@ -4896,3 +4896,12 @@ html.oi-under-sky {
     display: inline-flex;
   }
 }
+
+/* A channel that is not open yet: its code is there in outline only, with nothing to scan. */
+.oi-qr-card.is-soon .oi-qr {
+  opacity: 0.16;
+  filter: blur(1.5px);
+}
+.oi-qr-card.is-soon .oi-qr-name {
+  color: var(--muted);
+}

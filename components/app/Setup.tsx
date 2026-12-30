@@ -200,17 +200,25 @@ export function Chat() {
                 {(["viber", "whatsapp"] as const).map((app) => {
                   const name = app === "viber" ? "Viber" : "WhatsApp";
                   const mine = app === "whatsapp" && live;
+                  // Viber is not open yet: its tile stays, so people know it is on its way, with nothing to scan.
+                  const later = app === "viber";
                   return (
-                    <div className="oi-qr-card" key={app}>
+                    <div className={later ? "oi-qr-card is-soon" : "oi-qr-card"} key={app}>
                       <Qr
                         rows={mine ? qrRows(wa.link!) : LINK_QR[app]}
-                        label={fill(t("QR code that opens Order Inbox on {app}"), { app: name })}
+                        label={
+                          later
+                            ? fill(t("{app}: coming soon"), { app: name })
+                            : fill(t("QR code that opens Order Inbox on {app}"), { app: name })
+                        }
                       />
                       <span className="oi-qr-name">
                         <SourceTile source={app} />
                         {name}
                       </span>
-                      {mine ? (
+                      {later ? (
+                        <span className="oi-badge is-idle">{t("Coming soon")}</span>
+                      ) : mine ? (
                         <a
                           className="oi-btn is-small oi-qr-open"
                           href={wa.link}
@@ -228,11 +236,7 @@ export function Chat() {
                   );
                 })}
               </div>
-              <span className="oi-sub">
-                {live
-                  ? t("The Viber code is a sample. It doesn’t open a chat yet.")
-                  : t("Sample codes. They don’t open a chat yet.")}
-              </span>
+              {!live && <span className="oi-sub">{t("Sample codes. They don’t open a chat yet.")}</span>}
               <details className="oi-fallback">
                 <summary>{t("It didn’t open?")}</summary>
                 <p>
